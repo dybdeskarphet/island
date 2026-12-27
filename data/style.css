@@ -136,6 +136,10 @@ window.is-expanded .pill {
     border-spacing: 8px;
 }
 
+.idle .module.active {
+    color: @island_accent;
+}
+
 .dots,
 .alerts {
     border-spacing: 5px;

@@ -36,7 +36,10 @@ namespace Island {
             if (tile != null) {
                 tile.arrange ();
             }
-            block.add_css_class (type);
+            // "tile" is the box of the grid, which the panel gives to everything placed there.
+            if (type != "tile") {
+                block.add_css_class (type);
+            }
             if (settings.has ("exec")) {
                 block.command = services.command (key, settings);
             }
