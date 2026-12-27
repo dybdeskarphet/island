@@ -34,6 +34,8 @@ namespace Island {
         public signal void raised (Alert alert);
         // The set of current conditions, or one of their texts, changed.
         public signal void changed ();
+        // What was announced under this name and id no longer exists.
+        public signal void retracted (string name, string id);
 
         private HashTable<string, Alert> current =
             new HashTable<string, Alert> (str_hash, str_equal);
@@ -47,6 +49,10 @@ namespace Island {
         // Something worth showing once, which is not a lasting condition.
         public void announce (Alert alert) {
             raised (alert);
+        }
+
+        public void retract (string name, string id) {
+            retracted (name, id);
         }
 
         public void update (string name, Settings module, Settings? options, Output output) {

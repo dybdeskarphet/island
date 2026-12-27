@@ -76,6 +76,16 @@ namespace Island {
             pill.stop ();
         }
 
+        // Opens the island on a module's page, or closes it if it is open already.
+        public void open_page (string name) {
+            bool was_open = pill.state == State.EXPANDED;
+            toggle ();
+            if (!was_open) {
+                contents.open (name);
+                fit ();
+            }
+        }
+
         public void popup (Alert alert) {
             bool unwanted = pill.state == State.HIDDEN && !alert.show_when_hidden;
             if (pill.state == State.EXPANDED || unwanted) {

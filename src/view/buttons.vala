@@ -14,6 +14,18 @@ namespace Island {
             visible = false;
         }
 
+        // A click handler around buttons must leave their presses alone, or it takes them away.
+        public static bool covers (Gtk.Widget area, double x, double y) {
+            var widget = area.pick (x, y, Gtk.PickFlags.DEFAULT);
+            while (widget != null && widget != area) {
+                if (widget is Gtk.Button) {
+                    return true;
+                }
+                widget = widget.parent;
+            }
+            return false;
+        }
+
         public void set_entries (Settings[] next) {
             while (get_first_child () != null) {
                 remove (get_first_child ());

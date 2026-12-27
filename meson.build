@@ -22,6 +22,7 @@ dependencies = [
   dependency('gtk4'),
   dependency('astal-wireplumber-0.1'),
   dependency('astal-mpris-0.1'),
+  dependency('astal-notifd-0.1'),
 ] + core_dependencies
 
 resources = gnome.compile_resources(
@@ -51,6 +52,9 @@ executable(
     'src/island.vala',
     'src/main.vala',
     'src/niri.vala',
+    'src/notifications/inbox.vala',
+    'src/notifications/message.vala',
+    'src/notifications/rules.vala',
     'src/output.vala',
     'src/pill.vala',
     'src/services.vala',
@@ -68,6 +72,7 @@ executable(
     'src/providers/brightness.vala',
     'src/providers/command.vala',
     'src/providers/media.vala',
+    'src/providers/notifications.vala',
     'src/providers/provider.vala',
     'src/view/buttons.vala',
     'src/view/card.vala',
@@ -86,6 +91,7 @@ tests = {
   'command': ['providers/command', 'providers/provider', 'output', 'settings'],
   'config': ['config', 'settings'],
   'layout': ['layout'],
+  'notification-rules': ['notifications/rules', 'settings'],
   'niri': ['niri'],
   'output': ['output', 'settings'],
   'player-filter': ['player-filter'],

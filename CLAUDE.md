@@ -30,6 +30,10 @@ Not used: AGS, Quickshell, libadwaita, any scripting runtime. Ask before adding 
   `volumectl` and `lightctl`, so removing Avizo also means changing those binds.
 - Brightness is for the laptop screen only.
 - Media in the closed pill is only a short popup when the track changes.
+- Notification history is a tile that opens a list. Only critical ones pop up during do not
+  disturb. The closed pill shows a bell for unread and a crossed bell for do not disturb.
+- Tiles, popups, alerts, list rows and notifications are one card (`src/view/`). Don't give any of
+  them a layout or field of its own.
 - Commands behind clicks are the user's to choose; examples shouldn't assume any.
 - The example config the user tries always has `auto-hide` on; that is how they use it.
 - Show things off with the colours from the user's waybar `style.css` (`examples/colors.css`).
@@ -59,8 +63,8 @@ Not used: AGS, Quickshell, libadwaita, any scripting runtime. Ask before adding 
 1. Prototype: flake, pill, clock, spring animation. Done.
 2. Basics: config and CSS reload, workspaces, window title, auto-hide, Home Manager module. Done.
 3. Groundwork: tile grid, building blocks for user modules, pages, alert popups. Done.
-4. Everyday: volume, brightness, mic, media. Built, waiting for the user's confirmation.
-5. Notifications and do not disturb. Replaces mako.
+4. Everyday: volume, brightness, mic, media. Done.
+5. Notifications and do not disturb. Replaces mako. Built, waiting for the user's confirmation.
 6. The rest: network, Bluetooth, battery, system stats, tray, calendar, their alerts,
    keybind actions, immersive mode. Replaces waybar.
 7. Debugging and optimization.
@@ -98,6 +102,11 @@ Finish and confirm a phase before starting the next.
   reloads after touching this.
 - niri gives a newly mapped on-demand surface keyboard focus.
 - The user has `focus-follows-mouse`, so moving the pointer away takes focus.
+
+### Testing notifications
+Run on a private bus (`dbus-run-session`) with `GSETTINGS_BACKEND=memory` and `XDG_CACHE_HOME`,
+`XDG_CONFIG_HOME` and `XDG_STATE_HOME` pointing elsewhere, or the test writes into the user's own
+history and settings.
 
 ### Testing interactions
 Clicks, keys and focus can be tested without touching the user's session: headless sway, a nested

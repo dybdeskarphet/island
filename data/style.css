@@ -187,6 +187,30 @@ window.is-expanded .pill {
     color: @island_urgent;
 }
 
+.entry .image {
+    -gtk-icon-size: 32px;
+    margin-right: 8px;
+}
+
+.empty {
+    color: @island_muted;
+    padding: 8px;
+}
+
+/* Notifications. */
+.popup.notification {
+    padding: 6px 0;
+}
+
+.popup.notification .image,
+.popup.notification .icon {
+    margin-right: 10px;
+}
+
+.popup.notification.critical {
+    color: @island_urgent;
+}
+
 .back {
     min-width: 28px;
     font-size: 18px;

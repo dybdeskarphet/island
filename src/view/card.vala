@@ -71,9 +71,16 @@ namespace Island {
         }
 
         public void update (View view) {
-            image.visible = view.image != "";
-            if (image.visible) {
+            // A path, or the name of an icon the theme has.
+            if (view.image.has_prefix ("/")) {
                 image.set_from_file (view.image);
+                image.visible = true;
+            } else if (view.image != "" && Gtk.IconTheme.get_for_display (get_display ())
+                .has_icon (view.image)) {
+                image.set_from_icon_name (view.image);
+                image.visible = true;
+            } else {
+                image.visible = false;
             }
             icon.show_icon (image.visible ? "" : view.icon);
             symbol.visible = image.visible || icon.visible;

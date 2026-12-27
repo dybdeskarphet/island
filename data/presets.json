@@ -94,5 +94,102 @@
   },
   "back": {
     "icon": "‹"
+  },
+  "notification": {
+    "icon": "󰂚",
+    "title": "{summary}",
+    "subtitle": "{body}",
+    "duration-ms": 5000,
+    "critical-duration-ms": 0,
+    "show-when-hidden": true,
+    "wrap": 2,
+    "history": 50,
+    "critical-while-dnd": true,
+    "rules": [],
+    "value": "{value}",
+    "parts": [
+      "icon",
+      "text",
+      "bar",
+      "buttons"
+    ]
+  },
+  "notifications": {
+    "source": "notifications",
+    "size": [
+      3,
+      1
+    ],
+    "title": "Notifications",
+    "subtitle": "{count}",
+    "opens": [
+      "notification-list"
+    ],
+    "states": {
+      "none": {
+        "icon": "󰂜",
+        "subtitle": "None"
+      },
+      "read": {
+        "icon": "󰂚"
+      },
+      "unread": {
+        "icon": "󱅫"
+      }
+    }
+  },
+  "notification-list": {
+    "type": "list",
+    "source": "notifications",
+    "empty": "No notifications",
+    "wrap": 2,
+    "buttons": [
+      {
+        "title": "Clear all",
+        "action": "clear"
+      }
+    ]
+  },
+  "dnd": {
+    "source": "dnd",
+    "action": "toggle",
+    "size": [
+      1,
+      1
+    ],
+    "title": "DND",
+    "states": {
+      "off": {
+        "icon": "󰂚"
+      },
+      "on": {
+        "icon": "󰂛"
+      }
+    }
+  },
+  "unread": {
+    "source": "notifications",
+    "states": {
+      "none": {
+        "hidden": true
+      },
+      "read": {
+        "hidden": true
+      },
+      "unread": {
+        "icon": "󱅫"
+      }
+    }
+  },
+  "quiet": {
+    "source": "dnd",
+    "states": {
+      "off": {
+        "hidden": true
+      },
+      "on": {
+        "icon": "󰂛"
+      }
+    }
   }
 }

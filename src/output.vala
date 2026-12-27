@@ -5,6 +5,8 @@ namespace Island {
         public string[] classes = {};
         public bool alert = false;
         public double value = 0;
+        // False if nothing printed could be read as a number, so 0 isn't mistaken for one.
+        public bool has_value = false;
         public bool active = false;
         // False takes the module off the island until it prints something else.
         public bool visible = true;
@@ -54,7 +56,8 @@ namespace Island {
 
         private void read_plain (string line) {
             text = line;
-            double.try_parse (line, out value);
+            // try_parse accepts an empty string as zero.
+            has_value = line != "" && double.try_parse (line, out value);
             active = line == "on" || line == "true" || line == "yes" || line == "1";
         }
 
@@ -65,6 +68,7 @@ namespace Island {
             alert = object.boolean ("alert", false);
             value = object.number ("percentage", value, -double.MAX, double.MAX);
             value = object.number ("value", value, -double.MAX, double.MAX);
+            has_value = has_value || object.has ("value") || object.has ("percentage");
             active = object.boolean ("active", active);
             visible = object.boolean ("visible", true);
             items = object.objects ("items");

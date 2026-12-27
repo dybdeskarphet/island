@@ -4,6 +4,7 @@ namespace Island {
         public Config config { get; private set; }
         public Niri niri { get; private set; }
         public Alerts alerts { get; private set; default = new Alerts (); }
+        private Inbox inbox;
 
         // Commands by module name, and the built-in sources by their own.
         private HashTable<string, Provider> sources =
@@ -13,7 +14,8 @@ namespace Island {
         private Provider[] alerting = {};
         private ulong[] handlers = {};
 
-        public Services (Config config, Niri niri) {
+        public Services (Config config, Niri niri, Inbox inbox) {
+            this.inbox = inbox;
             this.config = config;
             this.niri = niri;
         }
@@ -42,6 +44,13 @@ namespace Island {
             return found;
         }
 
+        // The history, which popups act on too.
+        public Provider? notifications () {
+            var settings = new Json.Object ();
+            settings.set_string_member ("source", "notifications");
+            return source ("notifications", new Settings (settings));
+        }
+
         public void start_popups () {
             popups = new Popups (this);
         }
@@ -59,6 +68,10 @@ namespace Island {
                 case "media":
                     return new MediaProvider (new PlayerFilter (
                         settings.strings ("allow", {}), settings.strings ("deny", {})));
+                case "notifications":
+                    return new NotificationsProvider (inbox);
+                case "dnd":
+                    return new DndProvider (inbox);
                 default:
                     warning ("config: unknown source \"%s\"", name);
                     return null;

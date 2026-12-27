@@ -152,7 +152,9 @@ namespace Island {
             click.button = button;
             // Claiming the click keeps the pill from reacting to it too.
             click.pressed.connect ((gesture, presses, x, y) => {
-                gesture.set_state (Gtk.EventSequenceState.CLAIMED);
+                if (!Buttons.covers (gesture.widget, x, y)) {
+                    gesture.set_state (Gtk.EventSequenceState.CLAIMED);
+                }
             });
             add_controller (click);
             return click;

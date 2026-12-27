@@ -64,14 +64,22 @@ namespace Island {
                 result.append (template[start : open]);
                 var name = template[open + 1 : close];
                 if (output != null) {
-                    result.append (name == "" ? output.text
-                        : name == "value" ? "%g".printf (Math.round (output.value))
-                        : output.field (name) ?? "");
+                    result.append (value_of (name, output));
                 }
                 start = close + 1;
             }
             result.append (template.substring (start));
             return result.str;
+        }
+
+        private static string value_of (string name, Output output) {
+            if (name == "") {
+                return output.text;
+            }
+            if (name == "value" && output.has_value) {
+                return "%g".printf (Math.round (output.value));
+            }
+            return output.field (name) ?? "";
         }
 
         private static string pick (Settings module, Settings? overrides, Output? output,

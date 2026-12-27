@@ -8,6 +8,9 @@ namespace Island {
             add_css_class ("icon");
             halign = Gtk.Align.CENTER;
             valign = Gtk.Align.CENTER;
+            // The children expand to centre themselves, which mustn't make the icon take room
+            // from the text beside it.
+            hexpand = false;
             glyph.hexpand = true;
             image.hexpand = true;
             append (glyph);

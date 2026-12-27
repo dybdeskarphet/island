@@ -5,6 +5,10 @@ A Dynamic Island style bar for niri.
 ```sh
 nix run                                                            # start it
 gapplication action io.github.dybdeskarphet.island toggle          # open or close, for keybinds
+gapplication action io.github.dybdeskarphet.island dnd             # do not disturb on or off
+gapplication action io.github.dybdeskarphet.island dismiss         # the latest notification
+gapplication action io.github.dybdeskarphet.island clear           # all notifications
+gapplication action io.github.dybdeskarphet.island open "'notification-list'"   # open on a page
 ```
 
 Settings are in `~/.config/island/config.json` and extra CSS in `~/.config/island/style.css`.
@@ -14,8 +18,8 @@ Both reload on save.
 
 | Key | Default | Meaning |
 |---|---|---|
-| `idle` | `["workspaces", "clock"]` | Modules in the closed pill |
-| `expanded` | `["clock", "date", "media", "volume", "brightness", "microphone", "output", "title"]` | Modules of the open island, placed into a grid in this order |
+| `idle` | `["workspaces", "clock", "unread", "quiet"]` | Modules in the closed pill |
+| `expanded` | `["clock", "date", "media", "volume", "brightness", "microphone", "output", "notifications", "dnd", "title"]` | Modules of the open island, placed into a grid in this order |
 | `columns`, `cell-size`, `gap` | `4`, `76`, `8` | The grid: how many cells across, their side and the space between |
 | `popups` | `["volume", "brightness", "microphone", "media"]` | Modules that show briefly in the pill when they change. `[]` turns that off |
 | `popup-ms` | `1500` | How long those popups stay |
@@ -58,6 +62,11 @@ Ready-made from the same blocks as your own, in [`data/presets.json`](data/prese
 | `output` | 3×1 | Current speaker. A click opens `outputs` |
 | `outputs` | full width | List of speakers to switch between |
 | `back` | | Not a tile: the `icon` and `title` of the button that leaves a page |
+| `notifications` | 3×1 | How many notifications there are. A click opens `notification-list` |
+| `notification-list` | full width | The history, with a clear button |
+| `dnd` | 1×1 | Do not disturb |
+| `unread`, `quiet` | | For the closed pill: show while something is unread, or while do not disturb is on |
+| `notification` | | Not a tile: how notifications look and behave, see below |
 
 Your keys under `modules.<name>` are laid over a preset's, so `"volume": { "step": 2 }` only
 changes the step. A preset you give your own `exec` or `source` is replaced. Their icons need a
@@ -123,6 +132,8 @@ polled.
 | `outputs` | the speaker's name, and a row for each speaker | rows pick a speaker |
 | `brightness` | percent | |
 | `media` | title, artist, cover, `playing` or `paused` | `play-pause`, `next`, `previous` |
+| `notifications` | `{count}`, `unread`, `read` or `none`, and a row each | rows open theirs, `clear` |
+| `dnd` | `on` or `off` | `toggle` |
 
 A slider with a `source` sets it when dragged, unless it has `on-change`.
 
@@ -162,6 +173,9 @@ network's are chosen by strangers.
 }
 ```
 
+A list can also have `buttons` above its rows, an `empty` text, and a `max-height` past which it
+scrolls.
+
 ### Commands
 
 `exec` runs in `/bin/sh`. Each line it prints updates the module.
@@ -181,6 +195,42 @@ The entry of `states` is picked by `"state"`, or else by the text. That name als
 class, on tiles, sliders and popups alike. A command may also print
 `icon`, `title`, `subtitle` or `image` to set them itself, and `"visible": false` to leave the
 island. A tile with only an `exec` shows the text.
+
+### Notifications
+
+The island is a notification daemon. While another one (mako, dunst) is running it waits, and takes
+over when that one stops. Click a popup or a row to run its default action, right-click to dismiss.
+A popup stays while the pointer is on it, and a critical one comes back until you deal with it.
+
+`modules.notification` holds how they look and behave:
+
+| Key | Default | Meaning |
+|---|---|---|
+| `enabled` | `true` | `false` leaves notifications to another daemon (from the next start) |
+| `title`, `subtitle` | `{summary}`, `{body}` | May also use `{app}` and `{time}` |
+| `icon` | a bell | Used when the notification brings no picture or app icon |
+| `parts`, `wrap` | icon, text, bar, buttons; `2` | As for popups |
+| `duration-ms` | `5000` | How long popups stay. Replaces the time the application asks for |
+| `critical-duration-ms` | `0` | The same for critical ones. `0` stays |
+| `show-when-hidden` | `true` | Bring out a hidden island |
+| `critical-while-dnd` | `true` | Critical ones pop up during do not disturb |
+| `history` | `50` | How many are kept |
+| `rules` | `[]` | Changes for some notifications |
+
+A rule applies when everything in its `match` is equal (`app`, `desktop-entry`, `category`, or
+`state` for the urgency), and may set any key above, `"popup": false` to only keep it in the
+history, or `"ignore": true` to drop it:
+
+```json
+"notification": {
+  "rules": [
+    { "match": { "app": "niri" }, "ignore": true },
+    { "match": { "app": "Screenshot" }, "duration-ms": 3000 }
+  ]
+}
+```
+
+A progress hint (`notify-send -h int:value:60`) draws a bar. Markup in the text is removed.
 
 ### Popups
 
@@ -228,6 +278,8 @@ The `alert` object takes the same card settings as `popup`. `"alert": true` uses
 | `.alerts`, `.alert-icon` | Alert icons in the closed pill |
 | `.popup`, `.popup.<name>` | A popup |
 | `.entry`, `.entry.active` | A list row |
+| `.popup.notification`, `.popup.<app-name>`, `.low`, `.normal`, `.critical` | Notifications |
+| `.empty` | The text of an empty list |
 | `.dot`, `.dot.active`, `.dot.focused`, `.dot.urgent` | Workspaces |
 
 The default look and its colour names are in `data/style.css`.

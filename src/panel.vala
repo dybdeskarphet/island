@@ -92,6 +92,17 @@ namespace Island {
             return true;
         }
 
+        public void open (string[] names) {
+            // Never smaller than what it replaces, so the pointer stays on the island.
+            int height;
+            Gtk.Widget leaving = current == null ? (Gtk.Widget) home : page;
+            leaving.measure (Gtk.Orientation.VERTICAL, -1, null, out height, null, null);
+            if (current != null) {
+                history.add (current);
+            }
+            show_page (new Page (names, height));
+        }
+
         // Leaves all pages.
         public void reset () {
             if (current == null) {
@@ -105,17 +116,6 @@ namespace Island {
             home.visible = true;
             update_shown ();
             changed ();
-        }
-
-        private void open (string[] names) {
-            // Never smaller than what it replaces, so the pointer stays on the island.
-            int height;
-            Gtk.Widget leaving = current == null ? (Gtk.Widget) home : page;
-            leaving.measure (Gtk.Orientation.VERTICAL, -1, null, out height, null, null);
-            if (current != null) {
-                history.add (current);
-            }
-            show_page (new Page (names, height));
         }
 
         private void show_page (Page next) {

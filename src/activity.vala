@@ -14,7 +14,10 @@ namespace Island {
         private int popup_width;
         private int grid_width;
         private Alert? shown = null;
+        // One without a time limit comes back after whatever interrupted it.
+        private Alert? pinned = null;
         private ulong handler = 0;
+        private ulong retract_handler = 0;
 
         public Activity (Pill pill, Alerts alerts, Config config) {
             this.alerts = alerts;
@@ -27,12 +30,19 @@ namespace Island {
             banners.add_css_class ("banners");
             pill.expanded_content.prepend (banners);
             handler = alerts.changed.connect (show_icons);
+            retract_handler = alerts.retracted.connect (on_retracted);
+            // Time spent reading a popup doesn't count.
+            var motion = new Gtk.EventControllerMotion ();
+            motion.enter.connect (on_pointer_enter);
+            motion.leave.connect (on_pointer_leave);
+            popup.add_controller (motion);
             show_icons ();
         }
 
         // The alerts outlive the island, so the connection has to be removed by hand.
         public void close () {
             alerts.disconnect (handler);
+            alerts.disconnect (retract_handler);
             cancel ();
         }
 
@@ -40,9 +50,77 @@ namespace Island {
             clear (popup);
             var card = card_of (alert);
             card.add_css_class ("popup");
-            popup.append (new Clamp (card, popup_width));
+            var clamp = new Clamp (card, popup_width);
+            // Without a source to act on, a click falls through and opens the island.
+            if (alert.provider != null) {
+                var click = new Gtk.GestureClick ();
+                click.button = 0;
+                click.pressed.connect (claim);
+                click.released.connect (on_popup_clicked);
+                clamp.add_controller (click);
+                card.buttons.picked.connect (on_popup_button);
+            }
+            popup.append (clamp);
             shown = alert;
+            if (alert.duration_ms == 0 && alert.provider != null) {
+                pinned = alert;
+            }
             start_timer ();
+        }
+
+        private void claim (Gtk.GestureClick click, int presses, double x, double y) {
+            if (!Buttons.covers (click.widget, x, y)) {
+                click.set_state (Gtk.EventSequenceState.CLAIMED);
+            }
+        }
+
+        private void on_popup_clicked (Gtk.GestureClick click, int presses, double x, double y) {
+            var secondary = click.get_current_button () == Gdk.BUTTON_SECONDARY;
+            act (secondary ? "dismiss" : "pick");
+        }
+
+        private void on_popup_button (Buttons buttons, Settings button) {
+            act (button.text ("action"));
+        }
+
+        // Once acted on it has been dealt with, whether or not the source removes it.
+        private void act (string action) {
+            var alert = shown;
+            if (alert == null) {
+                return;
+            }
+            alert.provider.run (action, alert.id);
+            on_retracted (alert.name, alert.id);
+        }
+
+        private void on_retracted (string name, string id) {
+            if (pinned != null && pinned.name == name && pinned.id == id) {
+                pinned = null;
+            }
+            if (shown != null && shown.name == name && shown.id == id) {
+                cancel ();
+                leave ();
+            }
+        }
+
+        private void leave () {
+            shown = null;
+            if (pinned != null) {
+                show (pinned);
+                changed ();
+            } else {
+                finished ();
+            }
+        }
+
+        private void on_pointer_enter (double x, double y) {
+            cancel ();
+        }
+
+        private void on_pointer_leave () {
+            if (shown != null) {
+                start_timer ();
+            }
         }
 
         private void start_timer () {
@@ -52,7 +130,7 @@ namespace Island {
             }
             timer = Timeout.add (shown.duration_ms, () => {
                 timer = 0;
-                finished ();
+                leave ();
                 return Source.REMOVE;
             });
         }

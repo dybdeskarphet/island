@@ -2,7 +2,9 @@
   "auto-hide": true,
   "idle": [
     "workspaces",
-    "clock"
+    "clock",
+    "unread",
+    "quiet"
   ],
   "expanded": [
     "clock",
@@ -12,6 +14,8 @@
     "volume",
     "brightness",
     "output",
+    "notifications",
+    "dnd",
     "test-alert",
     "title"
   ],
@@ -46,6 +50,28 @@
     },
     "back": {
       "icon": "󰁍"
+    },
+    "notification": {
+      "rules": [
+        {
+          "match": {
+            "app": "niri"
+          },
+          "ignore": true
+        },
+        {
+          "match": {
+            "app": "Screenshot"
+          },
+          "duration-ms": 3000
+        },
+        {
+          "match": {
+            "desktop-entry": "org.ferdium.Ferdium"
+          },
+          "duration-ms": 8000
+        }
+      ]
     }
   }
 }

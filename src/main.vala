@@ -13,6 +13,7 @@ namespace Island {
         private Config config = new Config ();
         private Niri niri = new Niri ();
         private Services? services = null;
+        private Inbox inbox = new Inbox ();
         private Gtk.CssProvider user_style = new Gtk.CssProvider ();
         private List<IslandWindow> windows = new List<IslandWindow> ();
         private FileMonitor? monitor = null;
@@ -33,9 +34,47 @@ namespace Island {
             Unix.signal_add (Posix.Signal.INT, quit_on_signal);
             Unix.signal_add (Posix.Signal.TERM, quit_on_signal);
 
-            var toggle = new SimpleAction ("toggle", null);
-            toggle.activate.connect (toggle_focused);
-            add_action (toggle);
+            add_command ("toggle", toggle_focused);
+            add_command ("dnd", () => inbox.dont_disturb = !inbox.dont_disturb);
+            add_command ("dismiss", inbox.dismiss_latest);
+            add_command ("clear", inbox.clear);
+
+            // Opens the island on a page, such as the notification list.
+            var open = new SimpleAction ("open", VariantType.STRING);
+            open.activate.connect (open_focused);
+            add_action (open);
+
+            inbox.arrived.connect (on_arrived);
+            inbox.gone.connect (on_gone);
+        }
+
+        private delegate void Run ();
+
+        // What "gapplication action" and keybinds can call.
+        private void add_command (string name, owned Run run) {
+            var command = new SimpleAction (name, null);
+            command.activate.connect (() => run ());
+            add_action (command);
+        }
+
+        private void open_focused (Variant? page) {
+            unowned IslandWindow? target = focused_window ();
+            if (target != null) {
+                target.open_page (page.get_string ());
+            }
+        }
+
+        private void on_arrived (Alert alert) {
+            if (services != null) {
+                alert.provider = services.notifications ();
+                services.alerts.announce (alert);
+            }
+        }
+
+        private void on_gone (string id) {
+            if (services != null) {
+                services.alerts.retract ("notification", id);
+            }
         }
 
         protected override void shutdown () {
@@ -153,7 +192,14 @@ namespace Island {
                 services.alerts.raised.disconnect (popup);
                 services.stop ();
             }
-            services = new Services (config, niri);
+            var notification = config.modules.lookup ("notification");
+            if (notification != null) {
+                inbox.configure (notification);
+                if (notification.boolean ("enabled", true)) {
+                    inbox.start ();
+                }
+            }
+            services = new Services (config, niri, inbox);
 
             var monitors = Gdk.Display.get_default ().get_monitors ();
             for (uint i = 0; i < monitors.get_n_items (); i++) {

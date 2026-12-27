@@ -37,6 +37,10 @@ namespace Island {
             return panel.back ();
         }
 
+        public void open (string name) {
+            panel.open ({ name });
+        }
+
         // Returns the open island to its first page.
         public void reset () {
             panel.reset ();

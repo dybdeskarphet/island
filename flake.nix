@@ -48,6 +48,7 @@
             libsoup_3
             astal.packages.${pkgs.stdenv.hostPlatform.system}.wireplumber
             astal.packages.${pkgs.stdenv.hostPlatform.system}.mpris
+            astal.packages.${pkgs.stdenv.hostPlatform.system}.notifd
           ];
 
           nativeCheckInputs = [ pkgs.vala-lint ];

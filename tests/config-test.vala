@@ -42,7 +42,7 @@ private void test_bad_values () {
     Test.assert_expected_messages ();
 
     assert (config.margin_top == 6);
-    assert (config.idle.length == 2);
+    assert (config.idle.length == new Island.Config ().idle.length);
 }
 
 private void test_broken_file () {

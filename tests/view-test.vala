@@ -51,6 +51,8 @@ private void test_bar () {
     assert (view ("""{"value": "{value}"}""", """{"value": 30}""").value == 0.3);
     // A source that reports a number gets no bar unless asked.
     assert (view ("{}", """{"value": 30}""").value < 0);
+    // Asking for a number that wasn't printed gets none, not an empty bar.
+    assert (view ("""{"value": "{value}"}""", """{"text": ""}""").value < 0);
 }
 
 private void test_states_become_classes () {
