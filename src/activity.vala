@@ -59,9 +59,13 @@ namespace Island {
                 var banner = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 0);
                 banner.add_css_class ("tile");
                 banner.add_css_class ("banner");
-                banner.halign = Gtk.Align.FILL;
-                banner.append (label (alert, alert.icon, "alert-icon"));
-                banner.append (label (alert, alert.text, "alert-text"));
+                var content = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 0);
+                content.add_css_class ("banner-content");
+                content.halign = Gtk.Align.CENTER;
+                content.hexpand = true;
+                content.append (label (alert, alert.icon, "alert-icon"));
+                content.append (label (alert, alert.text, "alert-text"));
+                banner.append (content);
                 banners.append (banner);
             }
             icons.visible = active.length () > 0;
