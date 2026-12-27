@@ -49,10 +49,25 @@ private void test_ignored_events () {
     assert (changes == 0);
 }
 
+private void test_focus () {
+    var niri = started ();
+    int moves = 0;
+    niri.focus_moved.connect (() => moves++);
+
+    niri.handle_event ("""{"WindowFocusChanged":{"id":null}}""");
+    niri.handle_event ("""{"WorkspaceActivated":{"id":2,"focused":false}}""");
+    assert (moves == 0);
+
+    niri.handle_event ("""{"WindowFocusChanged":{"id":7}}""");
+    niri.handle_event ("""{"WorkspaceActivated":{"id":2,"focused":true}}""");
+    assert (moves == 2);
+}
+
 public int main (string[] args) {
     Test.init (ref args);
     Test.add_func ("/niri/state", test_state);
     Test.add_func ("/niri/updates", test_updates);
+    Test.add_func ("/niri/focus", test_focus);
     Test.add_func ("/niri/ignored-events", test_ignored_events);
     return Test.run ();
 }

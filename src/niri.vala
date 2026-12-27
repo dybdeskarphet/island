@@ -13,6 +13,8 @@ namespace Island {
 
     public class Niri : Object {
         public signal void changed ();
+        // The user's focus went to a window or another workspace.
+        public signal void focus_moved ();
 
         private List<Workspace> workspaces = new List<Workspace> ();
         private HashTable<int64?, string> titles =
@@ -83,9 +85,28 @@ namespace Island {
 
             var root = parser.get_root ().get_object ();
             foreach (unowned string name in root.get_members ()) {
-                if (name != "Ok" && apply (name, root.get_object_member (name))) {
+                if (name == "Ok") {
+                    continue;
+                }
+                var event = root.get_object_member (name);
+                if (apply (name, event)) {
                     changed ();
                 }
+                if (moves_focus (name, event)) {
+                    focus_moved ();
+                }
+            }
+        }
+
+        private static bool moves_focus (string name, Json.Object event) {
+            switch (name) {
+                case "WindowFocusChanged":
+                    // No id means focus left the windows, which happens when the island takes it.
+                    return !event.get_null_member ("id");
+                case "WorkspaceActivated":
+                    return event.get_boolean_member ("focused");
+                default:
+                    return false;
             }
         }
 

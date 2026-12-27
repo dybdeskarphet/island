@@ -11,6 +11,7 @@ namespace Island {
         private Config config;
         private Pill pill;
         private AutoHide? auto_hide = null;
+        private ulong focus_handler = 0;
 
         public IslandWindow (Gtk.Application application, Config config, Niri niri,
             Gdk.Monitor monitor) {
@@ -25,6 +26,7 @@ namespace Island {
             fill (pill.idle_content, config.idle, niri);
             fill (pill.expanded_content, config.expanded, niri);
             connect_input ();
+            connect_focus (niri);
 
             fit ();
             pill.snap ();
@@ -92,13 +94,6 @@ namespace Island {
             });
             ((Gtk.Widget) this).add_controller (keys);
 
-            // Focus moving to another window means the user clicked elsewhere.
-            notify["is-active"].connect (() => {
-                if (!is_active && pill.state == State.EXPANDED) {
-                    toggle ();
-                }
-            });
-
             pill.settled.connect (() => {
                 if (pill.state != State.EXPANDED) {
                     GtkLayerShell.set_keyboard_mode (this, GtkLayerShell.KeyboardMode.ON_DEMAND);
@@ -119,6 +114,26 @@ namespace Island {
                     return Source.REMOVE;
                 });
             });
+        }
+
+        // An expanded island closes as soon as the user's focus goes somewhere else.
+        private void connect_focus (Niri niri) {
+            // Covers an island that has keyboard focus, which it gets by being clicked.
+            notify["is-active"].connect (() => {
+                if (!is_active) {
+                    collapse ();
+                }
+            });
+
+            // Covers one opened by a command, which never had focus to lose.
+            focus_handler = niri.focus_moved.connect (collapse);
+            ((Gtk.Widget) this).unrealize.connect (() => niri.disconnect (focus_handler));
+        }
+
+        private void collapse () {
+            if (pill.state == State.EXPANDED) {
+                toggle ();
+            }
         }
 
         private void connect_auto_hide () {

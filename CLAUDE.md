@@ -18,7 +18,8 @@ Not used: AGS, Quickshell, libadwaita, any scripting runtime. Ask before adding 
 - Walker stays the launcher.
 - The idle pill shows workspace dots and the clock, plus warning icons only when something
   needs attention.
-- Click expands. Escape or clicking elsewhere closes.
+- Click expands. It closes by itself when focus goes elsewhere (with `focus-follows-mouse`,
+  moving the pointer onto another window is enough), or with Escape.
 - Shown on all monitors by default, with popups on the focused one. Which monitors must be
   configurable.
 - The window title is in the expanded view; `idle` in the config can add it to the pill.
@@ -43,6 +44,7 @@ Phase 1 decides whether the stack stays. Finish and confirm a phase before start
 - Edit files only in this directory. `~/code/nix` is read-only unless the user asks for a change there.
 - Commit each working step, following STYLE.md. Never push or publish unless asked.
 - Don't stop or replace waybar, mako or any service without asking.
+- Don't add the island to `~/code/nix` until the user asks. They expect many iterations first.
 - Ask when intent is unclear.
 - When the user's opinion is needed, send `notify-send` first, at every step.
 
