@@ -37,6 +37,8 @@ namespace Island {
     }
 
     public static int main (string[] args) {
+        // The CPU renderer uses the least memory here. Set GSK_RENDERER to override.
+        Environment.set_variable ("GSK_RENDERER", "cairo", false);
         return new Application ().run (args);
     }
 }
