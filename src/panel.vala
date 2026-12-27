@@ -1,5 +1,16 @@
 // The open island: a grid of tiles, and the pages that tiles can open.
 namespace Island {
+    // What one page showed, so that it can be shown again.
+    private class Page : Object {
+        public string[] names;
+        public int height;
+
+        public Page (string[] names, int height) {
+            this.names = names;
+            this.height = height;
+        }
+    }
+
     public class Panel : Object {
         // A tile inside may now need more or less room.
         public signal void changed ();
@@ -12,6 +23,9 @@ namespace Island {
         private Module[] home_tiles = {};
         private Module[] page_tiles = {};
         private bool is_shown = false;
+        private Page? current = null;
+        // The pages that led to the current one, oldest first.
+        private GenericArray<Page> history = new GenericArray<Page> ();
 
         public Panel (Gtk.Box parent, Services services, string output) {
             this.services = services;
@@ -42,30 +56,54 @@ namespace Island {
             }
         }
 
-        // Returns false if there was no page to leave.
+        // Goes back one page. Returns false if there was none to leave.
         public bool back () {
-            if (!page.visible) {
+            if (current == null) {
                 return false;
             }
-            page_grid.clear ();
-            page_tiles = {};
-            page.visible = false;
-            home.visible = true;
-            page.set_size_request (-1, -1);
-            update_shown ();
-            changed ();
+            if (history.length == 0) {
+                reset ();
+                return true;
+            }
+            var previous = history.get (history.length - 1);
+            history.remove_index (history.length - 1);
+            show_page (previous);
             return true;
         }
 
-        private void open (string[] names) {
-            // Never smaller than the grid it replaces, so the pointer stays on the island.
-            int height;
-            home.measure (Gtk.Orientation.VERTICAL, -1, null, out height, null, null);
-            page.set_size_request (-1, height);
+        // Leaves all pages.
+        public void reset () {
+            if (current == null) {
+                return;
+            }
+            page_grid.clear ();
+            page_tiles = {};
+            current = null;
+            history = new GenericArray<Page> ();
+            page.visible = false;
+            home.visible = true;
+            update_shown ();
+            changed ();
+        }
 
+        private void open (string[] names) {
+            // Never smaller than what it replaces, so the pointer stays on the island.
+            int height;
+            Gtk.Widget leaving = current == null ? (Gtk.Widget) home : page;
+            leaving.measure (Gtk.Orientation.VERTICAL, -1, null, out height, null, null);
+            if (current != null) {
+                history.add (current);
+            }
+            show_page (new Page (names, height));
+        }
+
+        private void show_page (Page next) {
+            current = next;
+            page_grid.clear ();
+            page.set_size_request (-1, next.height);
             home.visible = false;
             page.visible = true;
-            page_tiles = fill (page_grid, names);
+            page_tiles = fill (page_grid, next.names);
             update_shown ();
             changed ();
         }

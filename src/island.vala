@@ -54,7 +54,7 @@ namespace Island {
             } else {
                 activity.cancel ();
                 // It opens on the first page, wherever it was left.
-                contents.back ();
+                contents.reset ();
                 change_state (State.EXPANDED);
             }
         }

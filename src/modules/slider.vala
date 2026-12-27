@@ -16,10 +16,17 @@ namespace Island {
             min = settings.number ("min", 0, -1000000, 1000000);
             max = double.max (min + 1, settings.number ("max", 100, -1000000, 1000000));
             slider = new PillSlider (vertical);
+            // In the same units as min and max. The default is a twentieth of the range.
+            double step = settings.number ("step", (max - min) / 20, 0, max - min);
+            slider.scroll_step = step / (max - min);
             slider.hexpand = true;
             slider.icon.show_icon (settings.text ("icon"));
             slider.moved.connect (on_moved);
             append (slider);
+        }
+
+        protected override bool handles_click {
+            get { return true; }
         }
 
         protected override void show_output (Output output) {

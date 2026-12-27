@@ -26,9 +26,15 @@ namespace Island {
             append (content);
         }
 
-        // Called once the size is known: small and tall tiles stack, wide ones go side by side.
+        // Called once the size is known. "layout" puts the icon above the text ("column") or
+        // beside it ("row"). Without it, narrow and tall tiles stack and wide ones don't.
         public void arrange () {
-            bool stacked = columns == 1 || rows > 1;
+            var layout = settings.text ("layout");
+            if (layout != "" && layout != "row" && layout != "column") {
+                warning ("config: \"layout\" is \"row\" or \"column\", not \"%s\"", layout);
+                layout = "";
+            }
+            bool stacked = layout == "" ? columns == 1 || rows > 1 : layout == "column";
             content.orientation = stacked
                 ? Gtk.Orientation.VERTICAL : Gtk.Orientation.HORIZONTAL;
             foreach (unowned Gtk.Label label in new Gtk.Label[] { title, subtitle }) {

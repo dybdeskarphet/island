@@ -32,9 +32,14 @@ namespace Island {
             panel.shown = state == State.EXPANDED;
         }
 
-        // Leaves the open page, if any.
+        // Goes back one page, if one is open.
         public bool back () {
             return panel.back ();
+        }
+
+        // Returns the open island to its first page.
+        public void reset () {
+            panel.reset ();
         }
 
         private void forward () {

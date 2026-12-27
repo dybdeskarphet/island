@@ -62,6 +62,10 @@ namespace Island {
 
         // Makes a click show the page, unless the user has given the click a command.
         public void make_opener () {
+            if (handles_click) {
+                warning ("config: \"opens\" does nothing on a module with clicks of its own");
+                return;
+            }
             if (!has_action ("on-click")) {
                 add_css_class ("clickable");
                 add_click (Gdk.BUTTON_PRIMARY).released.connect (on_open);
@@ -105,7 +109,7 @@ namespace Island {
 
         protected virtual void shown_changed () {}
 
-        // True for widgets such as buttons, which run on-click themselves.
+        // True for modules whose insides take the clicks, such as lists and sliders.
         protected virtual bool handles_click {
             get { return false; }
         }

@@ -48,7 +48,8 @@ Any module takes these under `modules.<name>`:
 - `class`: extra CSS classes, a string or a list
 - `on-click`, `on-right-click`, `on-scroll-up`, `on-scroll-down`: shell commands
 - `opens`: names of modules to show on a new page when clicked, if there is no `on-click`.
-  `[]` stops the clock from opening the calendar
+  `[]` stops the clock from opening the calendar. A page's modules can open further pages.
+  Sliders, lists and the calendar take clicks of their own, so it does nothing on them
 - `format`: for `clock` and `date`, a time format such as `%H:%M`
 
 ## Your own modules
@@ -73,13 +74,15 @@ A tile has an `icon`, a `title` and a `subtitle`, all optional. `{}` in them is 
 }
 ```
 
-One cell shows the icon above the title, a wider tile puts them side by side. An icon is any
+`"layout": "column"` puts the icon above the text and `"row"` puts it beside. Without it, tiles one
+cell wide or more than one high use `column`, and the rest `row`. An icon is any
 symbol your fonts have, or an icon theme name ending in `-symbolic`.
 
 ### Slider
 
 A thick pill to drag or scroll. `exec` prints the position, `on-change` gets it in place of `{}`,
-and `min`, `max` set the range. It takes the full width unless sized, and stands upright when it
+and `min`, `max` set the range. `step` is how far one notch of the scroll wheel moves it, a
+twentieth of the range unless set. It takes the full width unless sized, and stands upright when it
 has more rows than columns.
 
 ```json

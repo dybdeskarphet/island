@@ -4,8 +4,8 @@ namespace Island {
         // Emitted when the user moves it, not when set_fraction does.
         public signal void moved (double fraction);
 
-        private const double SCROLL_STEP = 0.05;
-
+        // How far one notch of the scroll wheel moves, as a fraction of the whole.
+        public double scroll_step = 0.05;
         public Icon icon { get; private set; default = new Icon (); }
 
         private Gtk.Box fill = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 0);
@@ -94,7 +94,7 @@ namespace Island {
         }
 
         private bool on_scroll (double dx, double dy) {
-            change (fraction - dy.clamp (-1, 1) * SCROLL_STEP);
+            change (fraction - dy.clamp (-1, 1) * scroll_step);
             return true;
         }
 
