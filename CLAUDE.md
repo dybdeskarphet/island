@@ -43,14 +43,16 @@ Not used: AGS, Quickshell, libadwaita, any scripting runtime. Ask before adding 
 
 ## Roadmap
 
-1. Prototype: flake, pill, clock, spring expand and collapse. Measure RAM and idle CPU.
-2. Basics: config and CSS reload, workspaces, window title, Home Manager module.
-3. Activity: volume, brightness, media.
-4. System: battery, network, Bluetooth, mic, audio output, tray, stats. Replaces waybar.
-5. Notifications: popups, actions, do not disturb. Replaces mako.
-6. Polish: keybind actions, immersive mode, multiple monitors.
+1. Prototype: flake, pill, clock, spring animation. Done.
+2. Basics: config and CSS reload, workspaces, window title, auto-hide, Home Manager module. Done.
+3. Groundwork: rows, per-module settings, user-defined modules, alert popups.
+4. Everyday: volume, brightness, mic, media.
+5. Notifications and do not disturb. Replaces mako.
+6. The rest: network, Bluetooth, battery, system stats, tray, calendar, their alerts,
+   keybind actions, immersive mode. Replaces waybar.
+7. Debugging and optimization.
 
-Phase 1 decides whether the stack stays. Finish and confirm a phase before starting the next.
+Finish and confirm a phase before starting the next.
 
 ## Rules for Claude
 
