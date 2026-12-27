@@ -22,6 +22,7 @@ Not used: AGS, Quickshell, libadwaita, any scripting runtime. Ask before adding 
   takes no focus) or with Escape.
 - The open island is a grid of boxes, one per module.
 - Commands behind clicks are the user's to choose; examples shouldn't assume any.
+- The example config the user tries always has `auto-hide` on; that is how they use it.
 - Show things off with the colours from the user's waybar `style.css` (`examples/colors.css`).
 - Shown on all monitors by default, with popups on the focused one. Which monitors must be
   configurable.
