@@ -1,0 +1,51 @@
+{
+  "idle": ["workspaces", "clock"],
+  "expanded": [
+    ["clock"],
+    ["date"],
+    ["niri-modes"],
+    ["mic", "test-alert"],
+    ["volume"],
+    ["title"]
+  ],
+  "modules": {
+    "clock": { "on-right-click": "date +%F | wl-copy -n" },
+    "niri-modes": {
+      "type": "row",
+      "children": [
+        {
+          "type": "button",
+          "label": "Immersive",
+          "on-click": "niri msg action load-config-file --path ~/.config/niri/src/modes/immersive.kdl && pkill -SIGUSR1 waybar"
+        },
+        {
+          "type": "button",
+          "label": "Normal",
+          "on-click": "niri msg action load-config-file --path ~/.config/niri/config.kdl && pkill -SIGUSR1 waybar"
+        }
+      ]
+    },
+    "mic": {
+      "type": "toggle",
+      "label": "Mic muted",
+      "exec": "wpctl get-volume @DEFAULT_AUDIO_SOURCE@ | grep -q MUTED && echo on || echo off",
+      "on-change": "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"
+    },
+    "volume": {
+      "type": "slider",
+      "exec": "wpctl get-volume @DEFAULT_AUDIO_SINK@ | awk '{ print int($2 * 100) }'",
+      "on-change": "wpctl set-volume @DEFAULT_AUDIO_SINK@ {}%"
+    },
+    "test-alert": {
+      "type": "button",
+      "label": "Fake alert",
+      "on-click": "touch \"$XDG_RUNTIME_DIR/island-hot\"; sleep 12; rm \"$XDG_RUNTIME_DIR/island-hot\""
+    },
+    "heat": {
+      "type": "label",
+      "exec": "test -e \"$XDG_RUNTIME_DIR/island-hot\" && echo '{\"text\": \"CPU 92°C (fake)\", \"class\": \"critical\", \"alert\": true}' || echo",
+      "interval": 1,
+      "alert": { "icon": "🌡" }
+    }
+  }
+}
