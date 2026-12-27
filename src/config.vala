@@ -10,6 +10,8 @@ namespace Island {
         // Modules whose changes show briefly in the pill.
         public string[] popups = { "volume", "brightness", "microphone", "media" };
         public int popup_ms = 1500;
+        // How wide a popup may grow before its text is cut off with an ellipsis.
+        public int popup_width = 420;
         // A name under /sys/class/backlight. Empty finds one.
         public string backlight = "";
         public int columns = 4;
@@ -74,6 +76,9 @@ namespace Island {
                         break;
                     case "popup-ms":
                         popup_ms = (int) file.number (key, popup_ms, 200, 60000);
+                        break;
+                    case "popup-width":
+                        popup_width = (int) file.number (key, popup_width, 100, 4000);
                         break;
                     case "backlight":
                         backlight = file.text (key, backlight);

@@ -1,0 +1,175 @@
+// What a card shows, worked out from a module's settings and what its source last reported.
+namespace Island {
+    public class View : Object {
+        // The order of a card's parts unless "parts" says otherwise.
+        public const string[] PARTS = { "icon", "bar", "text", "buttons" };
+
+        public string icon = "";
+        public string image = "";
+        public string title = "";
+        public string subtitle = "";
+        // How full the bar is, from 0 to 1. Below that there is none.
+        public double value = -1;
+        public bool hidden = false;
+        public string[] classes = {};
+
+        // "overrides" is a module's "popup" or "alert" settings, which win over everything.
+        public static View of (Settings module, Settings? overrides, Output? output) {
+            var view = new View ();
+            view.icon = pick (module, overrides, output, "icon");
+            view.image = pick (module, overrides, output, "image");
+            view.title = pick (module, overrides, output, "title");
+            view.subtitle = pick (module, overrides, output, "subtitle");
+            view.value = fraction (module, overrides, output);
+            view.classes = classes_of (module, overrides, output);
+            if (output != null) {
+                view.hidden = !output.visible || is_hidden (module, output)
+                    || (overrides != null && is_hidden (overrides, output));
+                // A module that only has a command shows what the command prints.
+                if (view.title == "" && !describes_itself (module)) {
+                    view.title = output.text;
+                }
+            }
+            return view;
+        }
+
+        // A list row. It is data, so nothing in it is treated as a template.
+        public static View of_data (Settings item) {
+            var view = new View ();
+            view.icon = item.text ("icon");
+            view.image = item.text ("image");
+            view.title = item.text ("title");
+            view.subtitle = item.text ("subtitle");
+            string[] classes = item.classes ();
+            if (item.boolean ("active", false)) {
+                classes += "active";
+            }
+            view.classes = classes;
+            return view;
+        }
+
+        // Replaces {} with the output's text and {name} with what it printed under that name.
+        public static string fill (string template, Output? output) {
+            if (!("{" in template)) {
+                return template;
+            }
+            var result = new StringBuilder ();
+            int start = 0;
+            int open;
+            while ((open = template.index_of_char ('{', start)) >= 0) {
+                int close = template.index_of_char ('}', open);
+                if (close < 0) {
+                    break;
+                }
+                result.append (template[start : open]);
+                var name = template[open + 1 : close];
+                if (output != null) {
+                    result.append (name == "" ? output.text
+                        : name == "value" ? "%g".printf (Math.round (output.value))
+                        : output.field (name) ?? "");
+                }
+                start = close + 1;
+            }
+            result.append (template.substring (start));
+            return result.str;
+        }
+
+        private static string pick (Settings module, Settings? overrides, Output? output,
+            string key) {
+            if (overrides != null) {
+                var state = output != null ? output.state_of (overrides) : null;
+                if (state != null && state.has (key)) {
+                    return fill (state.text (key), output);
+                }
+                if (overrides.has (key)) {
+                    return fill (overrides.text (key), output);
+                }
+            }
+            var printed = output != null ? output.field (key) : null;
+            if (printed != null) {
+                return printed;
+            }
+            var own = output != null ? output.state_of (module) : null;
+            if (own != null && own.has (key)) {
+                return fill (own.text (key), output);
+            }
+            if (key == "icon" && output != null && module.has ("icons")) {
+                return icon_for_value (module, output);
+            }
+            return fill (module.text (key), output);
+        }
+
+        // "icons" runs from empty to full, like waybar's format-icons.
+        private static string icon_for_value (Settings module, Output output) {
+            var icons = module.strings ("icons", {});
+            if (icons.length == 0) {
+                return module.text ("icon");
+            }
+            int index = (int) (position (module, output.value) * icons.length);
+            return icons[index.clamp (0, icons.length - 1)];
+        }
+
+        private static double position (Settings module, double value) {
+            double min = module.number ("min", 0, -1000000, 1000000);
+            double max = double.max (min + 1, module.number ("max", 100, -1000000, 1000000));
+            return ((value - min) / (max - min)).clamp (0, 1);
+        }
+
+        // Only settings ask for a bar: many sources report a number that isn't one to show.
+        private static double fraction (Settings module, Settings? overrides, Output? output) {
+            var source = overrides != null && overrides.has ("value") ? overrides : module;
+            var template = source.text ("value");
+            if (template == "" && module.text ("type") == "slider") {
+                template = "{value}";
+            }
+            double number = 0;
+            var text = fill (template, output);
+            // try_parse accepts an empty string as zero.
+            if (output == null || text == "" || !double.try_parse (text, out number)) {
+                return -1;
+            }
+            return position (module, number);
+        }
+
+        private static string[] classes_of (Settings module, Settings? overrides,
+            Output? output) {
+            string[] classes = {};
+            if (output == null) {
+                return classes;
+            }
+            var own = output.state_of (module);
+            // Plain text such as "92°C" is no state unless the module says it is one.
+            if (own != null || output.field ("state") != null) {
+                classes += output.state_name ();
+            }
+            if (own != null) {
+                foreach (unowned string css_class in own.classes ()) {
+                    classes += css_class;
+                }
+            }
+            var other = overrides != null ? output.state_of (overrides) : null;
+            if (other != null) {
+                foreach (unowned string css_class in other.classes ()) {
+                    classes += css_class;
+                }
+            }
+            foreach (unowned string css_class in output.classes) {
+                classes += css_class;
+            }
+            if (output.active) {
+                classes += "active";
+            }
+            return classes;
+        }
+
+        private static bool is_hidden (Settings settings, Output output) {
+            var state = output.state_of (settings);
+            return state != null && state.boolean ("hidden", false);
+        }
+
+        private static bool describes_itself (Settings module) {
+            return module.has ("title") || module.has ("icon") || module.has ("icons")
+                || module.has ("states") || module.text ("type") == "slider";
+        }
+    }
+}

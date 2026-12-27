@@ -34,8 +34,7 @@ namespace Island {
             home = new TileGrid (config.columns, config.cell_size, config.gap);
             page_grid = new TileGrid (config.columns, config.cell_size, config.gap);
 
-            var back_button = new Gtk.Button.with_label ("‹");
-            back_button.add_css_class ("back");
+            var back_button = back_button_of (config);
             back_button.halign = Gtk.Align.START;
             back_button.clicked.connect (on_back_clicked);
             page_grid.vexpand = true;
@@ -47,6 +46,27 @@ namespace Island {
             parent.append (home);
             parent.append (page);
             home_tiles = fill (home, config.expanded);
+        }
+
+        // Its look is the "back" module's: an icon, a title or both.
+        private static Gtk.Button back_button_of (Config config) {
+            var settings = config.modules.lookup ("back");
+            var content = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 0);
+            content.add_css_class ("content");
+            content.halign = Gtk.Align.CENTER;
+            var icon = new Icon ();
+            icon.show_icon (settings.text ("icon"));
+            content.append (icon);
+            var title = new Gtk.Label (settings.text ("title"));
+            title.visible = title.label != "";
+            content.append (title);
+            var button = new Gtk.Button ();
+            button.child = content;
+            button.add_css_class ("back");
+            foreach (unowned string css_class in settings.classes ()) {
+                button.add_css_class (css_class);
+            }
+            return button;
         }
 
         public bool shown {

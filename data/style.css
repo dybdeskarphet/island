@@ -105,15 +105,15 @@ window.is-expanded .pill {
     color: @island_background;
 }
 
-/* The bar in a volume or brightness popup. */
-.pill-slider.popup-bar,
-.pill-slider.popup-bar .fill {
+/* The bar of a card, as in a volume or brightness popup. */
+.pill-slider.card-bar,
+.pill-slider.card-bar .fill {
     min-width: 8px;
     min-height: 8px;
     border-radius: 4px;
 }
 
-.pill-slider.popup-bar {
+.pill-slider.card-bar {
     min-width: 160px;
     background: @island_surface_hover;
 }
@@ -124,11 +124,11 @@ window.is-expanded .pill {
 }
 
 .activity .image {
-    -gtk-icon-size: 24px;
+    -gtk-icon-size: 32px;
     border-radius: 6px;
 }
 
-.tile .content .buttons {
+.buttons {
     border-spacing: 2px;
 }
 
@@ -141,12 +141,50 @@ window.is-expanded .pill {
     padding: 4px 12px;
 }
 
+/* States, on sliders, tiles and popups alike. */
+.muted .pill-slider .fill,
+.muted .pill-slider.fill {
+    background: @island_muted;
+}
+
+.boosted .pill-slider .fill {
+    background: @island_warning;
+}
+
+.popup.muted {
+    color: @island_muted;
+}
+
 .tile.list {
     padding: 4px;
 }
 
 .entries {
     border-spacing: 2px;
+}
+
+/* A row of a list. */
+.entry {
+    min-height: 34px;
+    padding: 0 10px;
+    border-radius: 16px;
+}
+
+.entry:hover {
+    background: @island_surface_hover;
+}
+
+.entry.active {
+    background: @island_accent;
+    color: @island_background;
+}
+
+.entry.active .subtitle {
+    color: @island_background;
+}
+
+.entry.critical {
+    color: @island_urgent;
 }
 
 .back {
@@ -202,15 +240,6 @@ window.is-expanded .pill {
 
 .pill button:active {
     background: @island_muted;
-}
-
-.pill button.active {
-    background: @island_accent;
-    color: @island_background;
-}
-
-.pill button.active .subtitle {
-    color: @island_background;
 }
 
 /* GTK's calendar, without its own frame. */

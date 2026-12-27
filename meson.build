@@ -43,6 +43,7 @@ executable(
     'src/layout.vala',
     'src/panel.vala',
     'src/pill-slider.vala',
+    'src/player-filter.vala',
     'src/popups.vala',
     'src/presets.vala',
     'src/tile-grid.vala',
@@ -63,12 +64,15 @@ executable(
     'src/modules/slider.vala',
     'src/modules/title.vala',
     'src/modules/tile.vala',
-    'src/modules/tile-buttons.vala',
     'src/providers/audio.vala',
     'src/providers/brightness.vala',
     'src/providers/command.vala',
     'src/providers/media.vala',
     'src/providers/provider.vala',
+    'src/view/buttons.vala',
+    'src/view/card.vala',
+    'src/view/clamp.vala',
+    'src/view/view.vala',
     'src/modules/workspaces.vala',
   ),
   resources,
@@ -78,14 +82,16 @@ executable(
 
 # Each test is built from the sources it covers.
 tests = {
-  'alerts': ['alerts', 'output', 'settings'],
+  'alerts': ['alerts', 'view/view', 'providers/provider', 'output', 'settings'],
   'command': ['providers/command', 'providers/provider', 'output', 'settings'],
   'config': ['config', 'settings'],
   'layout': ['layout'],
   'niri': ['niri'],
   'output': ['output', 'settings'],
+  'player-filter': ['player-filter'],
   'presets': ['presets', 'settings'],
   'spring': ['spring'],
+  'view': ['view/view', 'output', 'settings'],
 }
 
 foreach name, parts : tests

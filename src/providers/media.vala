@@ -4,8 +4,10 @@ namespace Island {
         private AstalMpris.Mpris mpris;
         // The player on show, which stays until another one starts playing.
         private AstalMpris.Player? current = null;
+        private PlayerFilter filter;
 
-        public MediaProvider () {
+        public MediaProvider (PlayerFilter filter) {
+            this.filter = filter;
             mpris = AstalMpris.Mpris.get_default ();
             mpris.player_added.connect (on_added);
             mpris.player_closed.connect (on_closed);
@@ -51,27 +53,35 @@ namespace Island {
             read ();
         }
 
+        // The most preferred playing player, or else the one shown before, or any that remains.
         private void choose () {
-            AstalMpris.Player? first = null;
+            AstalMpris.Player? playing = null;
+            AstalMpris.Player? idle = null;
+            bool current_stays = false;
             foreach (unowned AstalMpris.Player player in mpris.players) {
-                // playerctld only repeats one of the others.
-                if (player.bus_name.has_suffix ("playerctld")) {
+                int rank = rank_of (player);
+                if (rank < 0) {
                     continue;
                 }
+                current_stays = current_stays || player == current;
                 if (player.playback_status == AstalMpris.PlaybackStatus.PLAYING) {
-                    if (current == null
-                        || current.playback_status != AstalMpris.PlaybackStatus.PLAYING) {
-                        current = player;
+                    if (playing == null || rank < rank_of (playing)
+                        || (rank == rank_of (playing) && player == current)) {
+                        playing = player;
                     }
-                    return;
-                }
-                if (first == null) {
-                    first = player;
+                } else if (idle == null || rank < rank_of (idle)) {
+                    idle = player;
                 }
             }
-            if (current == null) {
-                current = first;
+            if (playing != null) {
+                current = playing;
+            } else if (!current_stays) {
+                current = idle;
             }
+        }
+
+        private int rank_of (AstalMpris.Player player) {
+            return filter.rank (player.bus_name, player.identity ?? "");
         }
 
         private void read () {

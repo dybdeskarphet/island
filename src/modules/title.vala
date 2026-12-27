@@ -1,20 +1,18 @@
 // Title of the window that is active on this monitor.
 namespace Island {
     public class TitleModule : Module {
-        private const int MAX_CHARACTERS = 40;
-
         private Gtk.Label label = new Gtk.Label ("");
         private Niri niri;
         private string output;
         private ulong handler = 0;
 
-        public TitleModule (Niri niri, string output) {
+        public TitleModule (Niri niri, string output, int max_characters) {
             this.niri = niri;
             this.output = output;
             visible = false;
             label.hexpand = true;
             label.ellipsize = Pango.EllipsizeMode.END;
-            label.max_width_chars = MAX_CHARACTERS;
+            label.max_width_chars = max_characters;
             add_css_class ("title");
             append (label);
         }

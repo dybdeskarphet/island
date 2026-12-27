@@ -26,9 +26,14 @@ namespace Island {
             }
             // No module name has a space, so the two kinds can't collide.
             var id = builtin != "" ? "source " + builtin : key;
+            if (builtin == "media") {
+                // Modules that filter players differently need their own.
+                id += " %s / %s".printf (string.joinv (",", settings.strings ("allow", {})),
+                    string.joinv (",", settings.strings ("deny", {})));
+            }
             var found = sources.lookup (id);
             if (found == null) {
-                found = builtin != "" ? create_builtin (builtin) : new Command (
+                found = builtin != "" ? create_builtin (builtin, settings) : new Command (
                     settings.text ("exec"), (int) settings.number ("interval", 0, 0, 86400));
                 if (found != null) {
                     sources.insert (id, found);
@@ -41,7 +46,7 @@ namespace Island {
             popups = new Popups (this);
         }
 
-        private Provider? create_builtin (string name) {
+        private Provider? create_builtin (string name, Settings settings) {
             switch (name) {
                 case "volume":
                     return new VolumeProvider (false);
@@ -52,7 +57,8 @@ namespace Island {
                 case "brightness":
                     return new BrightnessProvider (config.backlight);
                 case "media":
-                    return new MediaProvider ();
+                    return new MediaProvider (new PlayerFilter (
+                        settings.strings ("allow", {}), settings.strings ("deny", {})));
                 default:
                     warning ("config: unknown source \"%s\"", name);
                     return null;
@@ -71,7 +77,7 @@ namespace Island {
                 }
                 var found = source (name, settings);
                 handlers += found.updated.connect (
-                    () => alerts.update (name, options, found.output));
+                    () => alerts.update (name, settings, options, found.output));
                 alerting += found;
                 found.watch ();
             });

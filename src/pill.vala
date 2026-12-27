@@ -127,7 +127,7 @@ namespace Island {
 
         private static void natural_size (Gtk.Widget widget, out int width, out int height) {
             widget.measure (Gtk.Orientation.HORIZONTAL, -1, null, out width, null, null);
-            widget.measure (Gtk.Orientation.VERTICAL, -1, null, out height, null, null);
+            widget.measure (Gtk.Orientation.VERTICAL, width, null, out height, null, null);
         }
 
         private static Gtk.Box content_box (Gtk.Orientation orientation, string css_class) {

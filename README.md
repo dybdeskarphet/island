@@ -19,6 +19,7 @@ Both reload on save.
 | `columns`, `cell-size`, `gap` | `4`, `76`, `8` | The grid: how many cells across, their side and the space between |
 | `popups` | `["volume", "brightness", "microphone", "media"]` | Modules that show briefly in the pill when they change. `[]` turns that off |
 | `popup-ms` | `1500` | How long those popups stay |
+| `popup-width` | `420` | How wide a popup may grow before its text ends in `…` |
 | `backlight` | first found | Screen for `brightness`, a name under `/sys/class/backlight` |
 | `modules` | `{}` | Settings of built-in modules, and your own modules |
 | `monitors` | `[]` | Screens to use, such as `["eDP-1"]`. Empty means all |
@@ -56,10 +57,14 @@ Ready-made from the same blocks as your own, in [`data/presets.json`](data/prese
 | `media` | full width | What is playing, with controls. Hidden with no player |
 | `output` | 3×1 | Current speaker. A click opens `outputs` |
 | `outputs` | full width | List of speakers to switch between |
+| `back` | | Not a tile: the `icon` and `title` of the button that leaves a page |
 
 Your keys under `modules.<name>` are laid over a preset's, so `"volume": { "step": 2 }` only
 changes the step. A preset you give your own `exec` or `source` is replaced. Their icons need a
 Nerd Font.
+
+`media` shows the first player that is playing. `"deny": ["firefox"]` hides players, and
+`"allow": ["spotify", "mpv"]` shows only those, preferred in that order.
 
 Any module takes these under `modules.<name>`:
 
@@ -70,6 +75,7 @@ Any module takes these under `modules.<name>`:
   `[]` stops the clock from opening the calendar. A page's modules can open further pages.
   Sliders, lists and the calendar take clicks of their own, so it does nothing on them
 - `format`: for `clock` and `date`, a time format such as `%H:%M`
+- `max-chars`: for `title`, the longest it may be in the closed pill
 
 ## Your own modules
 
@@ -78,9 +84,17 @@ There are three types: `tile` (the default), `slider` and `list`.
 
 ### Tile
 
-A tile has an `icon`, a `title` and a `subtitle`, all optional. `{}` in them is replaced by what
-`exec` prints. `states` lets the tile follow that output: each entry may set any of those, a
-`class` and the click commands.
+A tile is a card: an `icon` (or `image`), a `value` drawn as a bar, a `title`, a `subtitle` and
+`buttons`, all optional. In any of the texts, `{}` is replaced by what `exec` prints and `{name}`
+by the field of that name in its JSON.
+
+- `states` lets the tile follow that output: each entry may set any of those, a `class`, the click
+  commands, or `"hidden": true`.
+- `icons` is a list from empty to full, picked by the value between `min` and `max`.
+- `parts` orders the card, by default `["icon", "bar", "text", "buttons"]`. Leave one out to drop it.
+- `wrap` is how many lines the subtitle may take.
+- `buttons` is a list of small buttons. Each has an `icon` or `title`, may have `states`, and runs
+  `on-click` or asks the source for `action`.
 
 ```json
 "niri-mode": {
@@ -96,10 +110,6 @@ A tile has an `icon`, a `title` and a `subtitle`, all optional. `{}` in them is 
 `"layout": "column"` puts the icon above the text and `"row"` puts it beside. Without it, tiles one
 cell wide or more than one high use `column`, and the rest `row`. An icon is any
 symbol your fonts have, or an icon theme name ending in `-symbolic`.
-
-A tile can also have `image` (a picture file, shown instead of the icon) and `buttons`, a list of
-small buttons. Each has an `icon`, may have `states`, and runs `on-click` or asks the source for
-`action`.
 
 ### Sources
 
@@ -167,9 +177,23 @@ A line is plain text or JSON like waybar's:
 { "text": "92°C", "class": "critical", "value": 92, "active": true, "alert": true }
 ```
 
-The entry of `states` is picked by `"state"`, or else by the text. A command may also print
+The entry of `states` is picked by `"state"`, or else by the text. That name also becomes a CSS
+class, on tiles, sliders and popups alike. A command may also print
 `icon`, `title`, `subtitle` or `image` to set them itself, and `"visible": false` to leave the
 island. A tile with only an `exec` shows the text.
+
+### Popups
+
+A module named in `popups` shows briefly in the pill when it changes: when the `"key"` it prints
+differs, or else its text. A popup is the same card as a tile, and `modules.<name>.popup` sets
+what is on it, on top of the module's own settings:
+
+```json
+"volume": {
+  "popup": { "title": "{value}%", "value": "{value}", "parts": ["icon", "bar"],
+             "duration-ms": 800, "show-when-hidden": true }
+}
+```
 
 ### Alerts
 
@@ -182,11 +206,11 @@ at the top instead.
 "heat": {
   "exec": "~/bin/heat.sh",
   "interval": 5,
-  "alert": { "icon": "🌡", "duration-ms": 4000, "show-when-hidden": true }
+  "alert": { "icon": "🌡", "title": "Hot", "subtitle": "{}", "duration-ms": 4000 }
 }
 ```
 
-`"alert": true` uses the defaults. A hidden island only comes out for class `critical`, unless
+The `alert` object takes the same card settings as `popup`. `"alert": true` uses the defaults. A hidden island only comes out for class `critical`, unless
 `show-when-hidden` says otherwise.
 
 ## Styling
@@ -197,12 +221,13 @@ at the top instead.
 | `.pill`, `.idle`, `.activity`, `.expanded`, `.grid`, `.page`, `.back` | The shape and its views |
 | `.tile`, `.tile.<name>`, `.tile.clickable`, `.tile.active`, `.banner` | Boxes of the grid |
 | `.icon`, `.tile-title`, `.subtitle` | Parts of a tile |
-| `.pill-slider`, `.pill-slider .fill`, `.popup-bar` | Sliders and the bar in popups |
+| `.pill-slider`, `.pill-slider .fill`, `.card-bar` | Sliders and the bar in popups |
 | `.image`, `.buttons button` | A tile's picture and buttons |
-| `.entries button` | List rows |
 | `.module`, `.<name>`, `.<type>`, your `class` | Modules |
 | `.warning`, `.critical`, a state's name, or any `class` a command prints | Command state |
-| `.alerts`, `.alert-icon`, `.alert-text` | Alerts |
+| `.alerts`, `.alert-icon` | Alert icons in the closed pill |
+| `.popup`, `.popup.<name>` | A popup |
+| `.entry`, `.entry.active` | A list row |
 | `.dot`, `.dot.active`, `.dot.focused`, `.dot.urgent` | Workspaces |
 
 The default look and its colour names are in `data/style.css`.

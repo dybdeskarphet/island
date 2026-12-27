@@ -2,15 +2,31 @@
 namespace Island {
     public class Alert : Object {
         public string name;
-        public string text;
-        public string icon;
-        public string[] classes;
+        public View view;
+        // Which parts of the card, in order.
+        public string[] parts = View.PARTS;
+        public Settings[] buttons = {};
+        public int wrap = 1;
+        // Zero stays until it is dealt with.
         public int duration_ms;
         public bool show_when_hidden;
-        // Between 0 and 1 draws a bar. Below that there is none.
-        public double value = -1;
-        // A picture to show instead of the icon.
-        public string image = "";
+        // What a click on it acts on, if anything.
+        public Provider? provider = null;
+        public string id = "";
+
+        // Reads how a popup or alert should look from its settings.
+        public void read (Settings? options, int default_ms, bool default_show_when_hidden) {
+            duration_ms = default_ms;
+            show_when_hidden = default_show_when_hidden;
+            if (options == null) {
+                return;
+            }
+            parts = options.strings ("parts", parts);
+            buttons = options.objects ("buttons");
+            wrap = (int) options.number ("wrap", wrap, 1, 10);
+            duration_ms = (int) options.number ("duration-ms", duration_ms, 0, 600000);
+            show_when_hidden = options.boolean ("show-when-hidden", show_when_hidden);
+        }
     }
 
     public class Alerts : Object {
@@ -33,7 +49,7 @@ namespace Island {
             raised (alert);
         }
 
-        public void update (string name, Settings? options, Output output) {
+        public void update (string name, Settings module, Settings? options, Output output) {
             if (!output.alert) {
                 if (current.remove (name)) {
                     changed ();
@@ -43,21 +59,20 @@ namespace Island {
 
             var alert = new Alert ();
             alert.name = name;
-            alert.text = output.text;
-            alert.classes = output.classes;
-            alert.icon = options != null ? options.text ("icon", "●") : "●";
-            alert.duration_ms = options != null
-                ? (int) options.number ("duration-ms", 4000, 500, 60000)
-                : 4000;
+            alert.view = View.of (module, options, output);
+            if (alert.view.title == "" && alert.view.subtitle == "") {
+                alert.view.title = output.text;
+            }
+            if (alert.view.icon == "") {
+                alert.view.icon = "●";
+            }
             // Unless the config says otherwise, only critical alerts bring a hidden island out.
-            bool serious = "critical" in output.classes;
-            alert.show_when_hidden = options != null
-                ? options.boolean ("show-when-hidden", serious)
-                : serious;
+            alert.read (options, 4000, "critical" in alert.view.classes);
 
             var previous = current.lookup (name);
             bool is_new = previous == null
-                || string.joinv (" ", previous.classes) != string.joinv (" ", alert.classes);
+                || string.joinv (" ", previous.view.classes)
+                    != string.joinv (" ", alert.view.classes);
             current.insert (name, alert);
             changed ();
             if (is_new) {

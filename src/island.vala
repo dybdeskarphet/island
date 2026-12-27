@@ -108,7 +108,7 @@ namespace Island {
         }
 
         private void connect_activity (Alerts alerts) {
-            activity = new Activity (pill, alerts);
+            activity = new Activity (pill, alerts, config);
             activity.changed.connect (fit);
             activity.finished.connect (() => {
                 if (pill.state == State.ACTIVITY) {

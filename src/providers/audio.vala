@@ -36,7 +36,8 @@ namespace Island {
                 return;
             }
             int percent = (int) Math.round (endpoint.volume * 100);
-            var state = endpoint.mute ? "muted" : is_microphone ? "live" : "on";
+            var state = endpoint.mute ? "muted" : is_microphone ? "live"
+                : percent > 100 ? "boosted" : "on";
             var object = new Json.Object ();
             object.set_string_member ("text", percent.to_string ());
             object.set_int_member ("value", percent);

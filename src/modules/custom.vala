@@ -6,7 +6,7 @@ namespace Island {
         protected Provider? source = null;
         private ulong handler = 0;
         private bool watching = false;
-        private string[] output_classes = {};
+        private string[] view_classes = {};
 
         public static Module? create_custom (string key, Settings settings, Services services) {
             var type = settings.text ("type", "tile");
@@ -83,14 +83,6 @@ namespace Island {
             }
         }
 
-        // A setting as it should read now. What the source printed itself wins.
-        protected string shown_setting (string key, Output? output) {
-            if (output == null) {
-                return settings.text (key).replace ("{}", "");
-            }
-            return output.field (key) ?? output.resolve (settings, key);
-        }
-
         // A state may also change what a click or scroll runs.
         protected override string action (string key) {
             var output = source != null ? source.output : null;
@@ -128,22 +120,23 @@ namespace Island {
             }
         }
 
-        protected abstract void show_output (Output output);
+        protected abstract void show_view (View view, Output output);
 
         private void on_updated () {
             var output = source.output;
             if (output == null) {
                 return;
             }
-            foreach (unowned string css_class in output_classes) {
+            var view = View.of (settings, null, output);
+            foreach (unowned string css_class in view_classes) {
                 remove_css_class (css_class);
             }
-            output_classes = output.classes;
-            foreach (unowned string css_class in output_classes) {
+            view_classes = view.classes;
+            foreach (unowned string css_class in view_classes) {
                 add_css_class (css_class);
             }
-            visible = output.visible;
-            show_output (output);
+            visible = !view.hidden;
+            show_view (view, output);
             content_changed ();
         }
 

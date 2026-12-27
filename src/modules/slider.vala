@@ -29,9 +29,8 @@ namespace Island {
             get { return true; }
         }
 
-        protected override void show_output (Output output) {
-            var icon = shown_setting ("icon", output);
-            slider.icon.show_icon (icon);
+        protected override void show_view (View view, Output output) {
+            slider.icon.show_icon (view.icon);
             // While the user is dragging, their position wins.
             if (timer == 0) {
                 slider.set_fraction ((output.value - min) / (max - min));

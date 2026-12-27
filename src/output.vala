@@ -1,15 +1,5 @@
 // One line printed by a user's command: plain text, or JSON like waybar's custom modules.
 namespace Island {
-    // One row of a list module.
-    public class ListItem : Object {
-        public string id = "";
-        public string icon = "";
-        public string title = "";
-        public string subtitle = "";
-        public string[] classes = {};
-        public bool active = false;
-    }
-
     public class Output : Object {
         public string text = "";
         public string[] classes = {};
@@ -18,7 +8,8 @@ namespace Island {
         public bool active = false;
         // False takes the module off the island until it prints something else.
         public bool visible = true;
-        public ListItem[] items = {};
+        // Rows for a list module.
+        public Settings[] items = {};
         // The whole object, if the line was JSON.
         private Settings? json = null;
 
@@ -34,17 +25,9 @@ namespace Island {
             return states != null ? states.child_if_object (state_name ()) : null;
         }
 
-        // A setting as it should read now: the state's, else the settings' own, with {} replaced
-        // by the text.
-        public string resolve (Settings settings, string key) {
-            var state = state_of (settings);
-            var source = state != null && state.has (key) ? state : settings;
-            return source.text (key).replace ("{}", text);
-        }
-
         // Something the command printed itself, or null.
         public string? field (string key) {
-            return json != null && json.has (key) ? json.text (key) : null;
+            return json != null && json.has (key) ? json.printable (key) : null;
         }
 
         public static Output parse (string line) {
@@ -84,22 +67,7 @@ namespace Island {
             value = object.number ("value", value, -double.MAX, double.MAX);
             active = object.boolean ("active", active);
             visible = object.boolean ("visible", true);
-            ListItem[] found = {};
-            foreach (var node in object.elements ("items")) {
-                if (node.get_node_type () != Json.NodeType.OBJECT) {
-                    continue;
-                }
-                var entry = new Settings (node.get_object ());
-                var item = new ListItem ();
-                item.title = entry.text ("title");
-                item.id = entry.text ("id", item.title);
-                item.icon = entry.text ("icon");
-                item.subtitle = entry.text ("subtitle");
-                item.classes = entry.classes ();
-                item.active = entry.boolean ("active", false);
-                found += item;
-            }
-            items = found;
+            items = object.objects ("items");
         }
     }
 }

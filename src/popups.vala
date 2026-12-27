@@ -84,25 +84,14 @@ namespace Island {
             if (!remember () || !armed) {
                 return;
             }
-            var output = source.output;
+            var popup = settings.child_if_object ("popup");
             var alert = new Alert ();
             alert.name = name;
-            alert.classes = { "popup", name };
-            alert.icon = output.resolve (settings, "icon");
-            alert.image = output.field ("image") ?? "";
-            alert.duration_ms = duration_ms;
-            alert.show_when_hidden = true;
-            if (settings.text ("type") == "slider") {
-                double min = settings.number ("min", 0, -1000000, 1000000);
-                double max = double.max (min + 1, settings.number ("max", 100, -1000000, 1000000));
-                alert.value = ((output.value - min) / (max - min)).clamp (0, 1);
-                alert.text = "%d%%".printf ((int) Math.round (alert.value * 100));
-            } else {
-                var title = output.field ("title") ?? output.resolve (settings, "title");
-                var subtitle = output.field ("subtitle") ?? "";
-                alert.text = title == "" ? output.text
-                    : subtitle == "" ? title : "%s · %s".printf (title, subtitle);
+            alert.view = View.of (settings, popup, source.output);
+            if (alert.view.title == "" && alert.view.subtitle == "" && alert.view.value < 0) {
+                alert.view.title = source.output.text;
             }
+            alert.read (popup, duration_ms, true);
             alerts.announce (alert);
         }
     }

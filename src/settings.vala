@@ -87,6 +87,34 @@ namespace Island {
             return new Settings (merged);
         }
 
+        // A string, number or true/false as text, such as a field a command printed.
+        public string printable (string key) {
+            if (!has (key)) {
+                return "";
+            }
+            var node = object.get_member (key);
+            if (is_value (node, typeof (string))) {
+                return node.get_string ();
+            }
+            if (is_value (node, typeof (bool))) {
+                return node.get_boolean ().to_string ();
+            }
+            return node.get_node_type () == Json.NodeType.VALUE ? Json.to_string (node, false) : "";
+        }
+
+        // The objects in a list. Anything else in it is skipped with a warning.
+        public Settings[] objects (string key) {
+            Settings[] result = {};
+            foreach (var node in elements (key)) {
+                if (node.get_node_type () == Json.NodeType.OBJECT) {
+                    result += new Settings (node.get_object ());
+                } else {
+                    warning ("config: \"%s\" must be a list of objects", key);
+                }
+            }
+            return result;
+        }
+
         // A list of numbers. Empty if it is anything else.
         public double[] numbers (string key) {
             double[] result = {};

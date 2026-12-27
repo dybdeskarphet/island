@@ -198,7 +198,10 @@ namespace Island {
                     module.slim = true;
                     break;
                 case "title":
-                    module = new TitleModule (niri, output);
+                    // The limit matters in the idle pill, which is otherwise as wide as the title.
+                    int limit = settings != null
+                        ? (int) settings.number ("max-chars", 40, 8, 400) : 40;
+                    module = new TitleModule (niri, output, limit);
                     columns = FULL_WIDTH;
                     module.slim = true;
                     break;

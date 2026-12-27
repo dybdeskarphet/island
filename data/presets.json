@@ -2,17 +2,33 @@
   "volume": {
     "type": "slider",
     "source": "volume",
-    "icon": "󰕾",
     "states": {
       "muted": {
         "icon": "󰖁"
       }
+    },
+    "icons": [
+      "󰕿",
+      "󰖀",
+      "󰕾"
+    ],
+    "popup": {
+      "title": "{value}%",
+      "value": "{value}"
     }
   },
   "brightness": {
     "type": "slider",
     "source": "brightness",
-    "icon": "󰃠"
+    "icons": [
+      "󰃞",
+      "󰃟",
+      "󰃠"
+    ],
+    "popup": {
+      "title": "{value}%",
+      "value": "{value}"
+    }
   },
   "microphone": {
     "source": "microphone",
@@ -75,5 +91,8 @@
   "outputs": {
     "type": "list",
     "source": "outputs"
+  },
+  "back": {
+    "icon": "‹"
   }
 }

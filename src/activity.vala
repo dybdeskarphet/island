@@ -11,10 +11,15 @@ namespace Island {
         private Gtk.Box banners = new Gtk.Box (Gtk.Orientation.VERTICAL, 0);
         private uint timer = 0;
         private Alerts alerts;
+        private int popup_width;
+        private int grid_width;
+        private Alert? shown = null;
         private ulong handler = 0;
 
-        public Activity (Pill pill, Alerts alerts) {
+        public Activity (Pill pill, Alerts alerts, Config config) {
             this.alerts = alerts;
+            popup_width = config.popup_width;
+            grid_width = config.columns * (config.cell_size + config.gap) - config.gap;
             popup = pill.activity_content;
             icons.add_css_class ("alerts");
             icons.visible = false;
@@ -33,23 +38,35 @@ namespace Island {
 
         public void show (Alert alert) {
             clear (popup);
-            if (alert.image != "") {
-                var image = new Gtk.Image.from_file (alert.image);
-                image.add_css_class ("image");
-                popup.append (image);
-            } else {
-                popup.append (label (alert, alert.icon, "alert-icon"));
-            }
-            if (alert.value >= 0) {
-                popup.append (bar (alert));
-            }
-            popup.append (label (alert, alert.text, "alert-text"));
+            var card = card_of (alert);
+            card.add_css_class ("popup");
+            popup.append (new Clamp (card, popup_width));
+            shown = alert;
+            start_timer ();
+        }
+
+        private void start_timer () {
             cancel ();
-            timer = Timeout.add (alert.duration_ms, () => {
+            if (shown.duration_ms == 0) {
+                return;
+            }
+            timer = Timeout.add (shown.duration_ms, () => {
                 timer = 0;
                 finished ();
                 return Source.REMOVE;
             });
+        }
+
+        private static Card card_of (Alert alert) {
+            var card = new Card (alert.parts);
+            card.set_wrap (alert.wrap);
+            card.buttons.set_entries (alert.buttons);
+            card.update (alert.view);
+            card.add_css_class (alert.name);
+            foreach (unowned string extra in alert.view.classes) {
+                card.add_css_class (extra);
+            }
+            return card;
         }
 
         public void cancel () {
@@ -64,44 +81,25 @@ namespace Island {
             clear (banners);
             var active = alerts.active ();
             foreach (unowned Alert alert in active) {
-                icons.append (label (alert, alert.icon, "alert-icon"));
+                var icon = new Icon ();
+                icon.show_icon (alert.view.icon);
+                icon.add_css_class ("alert-icon");
+                icon.add_css_class (alert.name);
+                foreach (unowned string extra in alert.view.classes) {
+                    icon.add_css_class (extra);
+                }
+                icons.append (icon);
+
                 var banner = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 0);
                 banner.add_css_class ("tile");
                 banner.add_css_class ("banner");
-                var content = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 0);
-                content.add_css_class ("banner-content");
-                content.halign = Gtk.Align.CENTER;
-                content.hexpand = true;
-                content.append (label (alert, alert.icon, "alert-icon"));
-                content.append (label (alert, alert.text, "alert-text"));
-                banner.append (content);
-                banners.append (banner);
+                banner.append (card_of (alert));
+                // Never wider than the grid under it.
+                banners.append (new Clamp (banner, grid_width));
             }
             icons.visible = active.length () > 0;
             banners.visible = active.length () > 0;
             changed ();
-        }
-
-        private static Gtk.Label label (Alert alert, string text, string css_class) {
-            var label = new Gtk.Label (text);
-            label.add_css_class (css_class);
-            label.add_css_class (alert.name);
-            foreach (unowned string extra in alert.classes) {
-                label.add_css_class (extra);
-            }
-            return label;
-        }
-
-        // How far a slider stands, as a smaller pill that can't be dragged.
-        private static PillSlider bar (Alert alert) {
-            var bar = new PillSlider (false);
-            bar.add_css_class ("popup-bar");
-            bar.add_css_class (alert.name);
-            bar.can_target = false;
-            bar.valign = Gtk.Align.CENTER;
-            bar.icon.visible = false;
-            bar.set_fraction (alert.value);
-            return bar;
         }
 
         private static void clear (Gtk.Box box) {
