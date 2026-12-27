@@ -27,10 +27,36 @@ window.island {
 }
 
 .expanded {
-    min-width: 312px;
+    min-width: 340px;
     min-height: 72px;
-    padding: 14px 24px;
-    border-spacing: 6px;
+    padding: 12px;
+    border-spacing: 8px;
+}
+
+window.is-expanded .pill {
+    border-radius: 24px;
+}
+
+/* One box for each module of the open island. */
+.tile {
+    min-height: 40px;
+    padding: 4px 12px;
+    border-radius: 14px;
+    background: @island_surface;
+}
+
+/* A button or toggle is its own box. */
+.tile.button,
+.tile.toggle {
+    padding: 0;
+}
+
+.banners {
+    border-spacing: 8px;
+}
+
+.banner {
+    border-spacing: 8px;
 }
 
 .activity {
@@ -40,7 +66,7 @@ window.island {
 }
 
 .row {
-    border-spacing: 12px;
+    border-spacing: 8px;
 }
 
 .workspaces,
@@ -61,23 +87,46 @@ window.island {
     min-height: 26px;
     padding: 0 12px;
     border: none;
-    border-radius: 13px;
-    background: @island_surface;
+    border-radius: 14px;
+    background: @island_surface_hover;
     color: @island_foreground;
     box-shadow: none;
 }
 
-.pill button:hover {
+.tile.button button,
+.tile.toggle button {
+    min-height: 40px;
+    background: @island_surface;
+}
+
+.pill button:hover,
+.tile.button button:hover,
+.tile.toggle button:hover {
     background: @island_surface_hover;
 }
 
-.pill button:checked {
+.pill button:active,
+.tile.button button:active {
+    background: @island_muted;
+}
+
+.pill button:checked,
+.tile.toggle button:checked {
     background: @island_accent;
     color: @island_background;
 }
 
 .slider scale {
     min-width: 200px;
+}
+
+.pill scale trough {
+    min-height: 6px;
+    background: @island_surface_hover;
+}
+
+.pill scale slider {
+    background: @island_foreground;
 }
 
 .pill scale highlight {

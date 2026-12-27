@@ -18,8 +18,11 @@ Not used: AGS, Quickshell, libadwaita, any scripting runtime. Ask before adding 
 - Walker stays the launcher.
 - The idle pill shows workspace dots and the clock, plus warning icons only when something
   needs attention.
-- Click expands. It closes by itself when focus goes elsewhere (with `focus-follows-mouse`,
-  moving the pointer onto another window is enough), or with Escape.
+- Click expands. It closes when focus goes elsewhere, when the pointer leaves it (empty desktop
+  takes no focus) or with Escape.
+- The open island is a grid of boxes, one per module.
+- Commands behind clicks are the user's to choose; examples shouldn't assume any.
+- Show things off with the colours from the user's waybar `style.css` (`examples/colors.css`).
 - Shown on all monitors by default, with popups on the focused one. Which monitors must be
   configurable.
 - The window title is in the expanded view; `idle` in the config can add it to the pill.
@@ -83,6 +86,11 @@ Finish and confirm a phase before starting the next.
   reloads after touching this.
 - niri gives a newly mapped on-demand surface keyboard focus.
 - The user has `focus-follows-mouse`, so moving the pointer away takes focus.
+
+### Testing interactions
+Clicks, keys and focus can be tested without touching the user's session: headless sway, a nested
+niri inside it with `focus-follows-mouse`, a virtual pointer, `grim`. Do this before handing over
+anything clickable. Screenshots alone missed a close bug.
 
 ### Performance
 - No polling when a signal or event stream exists.

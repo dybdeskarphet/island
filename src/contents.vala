@@ -15,15 +15,33 @@ namespace Island {
                 }
             }
             foreach (unowned Row row in services.config.expanded) {
+                // Equal columns, so that rows line up like a grid.
                 var box = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 0);
                 box.add_css_class ("row");
-                box.halign = Gtk.Align.CENTER;
+                box.homogeneous = true;
                 pill.expanded_content.append (box);
                 foreach (unowned string name in row.names) {
-                    var module = add_module (services, box, name, output);
-                    if (module != null) {
-                        expanded += module;
+                    var tile = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 0);
+                    tile.add_css_class ("tile");
+                    tile.homogeneous = true;
+                    var module = add_module (services, tile, name, output);
+                    if (module == null) {
+                        continue;
                     }
+                    tile.add_css_class (name);
+                    // These fill their box, so style.css has to be able to tell them apart.
+                    foreach (unowned string type in new string[] { "button", "toggle" }) {
+                        if (module.has_css_class (type)) {
+                            tile.add_css_class (type);
+                        }
+                    }
+                    // A module with nothing to show takes its tile with it.
+                    module.bind_property ("visible", tile, "visible", BindingFlags.SYNC_CREATE);
+                    if (row.names.length == 1) {
+                        module.bind_property ("visible", box, "visible", BindingFlags.SYNC_CREATE);
+                    }
+                    box.append (tile);
+                    expanded += module;
                 }
             }
         }

@@ -13,7 +13,8 @@ namespace Island {
         private Pill pill;
         private Contents contents;
         private Activity activity;
-        private AutoHide? auto_hide = null;
+        private Hover? auto_hide = null;
+        private Hover? auto_close = null;
         private ulong focus_handler = 0;
 
         public IslandWindow (Gtk.Application application, Services services, Gdk.Monitor monitor) {
@@ -62,6 +63,9 @@ namespace Island {
             activity.close ();
             if (auto_hide != null) {
                 auto_hide.close ();
+            }
+            if (auto_close != null) {
+                auto_close.close ();
             }
             // Unparenting the pill makes every module detach.
             child = null;
@@ -151,6 +155,11 @@ namespace Island {
             if (config.auto_hide) {
                 connect_auto_hide ();
             }
+            if (config.close_delay_ms > 0) {
+                // Empty desktop takes no focus, so leaving the island has to be enough.
+                auto_close = new Hover (this, config.close_delay_ms);
+                auto_close.gone.connect (collapse);
+            }
 
             map.connect (() => {
                 get_surface ().layout.connect_after (() => update_input_region ());
@@ -184,13 +193,13 @@ namespace Island {
         }
 
         private void connect_auto_hide () {
-            auto_hide = new AutoHide (this, config.hide_delay_ms);
-            auto_hide.reveal.connect (() => {
+            auto_hide = new Hover (this, config.hide_delay_ms);
+            auto_hide.entered.connect (() => {
                 if (pill.state == State.HIDDEN) {
                     change_state (State.IDLE);
                 }
             });
-            auto_hide.conceal.connect (() => {
+            auto_hide.gone.connect (() => {
                 if (pill.state == State.IDLE) {
                     change_state (State.HIDDEN);
                 }
@@ -215,26 +224,11 @@ namespace Island {
             update_input_region ();
         }
 
-        // Lets clicks on the transparent part of the surface reach the windows below.
         private void update_input_region () {
             var surface = get_surface ();
-            if (surface == null) {
-                return;
+            if (surface != null) {
+                InputRegion.apply (surface, get_width (), pill, config);
             }
-
-            Cairo.RectangleInt bounds = {};
-            if (pill.state == State.HIDDEN) {
-                bounds.width = config.hotspot_width > 0 ? config.hotspot_width : pill.idle_width;
-                bounds.height = config.hotspot_height;
-            } else {
-                int gap = pill.widget.margin_top;
-                bounds.width = pill.current_width;
-                // With auto-hide the gap above the pill counts too, or the pointer would "leave".
-                bounds.y = config.auto_hide ? 0 : gap;
-                bounds.height = gap - bounds.y + pill.current_height;
-            }
-            bounds.x = (get_width () - bounds.width) / 2;
-            surface.set_input_region (new Cairo.Region.rectangle (bounds));
         }
     }
 }

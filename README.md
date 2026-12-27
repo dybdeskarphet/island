@@ -15,7 +15,7 @@ Both reload on save.
 | Key | Default | Meaning |
 |---|---|---|
 | `idle` | `["workspaces", "clock"]` | Modules in the closed pill |
-| `expanded` | `[["clock"], ["date"], ["title"]]` | Rows of modules in the open island |
+| `expanded` | `[["clock", "date"], ["title"]]` | Rows of modules in the open island, one box each |
 | `modules` | `{}` | Settings of built-in modules, and your own modules |
 | `monitors` | `[]` | Screens to use, such as `["eDP-1"]`. Empty means all |
 | `margin-top` | `6` | Gap above the pill |
@@ -23,6 +23,7 @@ Both reload on save.
 | `show-when-empty` | `true` | With `auto-hide`, stay out on a screen with no window |
 | `hotspot-width`, `hotspot-height` | `0`, `2` | Size of the reveal strip. Width `0` is the pill's width |
 | `hide-delay-ms` | `600` | How long before it hides again |
+| `close-delay-ms` | `500` | An open island closes this long after the pointer leaves. `0` turns it off |
 | `animation` | `{"stiffness": 300, "damping": 26}` | The spring |
 
 ## Modules
@@ -89,7 +90,8 @@ In `format`, `{}` is replaced by the text.
 
 Add `alert` to a module of your own that has `exec`. It then runs all the time, even if it isn't
 in `idle` or `expanded`. When it prints `"alert": true`, the text pops up in the pill and an icon
-stays until it prints something without it.
+stays until it prints something without it. While the island is open, the text has its own box
+at the top instead.
 
 ```json
 "heat": {
@@ -109,6 +111,7 @@ stays until it prints something without it.
 |---|---|
 | `window.island.is-idle`, `.is-activity`, `.is-expanded`, `.is-hidden`, `.empty` | State of the island |
 | `.pill`, `.idle`, `.activity`, `.expanded`, `.row` | The shape and its views |
+| `.tile`, `.tile.<name>`, `.banner` | The box around a module or an alert |
 | `.module`, `.<name>`, `.<type>`, your `class` | Modules |
 | `.warning`, `.critical`, or any `class` a command prints | Command state |
 | `.alerts`, `.alert-icon`, `.alert-text` | Alerts |

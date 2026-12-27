@@ -12,9 +12,7 @@ namespace Island {
     public class Config : Object {
         public int margin_top = 6;
         public string[] idle = { "workspaces", "clock" };
-        public Row[] expanded = {
-            new Row ({ "clock" }), new Row ({ "date" }), new Row ({ "title" })
-        };
+        public Row[] expanded = { new Row ({ "clock", "date" }), new Row ({ "title" }) };
         // Connector names such as "eDP-1". Empty means every monitor.
         public string[] monitors = {};
         public bool auto_hide = false;
@@ -24,6 +22,8 @@ namespace Island {
         public int hotspot_width = 0;
         public int hotspot_height = 2;
         public int hide_delay_ms = 600;
+        // An open island closes once the pointer has been away this long. Zero turns that off.
+        public int close_delay_ms = 500;
         public double stiffness = 300;
         public double damping = 26;
         // Settings of built-in modules and definitions of the user's own, by name.
@@ -83,6 +83,9 @@ namespace Island {
                         break;
                     case "hide-delay-ms":
                         hide_delay_ms = (int) file.number (key, hide_delay_ms, 0, 60000);
+                        break;
+                    case "close-delay-ms":
+                        close_delay_ms = (int) file.number (key, close_delay_ms, 0, 60000);
                         break;
                     case "animation":
                         read_animation (file.child (key));

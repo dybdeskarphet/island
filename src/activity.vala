@@ -1,4 +1,4 @@
-// Alerts on one island: the popup, and the icons that stay while a condition lasts.
+// Alerts on one island: the popup, and what stays on show while a condition lasts.
 namespace Island {
     public class Activity : Object {
         // The popup has been up long enough.
@@ -8,6 +8,7 @@ namespace Island {
 
         private Gtk.Box popup;
         private Gtk.Box icons = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 0);
+        private Gtk.Box banners = new Gtk.Box (Gtk.Orientation.VERTICAL, 0);
         private uint timer = 0;
         private Alerts alerts;
         private ulong handler = 0;
@@ -18,6 +19,8 @@ namespace Island {
             icons.add_css_class ("alerts");
             icons.visible = false;
             pill.idle_content.append (icons);
+            banners.add_css_class ("banners");
+            pill.expanded_content.prepend (banners);
             handler = alerts.changed.connect (show_icons);
             show_icons ();
         }
@@ -49,11 +52,20 @@ namespace Island {
 
         private void show_icons () {
             clear (icons);
+            clear (banners);
             var active = alerts.active ();
             foreach (unowned Alert alert in active) {
                 icons.append (label (alert, alert.icon, "alert-icon"));
+                var banner = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 0);
+                banner.add_css_class ("tile");
+                banner.add_css_class ("banner");
+                banner.halign = Gtk.Align.FILL;
+                banner.append (label (alert, alert.icon, "alert-icon"));
+                banner.append (label (alert, alert.text, "alert-text"));
+                banners.append (banner);
             }
             icons.visible = active.length () > 0;
+            banners.visible = active.length () > 0;
             changed ();
         }
 

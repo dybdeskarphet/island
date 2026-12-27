@@ -1,8 +1,9 @@
-// Turns pointer movement into "show the island" and "hide it again".
+// Tells when the pointer is on the island, and when it has been gone for a while.
 namespace Island {
-    public class AutoHide : Object {
-        public signal void reveal ();
-        public signal void conceal ();
+    public class Hover : Object {
+        public signal void entered ();
+        // The pointer has stayed away for the whole delay.
+        public signal void gone ();
 
         // While pinned the island stays out, whatever the pointer does.
         public bool pinned {
@@ -14,7 +15,7 @@ namespace Island {
                 is_pinned = value;
                 if (value) {
                     cancel ();
-                    reveal ();
+                    entered ();
                 } else {
                     schedule ();
                 }
@@ -31,7 +32,7 @@ namespace Island {
         private uint timer = 0;
         private bool pointer_inside = false;
 
-        public AutoHide (Gtk.Widget surface, int delay_ms) {
+        public Hover (Gtk.Widget surface, int delay_ms) {
             this.surface = surface;
             this.delay_ms = delay_ms;
 
@@ -40,7 +41,7 @@ namespace Island {
             motion.enter.connect (() => {
                 pointer_inside = true;
                 cancel ();
-                reveal ();
+                entered ();
             });
             motion.leave.connect (() => {
                 pointer_inside = false;
@@ -81,7 +82,7 @@ namespace Island {
             }
             timer = Timeout.add (delay_ms, () => {
                 timer = 0;
-                conceal ();
+                gone ();
                 return Source.REMOVE;
             });
         }

@@ -6,6 +6,7 @@ namespace Island {
         public ToggleModule (Settings settings) {
             this.settings = settings;
             button = new Gtk.ToggleButton.with_label (text_for (null));
+            button.hexpand = true;
             // "clicked" only fires for the user, not when show_output changes the state.
             button.clicked.connect (on_clicked);
             append (button);

@@ -30,10 +30,11 @@ executable(
   files(
     'src/activity.vala',
     'src/alerts.vala',
-    'src/auto-hide.vala',
     'src/command.vala',
     'src/config.vala',
     'src/contents.vala',
+    'src/hover.vala',
+    'src/input-region.vala',
     'src/crossfade.vala',
     'src/island.vala',
     'src/main.vala',

@@ -6,6 +6,7 @@ namespace Island {
         public ButtonModule (Settings settings) {
             this.settings = settings;
             button = new Gtk.Button.with_label (text_for (null));
+            button.hexpand = true;
             button.clicked.connect (on_clicked);
             append (button);
         }

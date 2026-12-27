@@ -7,6 +7,7 @@ namespace Island {
             bool column = settings.text ("type") == "column";
             orientation = column ? Gtk.Orientation.VERTICAL : Gtk.Orientation.HORIZONTAL;
             add_css_class (settings.text ("type"));
+            homogeneous = !column;
 
             int index = 0;
             foreach (var node in settings.elements ("children")) {

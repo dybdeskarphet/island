@@ -6,6 +6,7 @@ namespace Island {
         public LabelModule (Settings settings) {
             this.settings = settings;
             label = new Gtk.Label (text_for (null));
+            label.hexpand = true;
             append (label);
         }
 

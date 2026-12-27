@@ -1,0 +1,11 @@
+/* The island in the colours of the waybar setup. */
+@import "colors.css";
+
+@define-color island_background @background;
+@define-color island_foreground @on_background;
+@define-color island_muted @on_surface_variant;
+@define-color island_accent @primary;
+@define-color island_urgent @error;
+@define-color island_warning @tertiary;
+@define-color island_surface @surface_container_high;
+@define-color island_surface_hover @surface_container_highest;
