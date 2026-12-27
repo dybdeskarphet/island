@@ -7,6 +7,8 @@ namespace Island {
         public string[] parts = View.PARTS;
         public Settings[] buttons = {};
         public int wrap = 1;
+        // Buttons under the text, rather than beside it.
+        public bool buttons_below = false;
         // Zero stays until it is dealt with.
         public int duration_ms;
         public bool show_when_hidden;
@@ -23,6 +25,7 @@ namespace Island {
             }
             parts = options.strings ("parts", parts);
             buttons = options.objects ("buttons");
+            buttons_below = options.text ("buttons-position") == "below";
             wrap = (int) options.number ("wrap", wrap, 1, 10);
             duration_ms = (int) options.number ("duration-ms", duration_ms, 0, 600000);
             show_when_hidden = options.boolean ("show-when-hidden", show_when_hidden);

@@ -20,6 +20,7 @@ namespace Island {
         private TileGrid home;
         private Gtk.Box page = new Gtk.Box (Gtk.Orientation.VERTICAL, 0);
         private TileGrid page_grid;
+        private Gtk.Box page_header = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 0);
         private Module[] home_tiles = {};
         private Module[] page_tiles = {};
         private bool is_shown = false;
@@ -39,7 +40,12 @@ namespace Island {
             back_button.clicked.connect (on_back_clicked);
             page_grid.vexpand = true;
             page.add_css_class ("page");
-            page.append (back_button);
+            var top = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 0);
+            top.add_css_class ("page-header");
+            top.append (back_button);
+            page_header.hexpand = true;
+            top.append (page_header);
+            page.append (top);
             page.append (page_grid);
             page.visible = false;
 
@@ -109,6 +115,7 @@ namespace Island {
                 return;
             }
             page_grid.clear ();
+            clear_header ();
             page_tiles = {};
             current = null;
             history = new GenericArray<Page> ();
@@ -121,12 +128,26 @@ namespace Island {
         private void show_page (Page next) {
             current = next;
             page_grid.clear ();
+            clear_header ();
             page.set_size_request (-1, next.height);
             home.visible = false;
             page.visible = true;
             page_tiles = fill (page_grid, next.names);
+            foreach (unowned Module module in page_tiles) {
+                var header = module.take_header ();
+                if (header != null) {
+                    header.hexpand = true;
+                    page_header.append (header);
+                }
+            }
             update_shown ();
             changed ();
+        }
+
+        private void clear_header () {
+            while (page_header.get_first_child () != null) {
+                page_header.remove (page_header.get_first_child ());
+            }
         }
 
         private void on_back_clicked () {

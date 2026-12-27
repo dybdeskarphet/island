@@ -32,6 +32,9 @@ Not used: AGS, Quickshell, libadwaita, any scripting runtime. Ask before adding 
 - Media in the closed pill is only a short popup when the track changes.
 - Notification history is a tile that opens a list. Only critical ones pop up during do not
   disturb. The closed pill shows a bell for unread and a crossed bell for do not disturb.
+- Notifications behave like mako: kept in memory only, read with `island history`. The daemon is
+  our own (`src/notifications/`), because Astal's always writes them to disk.
+- Anything a keybind would do is a command of `island` (`src/cli.vala`).
 - Tiles, popups, alerts, list rows and notifications are one card (`src/view/`). Don't give any of
   them a layout or field of its own.
 - Commands behind clicks are the user's to choose; examples shouldn't assume any.
@@ -102,11 +105,11 @@ Finish and confirm a phase before starting the next.
   reloads after touching this.
 - niri gives a newly mapped on-demand surface keyboard focus.
 - The user has `focus-follows-mouse`, so moving the pointer away takes focus.
+- CSS class names are shared with GTK's theme and the island's own window states. `.empty` moved
+  the whole island, and `.heading` made tiles bold. Search before naming a class.
 
 ### Testing notifications
-Run on a private bus (`dbus-run-session`) with `GSETTINGS_BACKEND=memory` and `XDG_CACHE_HOME`,
-`XDG_CONFIG_HOME` and `XDG_STATE_HOME` pointing elsewhere, or the test writes into the user's own
-history and settings.
+Run on a private bus (`dbus-run-session`), or the test takes over the user's notifications.
 
 ### Testing interactions
 Clicks, keys and focus can be tested without touching the user's session: headless sway, a nested

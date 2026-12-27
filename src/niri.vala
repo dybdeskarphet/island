@@ -19,6 +19,8 @@ namespace Island {
         private List<Workspace> workspaces = new List<Workspace> ();
         private HashTable<int64?, string> titles =
             new HashTable<int64?, string> (int64_hash, int64_equal);
+        private HashTable<int64?, string> apps =
+            new HashTable<int64?, string> (int64_hash, int64_equal);
 
         // Workspaces of one monitor, in the order niri shows them.
         public List<unowned Workspace> workspaces_on (string output) {
@@ -57,6 +59,43 @@ namespace Island {
                 }
             }
             return "";
+        }
+
+        // The window of an application, by any of the names it may go by, or zero.
+        public int64 window_of (string[] names) {
+            int64 found = 0;
+            foreach (unowned string name in names) {
+                var wanted = name.down ();
+                apps.foreach ((id, app) => {
+                    // "org.ferdium.Ferdium" also goes by "ferdium".
+                    var actual = app.down ();
+                    if (wanted != "" && found == 0
+                        && (actual == wanted || actual.has_suffix ("." + wanted))) {
+                        found = id;
+                    }
+                });
+            }
+            return found;
+        }
+
+        public async void focus_app (string[] names) {
+            var id = window_of (names);
+            var path = Environment.get_variable ("NIRI_SOCKET");
+            if (id == 0 || path == null) {
+                return;
+            }
+            try {
+                var client = new SocketClient ();
+                var connection = yield client.connect_async (new UnixSocketAddress (path));
+                var request = "{\"Action\":{\"FocusWindow\":{\"id\":%s}}}\n"
+                    .printf (id.to_string ());
+                yield connection.output_stream.write_all_async (
+                    request.data, Priority.DEFAULT, null, null);
+                // Reading the reply makes sure niri had the request before we hang up.
+                yield new DataInputStream (connection.input_stream).read_line_async ();
+            } catch (Error error) {
+                warning ("niri: %s", error.message);
+            }
         }
 
         public async void listen () {
@@ -142,6 +181,7 @@ namespace Island {
                     return true;
                 case "WindowsChanged":
                     titles.remove_all ();
+                    apps.remove_all ();
                     foreach (var node in event.get_array_member ("windows").get_elements ()) {
                         store_title (node.get_object ());
                     }
@@ -151,6 +191,7 @@ namespace Island {
                     return true;
                 case "WindowClosed":
                     titles.remove (event.get_int_member ("id"));
+                    apps.remove (event.get_int_member ("id"));
                     return true;
                 default:
                     return false;
@@ -199,6 +240,9 @@ namespace Island {
 
         private void store_title (Json.Object window) {
             titles.insert (window.get_int_member ("id"), text_member (window, "title"));
+            if (window.has_member ("app_id")) {
+                apps.insert (window.get_int_member ("id"), text_member (window, "app_id"));
+            }
         }
 
         // niri sends null for a missing id or string.

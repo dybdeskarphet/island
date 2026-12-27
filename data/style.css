@@ -155,19 +155,46 @@ window.is-expanded .pill {
     color: @island_muted;
 }
 
+/* A list is a stack of cards, so it needs no box of its own. */
 .tile.list {
-    padding: 4px;
+    padding: 0;
+    background: none;
 }
 
+.list-content,
 .entries {
-    border-spacing: 2px;
+    border-spacing: 6px;
+}
+
+.list-header,
+.page-header {
+    border-spacing: 8px;
+    min-height: 30px;
+}
+
+.list-title {
+    font-size: 13px;
+    font-weight: bold;
+    padding: 0 4px;
+}
+
+.list-header button {
+    background: @island_surface;
+    border-radius: 12px;
+    padding: 2px 12px;
+    font-size: 11px;
+}
+
+.list-header button:hover {
+    background: @island_surface_hover;
 }
 
 /* A row of a list. */
 .entry {
-    min-height: 34px;
-    padding: 0 10px;
+    min-height: 40px;
+    padding: 8px 10px;
     border-radius: 16px;
+    background: @island_surface;
 }
 
 .entry:hover {
@@ -183,13 +210,81 @@ window.is-expanded .pill {
     color: @island_background;
 }
 
-.entry.critical {
-    color: @island_urgent;
+/* The icon or picture of a list row or a notification sits in a circle. */
+.entry .symbol,
+.popup.notification .symbol {
+    min-width: 34px;
+    min-height: 34px;
+    border-radius: 17px;
+    background: @island_surface_hover;
 }
 
-.entry .image {
-    -gtk-icon-size: 32px;
-    margin-right: 8px;
+.entry .symbol {
+    min-width: 32px;
+    min-height: 32px;
+}
+
+.entry .symbol .icon,
+.popup.notification .symbol .icon {
+    font-size: 16px;
+}
+
+.entry .image,
+.popup.notification .image {
+    -gtk-icon-size: 34px;
+}
+
+.entry .content,
+.popup.notification.content {
+    border-spacing: 10px;
+}
+
+.title-row {
+    border-spacing: 8px;
+}
+
+.entry .tile-title,
+.popup.notification .tile-title {
+    font-weight: bold;
+}
+
+.note {
+    font-size: 10px;
+    color: @island_muted;
+}
+
+/* Buttons under the text of a notification. */
+.entry .buttons,
+.popup.notification .buttons {
+    border-spacing: 6px;
+    margin-top: 6px;
+}
+
+.entry .buttons button,
+.popup.notification .buttons button {
+    background: @island_surface_hover;
+    border-radius: 10px;
+    padding: 1px 10px;
+    font-size: 11px;
+}
+
+.entry:hover .buttons button {
+    background: @island_surface;
+}
+
+.dismiss {
+    min-width: 20px;
+    min-height: 20px;
+    padding: 0;
+    margin-left: 6px;
+    border-radius: 10px;
+    background: none;
+    color: @island_muted;
+}
+
+.dismiss:hover {
+    background: @island_background;
+    color: @island_foreground;
 }
 
 .placeholder {
@@ -197,17 +292,20 @@ window.is-expanded .pill {
     padding: 8px;
 }
 
+.toast .banner {
+    padding: 8px 10px;
+}
+
 /* Notifications. */
 .popup.notification {
-    padding: 6px 0;
+    min-width: 280px;
+    padding: 8px 0;
 }
 
-.popup.notification .image,
-.popup.notification .icon {
-    margin-right: 10px;
-}
-
-.popup.notification.critical {
+.entry.critical .tile-title,
+.entry.critical .symbol,
+.popup.notification.critical .tile-title,
+.popup.notification.critical .symbol {
     color: @island_urgent;
 }
 

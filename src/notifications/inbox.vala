@@ -1,37 +1,45 @@
-// The notification daemon: what has arrived, what was read, and what should pop up.
+// What has arrived, what was read and what should pop up. Kept in memory, like mako does.
 namespace Island {
-    public class Inbox : Object {
-        public const string SCHEMA = "io.astal.notifd";
+    // The binding insists on an application, where the call itself takes none.
+    [CCode (cname = "g_app_launch_context_get_startup_notify_id", cheader_filename = "gio/gio.h")]
+    private extern string? activation_token_of (AppLaunchContext context, AppInfo? app,
+        List<File>? files);
 
-        // Something in the history, the unread set or do not disturb changed.
+    public class Inbox : Object {
+        private const string NAME = "org.freedesktop.Notifications";
+        // Reasons a notification closed, as the specification numbers them.
+        private const uint EXPIRED = 1;
+        private const uint DISMISSED = 2;
+        private const uint WITHDRAWN = 3;
+
+        // The history, the unread set or do not disturb changed.
         public signal void changed ();
         public signal void arrived (Alert alert);
-        // A notification is gone, so whatever still shows it should stop.
+        // A notification closed, so whatever still shows it should stop.
         public signal void gone (string id);
 
-        private AstalNotifd.Notifd? notifd = null;
+        private Niri niri;
+        private NotificationServer server = new NotificationServer ();
         private Settings options = new Settings (new Json.Object ());
+        // Oldest first. Closed ones stay here for "history".
+        private GenericArray<Notification> all = new GenericArray<Notification> ();
         private GenericSet<uint> unread = new GenericSet<uint> (direct_hash, direct_equal);
         private uint latest = 0;
+        private uint owner = 0;
+        private bool is_quiet = false;
+
+        public Inbox (Niri niri) {
+            this.niri = niri;
+            server.received.connect (on_received);
+            server.withdrawn.connect (on_withdrawn);
+        }
 
         // Takes over the notification service, or waits in line while another daemon has it.
-        // Once taken it stays taken until the island quits.
         public void start () {
-            if (notifd != null) {
-                return;
+            if (owner == 0) {
+                owner = Bus.own_name (BusType.SESSION, NAME, BusNameOwnerFlags.NONE,
+                    on_bus_acquired, null, on_name_lost);
             }
-            // GLib aborts the whole program on a missing schema.
-            var schemas = SettingsSchemaSource.get_default ();
-            if (schemas == null || schemas.lookup (SCHEMA, true) == null) {
-                warning ("notifications are off: the %s schema is not installed", SCHEMA);
-                return;
-            }
-            notifd = AstalNotifd.Notifd.get_default ();
-            // Keeps expired notifications, for the history. The island times its own popups.
-            notifd.ignore_timeout = true;
-            notifd.notified.connect (on_notified);
-            notifd.resolved.connect (on_resolved);
-            notifd.notify["dont-disturb"].connect (on_dont_disturb);
         }
 
         public void configure (Settings next) {
@@ -39,10 +47,11 @@ namespace Island {
         }
 
         public bool dont_disturb {
-            get { return notifd != null && notifd.dont_disturb; }
+            get { return is_quiet; }
             set {
-                if (notifd != null) {
-                    notifd.dont_disturb = value;
+                if (is_quiet != value) {
+                    is_quiet = value;
+                    changed ();
                 }
             }
         }
@@ -51,21 +60,49 @@ namespace Island {
             get { return unread.length; }
         }
 
-        // Newest first.
+        // Those not dismissed yet, newest first, as rows of a list.
         public Json.Array items () {
             var result = new Json.Array ();
-            foreach (unowned AstalNotifd.Notification notification in sorted ()) {
-                var data = Message.describe (notification);
-                var chosen = NotificationRules.options_for (options, new Settings (data));
-                var view = View.of (chosen, null, output_of (data));
+            for (int i = all.length - 1; i >= 0; i--) {
+                var notification = all.get (i);
+                if (notification.closed) {
+                    continue;
+                }
+                var data = notification.describe ();
+                var view = view_of (data, options_for (data));
                 data.set_string_member ("title", view.title);
                 data.set_string_member ("subtitle", view.subtitle);
+                data.set_string_member ("note", view.note);
                 data.set_string_member ("icon", view.icon);
+                data.set_boolean_member ("markup", true);
+                data.set_boolean_member ("dismissible", true);
                 var classes = new Json.Array ();
                 foreach (unowned string css_class in view.classes) {
                     classes.add_string_element (css_class);
                 }
+                classes.add_string_element ("notification");
                 data.set_array_member ("class", classes);
+                result.add_object_element (data);
+            }
+            return result;
+        }
+
+        // Everything still remembered, dismissed or not, newest first.
+        public Json.Array history () {
+            var result = new Json.Array ();
+            for (int i = all.length - 1; i >= 0; i--) {
+                var notification = all.get (i);
+                var data = new Json.Object ();
+                data.set_int_member ("id", notification.id);
+                data.set_string_member ("time", notification.time.format ("%F %T"));
+                data.set_string_member ("app", notification.app);
+                data.set_string_member ("summary",
+                    NotificationRules.plain (notification.summary));
+                data.set_string_member ("body", NotificationRules.plain (notification.body));
+                data.set_string_member ("urgency", notification.urgency);
+                data.set_string_member ("desktop-entry", notification.desktop_entry);
+                data.set_string_member ("category", notification.category);
+                data.set_boolean_member ("dismissed", notification.closed);
                 result.add_object_element (data);
             }
             return result;
@@ -78,140 +115,232 @@ namespace Island {
             }
         }
 
-        // A click: the application's default action, or else just acknowledging it.
+        // A click: show the application, run its default action if it has one, and dismiss.
         public void open (string id) {
             var notification = find (id);
             if (notification == null) {
                 return;
             }
-            if (Message.has_action (notification, "default")) {
-                notification.invoke ("default");
+            niri.focus_app.begin ({ notification.desktop_entry, notification.app });
+            if (notification.has_action ("default")) {
+                run (notification, "default");
             } else {
-                notification.dismiss ();
+                close (notification, DISMISSED);
             }
         }
 
         public void invoke (string id, string action) {
             var notification = find (id);
             if (notification != null) {
-                notification.invoke (action);
+                run (notification, action);
             }
         }
 
         public void dismiss (string id) {
             var notification = find (id);
             if (notification != null) {
-                notification.dismiss ();
+                close (notification, DISMISSED);
             }
         }
 
         // The one that popped up last, or else the newest.
         public void dismiss_latest () {
-            var list = sorted ();
             var notification = find (latest.to_string ());
-            if (notification == null && list.length () > 0) {
-                notification = list.data;
+            for (int i = all.length - 1; notification == null && i >= 0; i--) {
+                if (!all.get (i).closed) {
+                    notification = all.get (i);
+                }
             }
             if (notification != null) {
-                notification.dismiss ();
+                close (notification, DISMISSED);
             }
         }
 
         public void clear () {
-            foreach (unowned AstalNotifd.Notification notification in sorted ()) {
-                notification.dismiss ();
+            for (int i = all.length - 1; i >= 0; i--) {
+                // Closing a transient one removes it, so the index may have run past the end.
+                if (i < all.length) {
+                    close (all.get (i), DISMISSED);
+                }
             }
         }
 
-        private void on_notified (uint id, bool replaced) {
-            var notification = notifd.get_notification (id);
-            if (notification == null) {
-                return;
+        private void run (Notification notification, string action) {
+            var display = Gdk.Display.get_default ();
+            // Only a real click gives the token a meaning, and the application may ignore it.
+            var token = display != null
+                ? activation_token_of (display.get_app_launch_context (), null, null) : null;
+            if (token != null) {
+                server.activation_token (notification.id, token);
             }
-            var data = Message.describe (notification);
-            var chosen = NotificationRules.options_for (options, new Settings (data));
+            server.action_invoked (notification.id, action);
+            if (!notification.resident) {
+                close (notification, DISMISSED);
+            }
+        }
+
+        private void on_bus_acquired (DBusConnection connection) {
+            try {
+                connection.register_object ("/org/freedesktop/Notifications", server);
+            } catch (IOError error) {
+                warning ("notifications: %s", error.message);
+            }
+        }
+
+        private void on_name_lost (DBusConnection? connection, string name) {
+            message ("another notification daemon is running; waiting for it to stop");
+        }
+
+        private void on_received (Notification notification) {
+            var previous = find_any (notification.id);
+            if (previous != null) {
+                forget (previous);
+            }
+            var data = notification.describe ();
+            var chosen = options_for (data);
             if (chosen.boolean ("ignore", false)) {
-                notification.dismiss ();
+                notification.forget_picture ();
+                close_later (notification.id, DISMISSED);
                 return;
             }
-            unread.add (id);
+            all.add (notification);
+            unread.add (notification.id);
             trim ();
 
-            bool quiet = dont_disturb && !(notification.urgency == AstalNotifd.Urgency.CRITICAL
+            bool silent = is_quiet && !(notification.urgency == "critical"
                 && options.boolean ("critical-while-dnd", true));
-            if (quiet || !chosen.boolean ("popup", true)) {
+            if (silent || !chosen.boolean ("popup", true)) {
                 // A transient notification is never history, so unshown means gone.
                 if (notification.transient) {
-                    notification.dismiss ();
+                    close_later (notification.id, EXPIRED);
                 }
             } else {
-                latest = id;
+                latest = notification.id;
                 arrived (popup_of (notification, data, chosen));
             }
             changed ();
         }
 
-        private Alert popup_of (AstalNotifd.Notification notification, Json.Object data,
-            Settings chosen) {
+        private Alert popup_of (Notification notification, Json.Object data, Settings chosen) {
             var alert = new Alert ();
             alert.name = "notification";
             alert.id = notification.id.to_string ();
-            alert.view = View.of (chosen, null, output_of (data));
+            alert.view = view_of (data, chosen);
             alert.read (chosen, 0, true);
             alert.buttons = new Settings (data).objects ("buttons");
             if (notification.transient && alert.duration_ms > 0) {
-                uint id = notification.id;
-                Timeout.add (alert.duration_ms, () => {
-                    dismiss (id.to_string ());
-                    return Source.REMOVE;
-                });
+                close_after (notification.id, alert.duration_ms, EXPIRED);
             }
             return alert;
         }
 
-        private static Output output_of (Json.Object data) {
+        private Settings options_for (Json.Object data) {
+            return NotificationRules.options_for (options, new Settings (data));
+        }
+
+        // The second line may carry the sender's bold and italics, so what goes into it is
+        // escaped. The other lines are plain text.
+        private static View view_of (Json.Object data, Settings chosen) {
+            var view = View.of (chosen, null, output_of (data, false));
+            view.subtitle = View.of (chosen, null, output_of (data, true)).subtitle;
+            view.markup = true;
+            return view;
+        }
+
+        private static Output output_of (Json.Object data, bool escaped) {
             var copy = new Json.Object ();
             foreach (unowned string key in data.get_members ()) {
-                // The buttons are set on their own, and "value" only makes a bar when sent.
-                if (key != "buttons") {
-                    copy.set_member (key, data.dup_member (key));
+                // The buttons are set on their own.
+                if (key == "buttons") {
+                    continue;
+                }
+                var node = data.dup_member (key);
+                if (escaped && (key == "app" || key == "summary" || key == "body")) {
+                    var text = data.get_string_member (key);
+                    node.set_string (key == "body"
+                        ? NotificationRules.markup (text) : Markup.escape_text (text));
+                }
+                copy.set_member (key, node);
+            }
+            var root = new Json.Node (Json.NodeType.OBJECT);
+            root.set_object (copy);
+            return Output.parse (Json.to_string (root, false));
+        }
+
+        private void on_withdrawn (uint32 id) {
+            var notification = find_any (id);
+            if (notification != null) {
+                close (notification, WITHDRAWN);
+            }
+        }
+
+        private void close (Notification notification, uint reason) {
+            if (notification.closed) {
+                return;
+            }
+            notification.closed = true;
+            unread.remove (notification.id);
+            server.notification_closed (notification.id, reason);
+            gone (notification.id.to_string ());
+            if (notification.transient) {
+                forget (notification);
+            }
+            changed ();
+        }
+
+        // Closing from within Notify would arrive before the sender has the id.
+        private void close_later (uint32 id, uint reason) {
+            Idle.add (() => {
+                var notification = find_any (id);
+                if (notification != null) {
+                    close (notification, reason);
+                } else {
+                    server.notification_closed (id, reason);
+                }
+                return Source.REMOVE;
+            });
+        }
+
+        private void close_after (uint32 id, int ms, uint reason) {
+            Timeout.add (ms, () => {
+                var notification = find_any (id);
+                if (notification != null) {
+                    close (notification, reason);
+                }
+                return Source.REMOVE;
+            });
+        }
+
+        private void forget (Notification notification) {
+            notification.forget_picture ();
+            unread.remove (notification.id);
+            all.remove (notification);
+        }
+
+        // An open notification with this id.
+        private Notification? find (string id) {
+            var notification = find_any ((uint32) uint64.parse (id));
+            return notification != null && !notification.closed ? notification : null;
+        }
+
+        private Notification? find_any (uint32 id) {
+            for (int i = all.length - 1; i >= 0; i--) {
+                if (all.get (i).id == id) {
+                    return all.get (i);
                 }
             }
-            var node = new Json.Node (Json.NodeType.OBJECT);
-            node.set_object (copy);
-            return Output.parse (Json.to_string (node, false));
+            return null;
         }
 
-        private void on_resolved (uint id, AstalNotifd.ClosedReason reason) {
-            unread.remove (id);
-            gone (id.to_string ());
-            changed ();
-        }
-
-        private void on_dont_disturb () {
-            changed ();
-        }
-
-        private AstalNotifd.Notification? find (string id) {
-            return notifd != null ? notifd.get_notification ((uint) uint64.parse (id)) : null;
-        }
-
-        private List<unowned AstalNotifd.Notification> sorted () {
-            var result = new List<unowned AstalNotifd.Notification> ();
-            if (notifd != null) {
-                result = notifd.notifications.copy ();
-                result.sort ((a, b) => a.time != b.time
-                    ? (a.time < b.time ? 1 : -1) : (int) b.id - (int) a.id);
-            }
-            return (owned) result;
-        }
-
-        // Dismisses the oldest beyond the length of history the user wants.
         private void trim () {
-            var keep = (uint) options.number ("history", 50, 1, 500);
-            var list = sorted ();
-            for (uint i = keep; i < list.length (); i++) {
-                list.nth_data (i).dismiss ();
+            var keep = (int) options.number ("history", 50, 1, 500);
+            while (all.length > keep) {
+                var oldest = all.get (0);
+                close (oldest, EXPIRED);
+                // Closing may already have removed it.
+                if (all.length > 0 && all.get (0) == oldest) {
+                    forget (oldest);
+                }
             }
         }
     }

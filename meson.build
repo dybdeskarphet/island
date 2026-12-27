@@ -22,7 +22,6 @@ dependencies = [
   dependency('gtk4'),
   dependency('astal-wireplumber-0.1'),
   dependency('astal-mpris-0.1'),
-  dependency('astal-notifd-0.1'),
 ] + core_dependencies
 
 resources = gnome.compile_resources(
@@ -36,6 +35,7 @@ executable(
   files(
     'src/activity.vala',
     'src/alerts.vala',
+    'src/cli.vala',
     'src/config.vala',
     'src/contents.vala',
     'src/hover.vala',
@@ -53,7 +53,8 @@ executable(
     'src/main.vala',
     'src/niri.vala',
     'src/notifications/inbox.vala',
-    'src/notifications/message.vala',
+    'src/notifications/notification.vala',
+    'src/notifications/server.vala',
     'src/notifications/rules.vala',
     'src/output.vala',
     'src/pill.vala',
@@ -77,6 +78,7 @@ executable(
     'src/view/buttons.vala',
     'src/view/card.vala',
     'src/view/clamp.vala',
+    'src/view/pictures.vala',
     'src/view/view.vala',
     'src/modules/workspaces.vala',
   ),
@@ -87,6 +89,7 @@ executable(
 
 # Each test is built from the sources it covers.
 tests = {
+  'cli': ['cli'],
   'alerts': ['alerts', 'view/view', 'providers/provider', 'output', 'settings'],
   'command': ['providers/command', 'providers/provider', 'output', 'settings'],
   'config': ['config', 'settings'],

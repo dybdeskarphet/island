@@ -6,15 +6,20 @@ namespace Island {
         // Set where there is no room for a second line.
         public bool single_line = false;
 
+        private bool buttons_below;
         private Gtk.Box symbol = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 0);
         private Icon icon = new Icon ();
         private Gtk.Image image = new Gtk.Image ();
         private PillSlider bar = new PillSlider (false);
         private Gtk.Box text = new Gtk.Box (Gtk.Orientation.VERTICAL, 0);
+        private Gtk.Box heading = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 0);
         private Gtk.Label title = new Gtk.Label ("");
+        private Gtk.Label note = new Gtk.Label ("");
         private Gtk.Label subtitle = new Gtk.Label ("");
 
-        public Card (string[] parts) {
+        // "buttons_below" puts the buttons under the text instead of beside it.
+        public Card (string[] parts, bool buttons_below = false) {
+            this.buttons_below = buttons_below;
             add_css_class ("content");
             hexpand = true;
             halign = Gtk.Align.CENTER;
@@ -22,9 +27,19 @@ namespace Island {
 
             image.add_css_class ("image");
             image.visible = false;
+            symbol.add_css_class ("symbol");
             symbol.halign = Gtk.Align.CENTER;
+            symbol.valign = Gtk.Align.CENTER;
+            // The children expand to centre themselves, which mustn't widen this.
+            symbol.hexpand = false;
+            // So rounded corners in style.css cut the picture too.
+            symbol.overflow = Gtk.Overflow.HIDDEN;
             symbol.append (image);
             symbol.append (icon);
+            // Expanding centres them in the circle that style.css may draw.
+            image.hexpand = true;
+            image.halign = Gtk.Align.CENTER;
+            icon.hexpand = true;
 
             bar.add_css_class ("card-bar");
             bar.can_target = false;
@@ -33,18 +48,27 @@ namespace Island {
             bar.visible = false;
 
             title.add_css_class ("tile-title");
+            note.add_css_class ("note");
             subtitle.add_css_class ("subtitle");
-            foreach (unowned Gtk.Label label in new Gtk.Label[] { title, subtitle }) {
+            foreach (unowned Gtk.Label label in new Gtk.Label[] { title, note, subtitle }) {
                 label.ellipsize = Pango.EllipsizeMode.END;
                 label.xalign = 0;
                 label.visible = false;
-                text.append (label);
             }
+            title.hexpand = true;
+            heading.add_css_class ("title-row");
+            heading.append (title);
+            heading.append (note);
+            text.append (heading);
+            text.append (subtitle);
             text.valign = Gtk.Align.CENTER;
 
             foreach (unowned string part in parts) {
                 var widget = part_named (part);
-                if (widget != null && widget.parent == null) {
+                if (widget == buttons && buttons_below) {
+                    buttons.halign = Gtk.Align.START;
+                    text.append (buttons);
+                } else if (widget != null && widget.parent == null) {
                     append (widget);
                 }
             }
@@ -71,26 +95,39 @@ namespace Island {
         }
 
         public void update (View view) {
-            // A path, or the name of an icon the theme has.
-            if (view.image.has_prefix ("/")) {
-                image.set_from_file (view.image);
-                image.visible = true;
-            } else if (view.image != "" && Gtk.IconTheme.get_for_display (get_display ())
-                .has_icon (view.image)) {
-                image.set_from_icon_name (view.image);
-                image.visible = true;
-            } else {
-                image.visible = false;
-            }
+            image.visible = show_picture (view.image);
             icon.show_icon (image.visible ? "" : view.icon);
             symbol.visible = image.visible || icon.visible;
             bar.visible = view.value >= 0;
             bar.set_fraction (view.value);
             title.label = view.title;
+            note.label = view.note;
+            subtitle.use_markup = view.markup;
             subtitle.label = view.subtitle;
             title.visible = view.title != "";
+            note.visible = view.note != "" && !single_line;
+            heading.visible = title.visible || note.visible;
             subtitle.visible = view.subtitle != "" && !single_line;
-            text.visible = title.visible || subtitle.visible;
+            text.visible = heading.visible || subtitle.visible
+                || (buttons_below && buttons.visible);
+        }
+
+        // A picture held in memory, a file, or the name of an icon the theme has.
+        private bool show_picture (string name) {
+            if (name.has_prefix (Pictures.PREFIX)) {
+                var picture = Pictures.find (name);
+                image.set_from_paintable (picture);
+                return picture != null;
+            }
+            if (name.has_prefix ("/")) {
+                image.set_from_file (name);
+                return true;
+            }
+            if (name != "" && Gtk.IconTheme.get_for_display (get_display ()).has_icon (name)) {
+                image.set_from_icon_name (name);
+                return true;
+            }
+            return false;
         }
 
         private Gtk.Widget? part_named (string part) {

@@ -5,6 +5,8 @@ namespace Island {
         public signal void finished ();
         // The icons changed, so the pill may need more or less room.
         public signal void changed ();
+        // The user picked something in a popup.
+        public signal void acted ();
 
         private Gtk.Box popup;
         private Gtk.Box icons = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 0);
@@ -13,6 +15,8 @@ namespace Island {
         private Alerts alerts;
         private int popup_width;
         private int grid_width;
+        // Where popups go while the island is open.
+        private Gtk.Box inside = new Gtk.Box (Gtk.Orientation.VERTICAL, 0);
         private Alert? shown = null;
         // One without a time limit comes back after whatever interrupted it.
         private Alert? pinned = null;
@@ -29,6 +33,11 @@ namespace Island {
             pill.idle_content.append (icons);
             banners.add_css_class ("banners");
             pill.expanded_content.prepend (banners);
+            // At the bottom, so nothing under the pointer moves when one arrives.
+            inside.add_css_class ("banners");
+            inside.add_css_class ("toast");
+            inside.visible = false;
+            pill.expanded_content.append (inside);
             handler = alerts.changed.connect (show_icons);
             retract_handler = alerts.retracted.connect (on_retracted);
             // Time spent reading a popup doesn't count.
@@ -36,6 +45,10 @@ namespace Island {
             motion.enter.connect (on_pointer_enter);
             motion.leave.connect (on_pointer_leave);
             popup.add_controller (motion);
+            var inside_motion = new Gtk.EventControllerMotion ();
+            inside_motion.enter.connect (on_pointer_enter);
+            inside_motion.leave.connect (on_pointer_leave);
+            inside.add_controller (inside_motion);
             show_icons ();
         }
 
@@ -46,8 +59,10 @@ namespace Island {
             cancel ();
         }
 
-        public void show (Alert alert) {
+        public void show (Alert alert, bool island_is_open = false) {
             clear (popup);
+            clear (inside);
+            inside.visible = island_is_open;
             var card = card_of (alert);
             card.add_css_class ("popup");
             var clamp = new Clamp (card, popup_width);
@@ -60,7 +75,17 @@ namespace Island {
                 clamp.add_controller (click);
                 card.buttons.picked.connect (on_popup_button);
             }
-            popup.append (clamp);
+            if (island_is_open) {
+                var banner = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 0);
+                banner.add_css_class ("tile");
+                banner.add_css_class ("banner");
+                card.hexpand = true;
+                banner.append (clamp);
+                inside.append (new Clamp (banner, grid_width));
+                changed ();
+            } else {
+                popup.append (clamp);
+            }
             shown = alert;
             if (alert.duration_ms == 0 && alert.provider != null) {
                 pinned = alert;
@@ -89,6 +114,7 @@ namespace Island {
             if (alert == null) {
                 return;
             }
+            acted ();
             alert.provider.run (action, alert.id);
             on_retracted (alert.name, alert.id);
         }
@@ -103,8 +129,25 @@ namespace Island {
             }
         }
 
+        // Takes away what was shown inside the open island.
+        public void clear_inside () {
+            if (inside.visible) {
+                cancel ();
+                shown = null;
+                clear (inside);
+                inside.visible = false;
+                changed ();
+            }
+        }
+
         private void leave () {
             shown = null;
+            if (inside.visible) {
+                clear (inside);
+                inside.visible = false;
+                changed ();
+                return;
+            }
             if (pinned != null) {
                 show (pinned);
                 changed ();
@@ -136,7 +179,7 @@ namespace Island {
         }
 
         private static Card card_of (Alert alert) {
-            var card = new Card (alert.parts);
+            var card = new Card (alert.parts, alert.buttons_below);
             card.set_wrap (alert.wrap);
             card.buttons.set_entries (alert.buttons);
             card.update (alert.view);

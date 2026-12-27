@@ -32,6 +32,19 @@ private void test_rules () {
     assert (duration (options, """{"app": "other", "state": "normal"}""") == 5000);
 }
 
+private void test_sender_time () {
+    assert (duration ("{}", """{"state": "normal", "expire": 1200}""") == 1200);
+    assert (duration ("{}", """{"state": "critical", "expire": 1200}""") == 0);
+}
+
+private void test_markup () {
+    assert (Island.NotificationRules.markup ("<b>a</b> & <a href=\"x\">c</a>")
+        == "<b>a</b> &amp; c");
+    // Tags that don't nest are dropped, not shown broken.
+    assert (Island.NotificationRules.markup ("<b><i>x</b></i>") == "x");
+    assert (Island.NotificationRules.markup ("<b>x") == "x");
+}
+
 private void test_plain () {
     assert (Island.NotificationRules.plain ("<b>a</b> &amp;lt;\nb  <a href=\"x\">c</a>")
         == "a &lt; b c");
@@ -43,5 +56,7 @@ public int main (string[] args) {
     Test.add_func ("/notification-rules/urgency", test_urgency);
     Test.add_func ("/notification-rules/rules", test_rules);
     Test.add_func ("/notification-rules/plain", test_plain);
+    Test.add_func ("/notification-rules/sender-time", test_sender_time);
+    Test.add_func ("/notification-rules/markup", test_markup);
     return Test.run ();
 }

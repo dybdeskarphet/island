@@ -3,12 +3,21 @@
 A Dynamic Island style bar for niri.
 
 ```sh
-nix run                                                            # start it
-gapplication action io.github.dybdeskarphet.island toggle          # open or close, for keybinds
-gapplication action io.github.dybdeskarphet.island dnd             # do not disturb on or off
-gapplication action io.github.dybdeskarphet.island dismiss         # the latest notification
-gapplication action io.github.dybdeskarphet.island clear           # all notifications
-gapplication action io.github.dybdeskarphet.island open "'notification-list'"   # open on a page
+nix run                              # start it
+island toggle                        # open or close
+island open notification-list        # open on a page
+island history [--json]              # past notifications, newest first
+island dismiss [--all]               # the latest notification, or all
+island dnd [on|off|status]           # do not disturb; without a word it switches
+island quit
+```
+
+In niri's keybinds:
+
+```kdl
+Mod+Space { spawn "island" "dismiss"; }
+Mod+B { spawn "island" "open" "notification-list"; }
+Mod+Shift+B { spawn "island" "dnd"; }
 ```
 
 Settings are in `~/.config/island/config.json` and extra CSS in `~/.config/island/style.css`.
@@ -173,8 +182,9 @@ network's are chosen by strangers.
 }
 ```
 
-A list can also have `buttons` above its rows, an `empty` text, and a `max-height` past which it
-scrolls.
+A list can also have a `title`, `buttons`, an `empty` text, and a `max-height` past which it
+scrolls. On a page the title and buttons sit beside the back button. A row may carry a `note`,
+`image` and `buttons` of its own, and `"dismissible": true` for an ×.
 
 ### Commands
 
@@ -199,18 +209,23 @@ island. A tile with only an `exec` shows the text.
 ### Notifications
 
 The island is a notification daemon. While another one (mako, dunst) is running it waits, and takes
-over when that one stops. Click a popup or a row to run its default action, right-click to dismiss.
-A popup stays while the pointer is on it, and a critical one comes back until you deal with it.
+over when that one stops. History and do not disturb are kept in memory, as mako does: nothing is
+written to disk, and both start empty after a restart.
+
+Click a popup or a row to show the application's window and run its default action; right-click or
+× to dismiss. A popup stays while the pointer is on it, a critical one comes back until you deal
+with it, and while the island is open popups appear under the tiles.
 
 `modules.notification` holds how they look and behave:
 
 | Key | Default | Meaning |
 |---|---|---|
 | `enabled` | `true` | `false` leaves notifications to another daemon (from the next start) |
-| `title`, `subtitle` | `{summary}`, `{body}` | May also use `{app}` and `{time}` |
+| `title`, `subtitle`, `note` | `{summary}`, `{body}`, `{app}` | May also use `{time}`. The note sits at the end of the first line |
 | `icon` | a bell | Used when the notification brings no picture or app icon |
 | `parts`, `wrap` | icon, text, bar, buttons; `2` | As for popups |
-| `duration-ms` | `5000` | How long popups stay. Replaces the time the application asks for |
+| `buttons-position` | `below` | `beside` puts the action buttons next to the text |
+| `duration-ms` | `5000` | How long popups stay when the application asks for no time |
 | `critical-duration-ms` | `0` | The same for critical ones. `0` stays |
 | `show-when-hidden` | `true` | Bring out a hidden island |
 | `critical-while-dnd` | `true` | Critical ones pop up during do not disturb |
@@ -230,7 +245,8 @@ history, or `"ignore": true` to drop it:
 }
 ```
 
-A progress hint (`notify-send -h int:value:60`) draws a bar. Markup in the text is removed.
+A progress hint (`notify-send -h int:value:60`) draws a bar. Bold, italics and underlines in the body
+are kept; other markup is removed.
 
 ### Popups
 
@@ -270,6 +286,7 @@ The `alert` object takes the same card settings as `popup`. `"alert": true` uses
 | `window.island.is-idle`, `.is-activity`, `.is-expanded`, `.is-hidden`, `.empty` | State of the island |
 | `.pill`, `.idle`, `.activity`, `.expanded`, `.grid`, `.page`, `.back` | The shape and its views |
 | `.tile`, `.tile.<name>`, `.tile.clickable`, `.tile.active`, `.banner` | Boxes of the grid |
+| `.symbol`, `.title-row`, `.note` | The circle or picture of a card, its first line and the remark on it |
 | `.icon`, `.tile-title`, `.subtitle` | Parts of a tile |
 | `.pill-slider`, `.pill-slider .fill`, `.card-bar` | Sliders and the bar in popups |
 | `.image`, `.buttons button` | A tile's picture and buttons |
@@ -277,7 +294,8 @@ The `alert` object takes the same card settings as `popup`. `"alert": true` uses
 | `.warning`, `.critical`, a state's name, or any `class` a command prints | Command state |
 | `.alerts`, `.alert-icon` | Alert icons in the closed pill |
 | `.popup`, `.popup.<name>` | A popup |
-| `.entry`, `.entry.active` | A list row |
+| `.entry`, `.entry.active`, `.dismiss` | A list row and its × |
+| `.list-title`, `.list-header`, `.page-header`, `.toast` | Headings, and popups inside the open island |
 | `.popup.notification`, `.popup.<app-name>`, `.low`, `.normal`, `.critical` | Notifications |
 | `.placeholder` | The text of an empty list |
 | `.dot`, `.dot.active`, `.dot.focused`, `.dot.urgent` | Workspaces |

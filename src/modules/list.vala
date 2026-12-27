@@ -5,20 +5,33 @@ namespace Island {
 
         private Gtk.Box entries = new Gtk.Box (Gtk.Orientation.VERTICAL, 0);
         private Gtk.Label empty = new Gtk.Label ("");
+        private Gtk.Box content = new Gtk.Box (Gtk.Orientation.VERTICAL, 0);
+        private Gtk.Box header = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 0);
 
         public ListModule (Settings settings) {
             this.settings = settings;
-            var content = new Gtk.Box (Gtk.Orientation.VERTICAL, 0);
+            content.add_css_class ("list-content");
             content.hexpand = true;
 
-            // Buttons that act on the whole list, such as clearing it.
-            var header = new Buttons ();
-            header.set_entries (settings.objects ("buttons"));
-            header.picked.connect (on_header_button);
+            // A heading and buttons that act on the whole list, such as clearing it.
+            var heading = new Gtk.Label (settings.text ("title"));
+            heading.add_css_class ("list-title");
+            heading.ellipsize = Pango.EllipsizeMode.END;
+            heading.xalign = 0;
+            heading.hexpand = true;
+            var buttons = new Buttons ();
+            buttons.set_entries (settings.objects ("buttons"));
+            buttons.picked.connect (on_header_button);
+            header.add_css_class ("list-header");
+            header.append (heading);
+            header.append (buttons);
+            header.visible = heading.label != "" || buttons.visible;
             content.append (header);
 
             empty.add_css_class ("placeholder");
             empty.label = settings.text ("empty");
+            empty.vexpand = true;
+            empty.valign = Gtk.Align.CENTER;
             empty.visible = false;
             content.append (empty);
 
@@ -29,9 +42,18 @@ namespace Island {
             scroller.max_content_height =
                 (int) settings.number ("max-height", MAX_HEIGHT, 40, 4000);
             entries.add_css_class ("entries");
+            entries.valign = Gtk.Align.START;
             scroller.child = entries;
             content.append (scroller);
             append (content);
+        }
+
+        public override Gtk.Widget? take_header () {
+            if (header.parent != content) {
+                return null;
+            }
+            content.remove (header);
+            return header;
         }
 
         protected override bool handles_click {
@@ -46,6 +68,7 @@ namespace Island {
                 entries.append (row (item));
             }
             empty.visible = output.items.length == 0 && empty.label != "";
+            entries.visible = output.items.length > 0;
             tell_shown ();
         }
 
@@ -70,7 +93,8 @@ namespace Island {
         }
 
         private Gtk.Widget row (Settings item) {
-            var card = new Card (settings.strings ("parts", View.PARTS));
+            var card = new Card (settings.strings ("parts", View.PARTS),
+                settings.text ("buttons-position") == "below");
             card.set_wrap ((int) settings.number ("wrap", 1, 1, 10));
             card.set_fill ();
             card.buttons.set_entries (item.objects ("buttons"));
@@ -84,6 +108,14 @@ namespace Island {
                 row.add_css_class (css_class);
             }
             row.append (card);
+            if (item.boolean ("dismissible", false)) {
+                var dismiss = new Gtk.Button.with_label ("×");
+                dismiss.add_css_class ("dismiss");
+                dismiss.valign = Gtk.Align.START;
+                dismiss.set_data<string> ("id", item.text ("id"));
+                dismiss.clicked.connect (on_dismiss);
+                row.append (dismiss);
+            }
             var id = item.text ("id", item.text ("title"));
             row.set_data<string> ("id", id);
             card.buttons.set_data<string> ("id", id);
@@ -110,6 +142,12 @@ namespace Island {
                 Command.act.begin (line, id, (object, result) => refresh ());
             } else if (source != null) {
                 source.run ("pick", id);
+            }
+        }
+
+        private void on_dismiss (Gtk.Button button) {
+            if (source != null) {
+                source.run ("dismiss", button.get_data<string> ("id"));
             }
         }
 

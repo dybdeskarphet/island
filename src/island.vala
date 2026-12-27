@@ -87,8 +87,14 @@ namespace Island {
         }
 
         public void popup (Alert alert) {
-            bool unwanted = pill.state == State.HIDDEN && !alert.show_when_hidden;
-            if (pill.state == State.EXPANDED || unwanted) {
+            if (pill.state == State.EXPANDED) {
+                // Only what can be acted on: the open island already shows the rest.
+                if (alert.provider != null) {
+                    activity.show (alert, true);
+                }
+                return;
+            }
+            if (pill.state == State.HIDDEN && !alert.show_when_hidden) {
                 return;
             }
             activity.show (alert);
@@ -120,10 +126,25 @@ namespace Island {
         private void connect_activity (Alerts alerts) {
             activity = new Activity (pill, alerts, config);
             activity.changed.connect (fit);
+            activity.acted.connect (release_focus);
             activity.finished.connect (() => {
                 if (pill.state == State.ACTIVITY) {
                     rest ();
                 }
+            });
+        }
+
+        // Clicking a popup gave the island the keyboard, which belongs to the user's window.
+        private void release_focus () {
+            if (pill.state != State.ACTIVITY) {
+                return;
+            }
+            GtkLayerShell.set_keyboard_mode (this, GtkLayerShell.KeyboardMode.NONE);
+            Timeout.add (FOCUS_DELAY_MS, () => {
+                if (get_mapped () && pill.state != State.EXPANDED) {
+                    GtkLayerShell.set_keyboard_mode (this, GtkLayerShell.KeyboardMode.ON_DEMAND);
+                }
+                return Source.REMOVE;
             });
         }
 
@@ -233,6 +254,7 @@ namespace Island {
             // Dropping keyboard interest makes niri hand focus back to the previous window.
             if (pill.state == State.EXPANDED) {
                 GtkLayerShell.set_keyboard_mode (this, GtkLayerShell.KeyboardMode.NONE);
+                activity.clear_inside ();
             }
             remove_css_class (pill.state_class);
             pill.change_state (next);

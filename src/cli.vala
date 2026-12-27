@@ -1,0 +1,57 @@
+// The commands of the island's command line, as in "island toggle".
+namespace Island {
+    public class Cli : Object {
+        public const string USAGE = """Usage: island [command]
+
+  (none)                   start the island
+  toggle                   open or close it
+  open <module>            open it on a page, such as notification-list
+  history [--json|-j]      past notifications, newest first
+  dismiss [--all|-a]       dismiss the latest notification, or all
+  dnd [on|off|status]      do not disturb; without a word it switches
+  quit                     stop the island
+  help                     show this
+""";
+
+        // "args" starts with the command.
+        public static bool is_valid (string[] args) {
+            var word = args.length > 1 ? args[1] : "";
+            switch (args[0]) {
+                case "toggle":
+                case "quit":
+                    return args.length == 1;
+                case "open":
+                    return args.length == 2;
+                case "history":
+                    return args.length == 1 || (args.length == 2
+                        && (word == "--json" || word == "-j"));
+                case "dismiss":
+                    return args.length == 1 || (args.length == 2
+                        && (word == "--all" || word == "-a"));
+                case "dnd":
+                    return args.length == 1 || (args.length == 2
+                        && (word == "on" || word == "off" || word == "status"));
+                default:
+                    return false;
+            }
+        }
+
+        // One line for each notification, or all of it as JSON for other programs.
+        public static string format_history (Json.Array history, bool json) {
+            if (json) {
+                var node = new Json.Node (Json.NodeType.ARRAY);
+                node.set_array (history);
+                return Json.to_string (node, true) + "\n";
+            }
+            var text = new StringBuilder ();
+            foreach (var node in history.get_elements ()) {
+                var item = node.get_object ();
+                var body = item.get_string_member ("body");
+                text.append_printf ("%s  %s: %s%s\n", item.get_string_member ("time"),
+                    item.get_string_member ("app"), item.get_string_member ("summary"),
+                    body == "" ? "" : " - " + body);
+            }
+            return text.str;
+        }
+    }
+}

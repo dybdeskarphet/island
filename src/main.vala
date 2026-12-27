@@ -6,6 +6,7 @@ namespace Island {
         uint priority);
 
     public class Application : Gtk.Application {
+        public const string ID = "io.github.dybdeskarphet.island";
         // Several file or monitor events arrive together, so wait for them to settle.
         private const int RELOAD_DELAY_MS = 200;
 
@@ -13,7 +14,7 @@ namespace Island {
         private Config config = new Config ();
         private Niri niri = new Niri ();
         private Services? services = null;
-        private Inbox inbox = new Inbox ();
+        private Inbox inbox;
         private Gtk.CssProvider user_style = new Gtk.CssProvider ();
         private List<IslandWindow> windows = new List<IslandWindow> ();
         private FileMonitor? monitor = null;
@@ -21,7 +22,48 @@ namespace Island {
         private bool running = false;
 
         public Application () {
-            Object (application_id: "io.github.dybdeskarphet.island");
+            Object (application_id: ID, flags: ApplicationFlags.HANDLES_COMMAND_LINE);
+        }
+
+        // Commands arrive here in the running island, whoever typed them.
+        public override int command_line (ApplicationCommandLine line) {
+            var args = line.get_arguments ();
+            if (args.length < 2) {
+                if (line.get_is_remote ()) {
+                    line.print_literal ("island is already running\n");
+                }
+                activate ();
+                return 0;
+            }
+            var word = args.length > 2 ? args[2] : "";
+            switch (args[1]) {
+                case "toggle":
+                    toggle_focused ();
+                    break;
+                case "open":
+                    open_focused (word);
+                    break;
+                case "history":
+                    line.print_literal (Cli.format_history (inbox.history (), word != ""));
+                    break;
+                case "dismiss":
+                    if (word != "") {
+                        inbox.clear ();
+                    } else {
+                        inbox.dismiss_latest ();
+                    }
+                    break;
+                case "dnd":
+                    if (word != "status") {
+                        inbox.dont_disturb = word == "" ? !inbox.dont_disturb : word == "on";
+                    }
+                    line.print_literal (inbox.dont_disturb ? "on\n" : "off\n");
+                    break;
+                case "quit":
+                    quit ();
+                    break;
+            }
+            return 0;
         }
 
         protected override void startup () {
@@ -29,38 +71,20 @@ namespace Island {
             config_directory = Environment.get_variable ("ISLAND_CONFIG_DIR")
                 ?? Path.build_filename (Environment.get_user_config_dir (), "island");
             load_default_style ();
+            inbox = new Inbox (niri);
 
             // Without this the commands' own process groups would outlive the island.
             Unix.signal_add (Posix.Signal.INT, quit_on_signal);
             Unix.signal_add (Posix.Signal.TERM, quit_on_signal);
 
-            add_command ("toggle", toggle_focused);
-            add_command ("dnd", () => inbox.dont_disturb = !inbox.dont_disturb);
-            add_command ("dismiss", inbox.dismiss_latest);
-            add_command ("clear", inbox.clear);
-
-            // Opens the island on a page, such as the notification list.
-            var open = new SimpleAction ("open", VariantType.STRING);
-            open.activate.connect (open_focused);
-            add_action (open);
-
             inbox.arrived.connect (on_arrived);
             inbox.gone.connect (on_gone);
         }
 
-        private delegate void Run ();
-
-        // What "gapplication action" and keybinds can call.
-        private void add_command (string name, owned Run run) {
-            var command = new SimpleAction (name, null);
-            command.activate.connect (() => run ());
-            add_action (command);
-        }
-
-        private void open_focused (Variant? page) {
+        private void open_focused (string page) {
             unowned IslandWindow? target = focused_window ();
             if (target != null) {
-                target.open_page (page.get_string ());
+                target.open_page (page);
             }
         }
 
@@ -217,7 +241,35 @@ namespace Island {
         }
     }
 
+    private static bool is_running () {
+        try {
+            var bus = Bus.get_sync (BusType.SESSION);
+            var reply = bus.call_sync ("org.freedesktop.DBus", "/org/freedesktop/DBus",
+                "org.freedesktop.DBus", "NameHasOwner", new Variant ("(s)", Application.ID),
+                new VariantType ("(b)"), DBusCallFlags.NONE, -1);
+            return reply.get_child_value (0).get_boolean ();
+        } catch (Error error) {
+            warning ("session bus: %s", error.message);
+            return false;
+        }
+    }
+
     public static int main (string[] args) {
+        if (args.length > 1) {
+            if (args[1] == "help" || args[1] == "--help" || args[1] == "-h") {
+                stdout.printf ("%s", Cli.USAGE);
+                return 0;
+            }
+            if (!Cli.is_valid (args[1 : args.length])) {
+                stderr.printf ("%s", Cli.USAGE);
+                return 2;
+            }
+            // Without this a command would start an island of its own.
+            if (!is_running ()) {
+                stderr.printf ("island is not running\n");
+                return 1;
+            }
+        }
         // The CPU renderer uses the least memory here. Set GSK_RENDERER to override.
         Environment.set_variable ("GSK_RENDERER", "cairo", false);
         return new Application ().run (args);

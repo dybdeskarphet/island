@@ -8,6 +8,10 @@ namespace Island {
         public string image = "";
         public string title = "";
         public string subtitle = "";
+        // A short remark at the end of the first line, such as a time.
+        public string note = "";
+        // True when the subtitle is markup, not plain text.
+        public bool markup = false;
         // How full the bar is, from 0 to 1. Below that there is none.
         public double value = -1;
         public bool hidden = false;
@@ -20,6 +24,7 @@ namespace Island {
             view.image = pick (module, overrides, output, "image");
             view.title = pick (module, overrides, output, "title");
             view.subtitle = pick (module, overrides, output, "subtitle");
+            view.note = pick (module, overrides, output, "note");
             view.value = fraction (module, overrides, output);
             view.classes = classes_of (module, overrides, output);
             if (output != null) {
@@ -40,6 +45,8 @@ namespace Island {
             view.image = item.text ("image");
             view.title = item.text ("title");
             view.subtitle = item.text ("subtitle");
+            view.note = item.text ("note");
+            view.markup = item.boolean ("markup", false);
             string[] classes = item.classes ();
             if (item.boolean ("active", false)) {
                 classes += "active";

@@ -99,7 +99,9 @@ namespace Island {
             object.set_string_member ("subtitle", current.artist ?? "");
             object.set_string_member ("image", current.cover_art ?? "");
             object.set_string_member ("state", playing ? "playing" : "paused");
-            object.set_string_member ("key", "%s\n%s".printf (current.title, current.artist ?? ""));
+            // The cover may arrive after the title, and the popup should then redraw.
+            object.set_string_member ("key", "%s\n%s\n%s".printf (current.title,
+                current.artist ?? "", current.cover_art ?? ""));
             publish (object);
         }
     }

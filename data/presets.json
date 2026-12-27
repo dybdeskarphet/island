@@ -90,7 +90,8 @@
   },
   "outputs": {
     "type": "list",
-    "source": "outputs"
+    "source": "outputs",
+    "title": "Audio output"
   },
   "back": {
     "icon": "‹"
@@ -112,7 +113,9 @@
       "text",
       "bar",
       "buttons"
-    ]
+    ],
+    "note": "{app}",
+    "buttons-position": "below"
   },
   "notifications": {
     "source": "notifications",
@@ -148,7 +151,9 @@
         "title": "Clear all",
         "action": "clear"
       }
-    ]
+    ],
+    "title": "Notifications",
+    "buttons-position": "below"
   },
   "dnd": {
     "source": "dnd",

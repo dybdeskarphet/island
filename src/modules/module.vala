@@ -111,6 +111,11 @@ namespace Island {
 
         protected virtual void shown_changed () {}
 
+        // A part the module wants next to a page's back button, instead of inside itself.
+        public virtual Gtk.Widget? take_header () {
+            return null;
+        }
+
         // True for modules whose insides take the clicks, such as lists and sliders.
         protected virtual bool handles_click {
             get { return false; }
