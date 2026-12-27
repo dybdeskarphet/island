@@ -4,8 +4,9 @@ A Dynamic Island style bar for niri on NixOS. Coding style is in @STYLE.md.
 
 ## Stack
 
-Vala, GTK4, gtk4-layer-shell, Astal libraries (from the upstream flake), niri IPC,
-JSON config with json-glib, Meson, Nix flake with a Home Manager module.
+Vala, GTK4, gtk4-layer-shell, niri IPC (workspaces and window titles), Astal libraries from
+phase 3 (from the upstream flake), JSON config with json-glib, Meson, Nix flake with a Home
+Manager module.
 
 Not used: AGS, Quickshell, libadwaita, any scripting runtime. Ask before adding a dependency.
 
@@ -20,6 +21,9 @@ Not used: AGS, Quickshell, libadwaita, any scripting runtime. Ask before adding 
 - Click expands. Escape or clicking elsewhere closes.
 - Shown on all monitors by default, with popups on the focused one. Which monitors must be
   configurable.
+- The window title is in the expanded view; `idle` in the config can add it to the pill.
+- With `auto-hide`, the island is hidden and a 2 px strip at the top centre of the screen
+  brings it back on hover. It then overlaps windows and reserves no space.
 
 ## Roadmap
 
@@ -40,12 +44,18 @@ Phase 1 decides whether the stack stays. Finish and confirm a phase before start
 - Commit each working step, following STYLE.md. Never push or publish unless asked.
 - Don't stop or replace waybar, mako or any service without asking.
 - Ask when intent is unclear.
+- When the user's opinion is needed, send `notify-send` first, at every step.
 
 ### Accuracy
 - Check Astal and GTK APIs against the `.vapi`/`.gir` files or docs of the pinned version. Don't write them from memory.
 - Before saying something works: `meson compile`, `meson test` if tests exist, `vala-lint`, and run it.
 - Report what was not tested. Visual behaviour counts as untested until seen in a screenshot or confirmed by the user.
 - Give measured numbers for performance claims, with how they were measured.
+
+### Traps found so far
+- A window that draws nothing is never mapped by GTK, so it gets no pointer events.
+- niri gives a newly mapped on-demand surface keyboard focus.
+- The user has `focus-follows-mouse`, so moving the pointer away takes focus.
 
 ### Performance
 - No polling when a signal or event stream exists.
