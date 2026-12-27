@@ -7,6 +7,8 @@ namespace Island {
         // Connector names such as "eDP-1". Empty means every monitor.
         public string[] monitors = {};
         public bool auto_hide = false;
+        // With auto-hide, stay out on a monitor that shows no window.
+        public bool show_when_empty = true;
         // Zero means as wide as the idle pill.
         public int hotspot_width = 0;
         public int hotspot_height = 2;
@@ -58,6 +60,9 @@ namespace Island {
                         break;
                     case "auto-hide":
                         auto_hide = boolean (key, node, auto_hide);
+                        break;
+                    case "show-when-empty":
+                        show_when_empty = boolean (key, node, show_when_empty);
                         break;
                     case "hotspot-width":
                         hotspot_width = (int) number (key, node, hotspot_width, 0, 10000);

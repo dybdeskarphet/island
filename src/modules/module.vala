@@ -5,6 +5,7 @@ namespace Island {
         public signal void content_changed ();
 
         construct {
+            add_css_class ("module");
             notify["root"].connect (() => {
                 if (root != null) {
                     attach ();

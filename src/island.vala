@@ -21,13 +21,13 @@ namespace Island {
             pill = new Pill (config, config.auto_hide ? State.HIDDEN : State.IDLE);
 
             add_css_class ("island");
+            add_css_class (pill.state_class);
             setup_layer_shell (monitor);
             child = pill.widget;
             fill (pill.idle_content, config.idle, niri);
             fill (pill.expanded_content, config.expanded, niri);
-            connect_input ();
+            connect_input (niri);
             connect_focus (niri);
-
             fit ();
             pill.snap ();
         }
@@ -56,8 +56,8 @@ namespace Island {
             GtkLayerShell.set_layer (this, GtkLayerShell.Layer.TOP);
             GtkLayerShell.set_anchor (this, GtkLayerShell.Edge.TOP, true);
             // -1 ignores other bars' space, so a hidden island's hotspot is on the screen edge.
-            GtkLayerShell.set_exclusive_zone (
-                this, config.auto_hide ? -1 : config.margin_top + Pill.IDLE_HEIGHT);
+            // Otherwise fit () reserves room for the idle pill.
+            GtkLayerShell.set_exclusive_zone (this, config.auto_hide ? -1 : 0);
             GtkLayerShell.set_keyboard_mode (this, GtkLayerShell.KeyboardMode.NONE);
         }
 
@@ -74,12 +74,15 @@ namespace Island {
         // Sizes the pill to its content, and the surface to the biggest pill.
         private void fit () {
             pill.measure ();
+            if (!config.auto_hide) {
+                GtkLayerShell.set_exclusive_zone (this, config.margin_top + pill.idle_height);
+            }
             set_default_size (
                 int.max (pill.expanded_width, pill.idle_width) + OVERSHOOT,
                 config.margin_top + pill.expanded_height + OVERSHOOT);
         }
 
-        private void connect_input () {
+        private void connect_input (Niri niri) {
             var click = new Gtk.GestureClick ();
             click.released.connect (() => toggle ());
             pill.widget.add_controller (click);
@@ -101,7 +104,7 @@ namespace Island {
             });
 
             if (config.auto_hide) {
-                connect_auto_hide ();
+                connect_auto_hide (niri);
             }
 
             map.connect (() => {
@@ -136,7 +139,7 @@ namespace Island {
             }
         }
 
-        private void connect_auto_hide () {
+        private void connect_auto_hide (Niri niri) {
             auto_hide = new AutoHide (this, config.hide_delay_ms);
             auto_hide.reveal.connect (() => {
                 if (pill.state == State.HIDDEN) {
@@ -148,7 +151,9 @@ namespace Island {
                     change_state (State.HIDDEN);
                 }
             });
-            ((Gtk.Widget) this).unrealize.connect (() => auto_hide.cancel ());
+            if (config.show_when_empty) {
+                auto_hide.pin_when_empty (niri, output);
+            }
         }
 
         private void change_state (State next) {
@@ -159,7 +164,9 @@ namespace Island {
             if (pill.state == State.EXPANDED) {
                 GtkLayerShell.set_keyboard_mode (this, GtkLayerShell.KeyboardMode.NONE);
             }
+            remove_css_class (pill.state_class);
             pill.change_state (next);
+            add_css_class (pill.state_class);
             update_input_region ();
         }
 

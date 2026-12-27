@@ -7,11 +7,6 @@ namespace Island {
     }
 
     public class Pill : Object {
-        private const int IDLE_MIN_WIDTH = 80;
-        private const int EXPANDED_MIN_WIDTH = 360;
-        private const int EXPANDED_MIN_HEIGHT = 100;
-        public const int IDLE_HEIGHT = 30;
-
         // Emitted when an animation has come to rest.
         public signal void settled ();
 
@@ -19,7 +14,9 @@ namespace Island {
         public Gtk.Box idle_content { get; private set; }
         public Gtk.Box expanded_content { get; private set; }
         public State state { get; private set; }
+        // All four come from the content and the CSS around it.
         public int idle_width { get; private set; }
+        public int idle_height { get; private set; default = 1; }
         public int expanded_width { get; private set; }
         public int expanded_height { get; private set; }
 
@@ -34,8 +31,8 @@ namespace Island {
             state = initial;
             width = new Spring (config.stiffness, config.damping);
             height = new Spring (config.stiffness, config.damping);
-            idle_content = content_box (Gtk.Orientation.HORIZONTAL, 10, "idle");
-            expanded_content = content_box (Gtk.Orientation.VERTICAL, 6, "expanded");
+            idle_content = content_box (Gtk.Orientation.HORIZONTAL, "idle");
+            expanded_content = content_box (Gtk.Orientation.VERTICAL, "expanded");
 
             // Overlay children don't affect the pill's size, so only the springs decide it.
             widget.child = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 0);
@@ -45,6 +42,20 @@ namespace Island {
             widget.halign = Gtk.Align.CENTER;
             widget.valign = Gtk.Align.START;
             widget.add_css_class ("pill");
+        }
+
+        // Put on the window, so style.css can treat each state differently.
+        public string state_class {
+            get {
+                switch (state) {
+                    case State.HIDDEN:
+                        return "is-hidden";
+                    case State.EXPANDED:
+                        return "is-expanded";
+                    default:
+                        return "is-idle";
+                }
+            }
         }
 
         public int current_width {
@@ -63,16 +74,12 @@ namespace Island {
         // Finds out how big the pill has to be for what is in it now.
         public void measure () {
             int natural_width, natural_height;
-            idle_content.measure (
-                Gtk.Orientation.HORIZONTAL, -1, null, out natural_width, null, null);
-            idle_width = int.max (natural_width, IDLE_MIN_WIDTH);
-
-            expanded_content.measure (
-                Gtk.Orientation.HORIZONTAL, -1, null, out natural_width, null, null);
-            expanded_width = int.max (natural_width, EXPANDED_MIN_WIDTH);
-            expanded_content.measure (
-                Gtk.Orientation.VERTICAL, -1, null, out natural_height, null, null);
-            expanded_height = int.max (natural_height, EXPANDED_MIN_HEIGHT);
+            natural_size (idle_content, out natural_width, out natural_height);
+            idle_width = natural_width;
+            idle_height = int.max (1, natural_height);
+            natural_size (expanded_content, out natural_width, out natural_height);
+            expanded_width = natural_width;
+            expanded_height = natural_height;
             retarget ();
         }
 
@@ -83,9 +90,13 @@ namespace Island {
             apply ();
         }
 
-        private static Gtk.Box content_box (Gtk.Orientation orientation, int spacing,
-            string css_class) {
-            var box = new Gtk.Box (orientation, spacing);
+        private static void natural_size (Gtk.Widget widget, out int width, out int height) {
+            widget.measure (Gtk.Orientation.HORIZONTAL, -1, null, out width, null, null);
+            widget.measure (Gtk.Orientation.VERTICAL, -1, null, out height, null, null);
+        }
+
+        private static Gtk.Box content_box (Gtk.Orientation orientation, string css_class) {
+            var box = new Gtk.Box (orientation, 0);
             box.halign = Gtk.Align.CENTER;
             box.valign = Gtk.Align.CENTER;
             box.add_css_class (css_class);
@@ -99,7 +110,7 @@ namespace Island {
                     height.target = 0;
                     break;
                 case State.IDLE:
-                    height.target = IDLE_HEIGHT;
+                    height.target = idle_height;
                     break;
                 case State.EXPANDED:
                     height.target = expanded_height;
@@ -133,13 +144,13 @@ namespace Island {
             widget.set_size_request (current_width, current_height);
 
             // 0 when hidden, 1 from the idle size upwards.
-            double shown = (height.value / IDLE_HEIGHT).clamp (0, 1);
+            double shown = (height.value / idle_height).clamp (0, 1);
             widget.opacity = shown;
             widget.margin_top = (int) Math.round (margin_top * shown);
 
             // 0 when idle, 1 when expanded. Contents fade in during the second half.
-            double range = double.max (1, expanded_height - IDLE_HEIGHT);
-            double progress = (height.value - IDLE_HEIGHT) / range;
+            double range = double.max (1, expanded_height - idle_height);
+            double progress = (height.value - idle_height) / range;
             idle_content.opacity = (1 - progress * 2).clamp (0, 1);
             expanded_content.opacity = (progress * 2 - 1).clamp (0, 1);
         }

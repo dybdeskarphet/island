@@ -9,7 +9,6 @@ namespace Island {
         public WorkspacesModule (Niri niri, string output) {
             this.niri = niri;
             this.output = output;
-            spacing = 5;
             halign = Gtk.Align.CENTER;
             add_css_class ("workspaces");
         }

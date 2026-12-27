@@ -40,6 +40,16 @@ namespace Island {
             return "";
         }
 
+        // False until niri has told us about the monitor.
+        public bool is_empty (string output) {
+            foreach (unowned Workspace workspace in workspaces) {
+                if (workspace.output == output && workspace.is_active) {
+                    return workspace.window_id == 0;
+                }
+            }
+            return false;
+        }
+
         public string focused_output () {
             foreach (unowned Workspace workspace in workspaces) {
                 if (workspace.is_focused) {

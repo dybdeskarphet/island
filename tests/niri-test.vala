@@ -23,6 +23,8 @@ private void test_state () {
     assert (workspaces.nth_data (0).id == 1 && workspaces.nth_data (1).id == 2);
     assert (niri.title_on ("A") == "editor");
     assert (niri.title_on ("B") == "");
+    assert (!niri.is_empty ("A") && niri.is_empty ("B"));
+    assert (!niri.is_empty ("unknown"));
     assert (niri.focused_output () == "A");
 }
 
