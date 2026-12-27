@@ -25,6 +25,21 @@ Not used: AGS, Quickshell, libadwaita, any scripting runtime. Ask before adding 
 - The window title is in the expanded view; `idle` in the config can add it to the pill.
 - With `auto-hide`, the island is hidden and a 2 px strip at the top centre of the screen
   brings it back on hover. It then overlaps windows and reserves no space.
+  `show-when-empty` keeps it out on a screen that has no window.
+- Styling should be as open as waybar's: CSS classes for every module and state.
+
+## Agreed contents
+
+- Controls: volume and output switching, brightness, Wi-Fi/Ethernet, Bluetooth, DND, mic, media,
+  calendar.
+- Information: CPU, GPU, RAM, temperature, battery, disk, tray.
+- Alerts: heat and load, power, privacy (screen share, mic), network and devices, failures.
+  Shown as a popup that shrinks to an icon while the condition lasts.
+- Whether an alert may bring out a hidden island is set per alert. By default only serious ones
+  and volume or brightness do.
+- The island is also the notification daemon.
+- Users can define their own modules in the config: simpler than AGS, less limited than waybar.
+  The user's niri, tablet and reload menus must not be hardcoded.
 
 ## Roadmap
 
