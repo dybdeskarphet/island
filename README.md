@@ -30,7 +30,8 @@ Both reload on save.
 ## Modules
 
 The open island is a grid of square cells. Each module is a tile covering `"size": [columns, rows]`
-cells, and goes into the first free space.
+cells, and goes into the first free space. Where cells would stay empty, the tiles beside them
+stretch to fill them. Sliders only stretch along their length.
 
 Built in:
 

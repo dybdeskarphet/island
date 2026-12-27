@@ -14,6 +14,8 @@ namespace Island {
         public int rows = 1;
         // As high as its content, not a whole cell.
         public bool slim = false;
+        // Taller than wide by nature, so it must not be made wider.
+        public bool upright = false;
         // Modules on the page a click opens.
         public string[] opens = {};
 

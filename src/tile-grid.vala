@@ -47,6 +47,8 @@ namespace Island {
             Module[] tiles;
             var places = arrange (out tiles);
             var rows = row_heights (tiles, places);
+            spread (rows, tiles, places, height - extent (rows, 0, rows.length));
+            places = Layout.stretch (places, columns);
             int left = (width - span (columns)) / 2;
             for (int i = 0; i < tiles.length; i++) {
                 var place = places[i];
@@ -73,7 +75,13 @@ namespace Island {
                 var tile = child as Module;
                 if (tile != null && tile.visible) {
                     visible_tiles += tile;
-                    sizes += Placement () { width = tile.columns, height = tile.rows };
+                    // A slim tile keeps its height, an upright slider its width.
+                    sizes += Placement () {
+                        width = tile.columns,
+                        height = tile.rows,
+                        fixed_width = tile.upright,
+                        fixed_height = tile.slim
+                    };
                 }
             }
             tiles = visible_tiles;
@@ -101,6 +109,30 @@ namespace Island {
                 }
             }
             return heights;
+        }
+
+        // Hands out height the grid was given beyond what it needs, as on a short page. Rows of
+        // square tiles take it, or every row if all are slim.
+        private static void spread (int[] rows, Module[] tiles, Placement[] places, int extra) {
+            if (extra <= 0 || rows.length == 0) {
+                return;
+            }
+            var takes = new bool[rows.length];
+            int count = 0;
+            for (int i = 0; i < tiles.length; i++) {
+                if (!tiles[i].slim && !takes[places[i].row]) {
+                    takes[places[i].row] = true;
+                    count++;
+                }
+            }
+            for (int row = 0; row < rows.length; row++) {
+                if (count == 0 || takes[row]) {
+                    int share = extra / (count == 0 ? rows.length - row : count);
+                    rows[row] += share;
+                    extra -= share;
+                    count = int.max (0, count - 1);
+                }
+            }
         }
 
         // The height of some rows and the gaps between them.

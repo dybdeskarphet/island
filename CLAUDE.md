@@ -23,6 +23,11 @@ Not used: AGS, Quickshell, libadwaita, any scripting runtime. Ask before adding 
 - The open island is a grid of square cells. Modules are built from blocks: size, icon, title,
   subtitle, states, pages (`opens`), lists. Extend the blocks rather than adding fixed widgets.
 - Sliders are a thick pill with no handle.
+- The grid leaves no holes, like a phone's home screen: tiles pack in, then stretch into gaps.
+- The island's volume and brightness popups replace Avizo's. The user's niri keys run Avizo's
+  `volumectl` and `lightctl`, so removing Avizo also means changing those binds.
+- Brightness is for the laptop screen only.
+- Media in the closed pill is only a short popup when the track changes.
 - Commands behind clicks are the user's to choose; examples shouldn't assume any.
 - The example config the user tries always has `auto-hide` on; that is how they use it.
 - Show things off with the colours from the user's waybar `style.css` (`examples/colors.css`).
@@ -51,7 +56,7 @@ Not used: AGS, Quickshell, libadwaita, any scripting runtime. Ask before adding 
 
 1. Prototype: flake, pill, clock, spring animation. Done.
 2. Basics: config and CSS reload, workspaces, window title, auto-hide, Home Manager module. Done.
-3. Groundwork: tile grid, building blocks for user modules, pages, alert popups.
+3. Groundwork: tile grid, building blocks for user modules, pages, alert popups. Done.
 4. Everyday: volume, brightness, mic, media.
 5. Notifications and do not disturb. Replaces mako.
 6. The rest: network, Bluetooth, battery, system stats, tray, calendar, their alerts,

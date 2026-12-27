@@ -38,6 +38,7 @@ namespace Island {
             back_button.add_css_class ("back");
             back_button.halign = Gtk.Align.START;
             back_button.clicked.connect (on_back_clicked);
+            page_grid.vexpand = true;
             page.add_css_class ("page");
             page.append (back_button);
             page.append (page_grid);
