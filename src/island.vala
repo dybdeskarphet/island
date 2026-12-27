@@ -3,6 +3,8 @@ namespace Island {
     public class IslandWindow : Gtk.ApplicationWindow {
         // Spare room around the biggest pill for the spring's overshoot.
         private const int OVERSHOOT = 30;
+        // niri focuses a new on-demand surface, so keyboard interest waits until it is shown.
+        private const int FOCUS_DELAY_MS = 300;
 
         public string output { get; private set; }
 
@@ -28,6 +30,16 @@ namespace Island {
             pill.snap ();
         }
 
+        // GTK attaches no buffer to a window that draws nothing, and niri sends no pointer events
+        // to such a surface. One all but invisible pixel keeps a hidden island's hotspot working.
+        public override void snapshot (Gtk.Snapshot snapshot) {
+            Gdk.RGBA faint = { 0, 0, 0, 0.01f };
+            Graphene.Rect pixel = {};
+            pixel.init (0, 0, 1, 1);
+            snapshot.append_color (faint, pixel);
+            base.snapshot (snapshot);
+        }
+
         public void toggle () {
             change_state (pill.state == State.EXPANDED ? State.IDLE : State.EXPANDED);
             if (pill.state == State.IDLE && auto_hide != null) {
@@ -44,7 +56,7 @@ namespace Island {
             // -1 ignores other bars' space, so a hidden island's hotspot is on the screen edge.
             GtkLayerShell.set_exclusive_zone (
                 this, config.auto_hide ? -1 : config.margin_top + Pill.IDLE_HEIGHT);
-            GtkLayerShell.set_keyboard_mode (this, GtkLayerShell.KeyboardMode.ON_DEMAND);
+            GtkLayerShell.set_keyboard_mode (this, GtkLayerShell.KeyboardMode.NONE);
         }
 
         private void fill (Gtk.Box box, string[] names, Niri niri) {
@@ -99,6 +111,13 @@ namespace Island {
 
             map.connect (() => {
                 get_surface ().layout.connect_after (() => update_input_region ());
+                Timeout.add (FOCUS_DELAY_MS, () => {
+                    if (get_mapped ()) {
+                        GtkLayerShell.set_keyboard_mode (
+                            this, GtkLayerShell.KeyboardMode.ON_DEMAND);
+                    }
+                    return Source.REMOVE;
+                });
             });
         }
 
