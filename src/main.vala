@@ -12,6 +12,7 @@ namespace Island {
         private string config_directory;
         private Config config = new Config ();
         private Niri niri = new Niri ();
+        private Services? services = null;
         private Gtk.CssProvider user_style = new Gtk.CssProvider ();
         private List<IslandWindow> windows = new List<IslandWindow> ();
         private FileMonitor? monitor = null;
@@ -28,9 +29,25 @@ namespace Island {
                 ?? Path.build_filename (Environment.get_user_config_dir (), "island");
             load_default_style ();
 
+            // Without this the commands' own process groups would outlive the island.
+            Unix.signal_add (Posix.Signal.INT, quit_on_signal);
+            Unix.signal_add (Posix.Signal.TERM, quit_on_signal);
+
             var toggle = new SimpleAction ("toggle", null);
             toggle.activate.connect (toggle_focused);
             add_action (toggle);
+        }
+
+        protected override void shutdown () {
+            if (services != null) {
+                services.stop ();
+            }
+            base.shutdown ();
+        }
+
+        private bool quit_on_signal () {
+            quit ();
+            return Source.REMOVE;
         }
 
         protected override void activate () {
@@ -46,7 +63,8 @@ namespace Island {
             reload ();
         }
 
-        private void toggle_focused () {
+        // The island of the monitor the user is working on, or any if that one has none.
+        private unowned IslandWindow? focused_window () {
             var focused = niri.focused_output ();
             unowned IslandWindow? target = windows.length () > 0 ? windows.data : null;
             foreach (unowned IslandWindow window in windows) {
@@ -54,8 +72,20 @@ namespace Island {
                     target = window;
                 }
             }
+            return target;
+        }
+
+        private void toggle_focused () {
+            unowned IslandWindow? target = focused_window ();
             if (target != null) {
                 target.toggle ();
+            }
+        }
+
+        private void popup (Alert alert) {
+            unowned IslandWindow? target = focused_window ();
+            if (target != null) {
+                target.popup (alert);
             }
         }
 
@@ -105,9 +135,14 @@ namespace Island {
             }
 
             foreach (unowned IslandWindow window in windows) {
-                window.destroy ();
+                window.teardown ();
             }
             windows = new List<IslandWindow> ();
+            if (services != null) {
+                services.alerts.raised.disconnect (popup);
+                services.stop ();
+            }
+            services = new Services (config, niri);
 
             var monitors = Gdk.Display.get_default ().get_monitors ();
             for (uint i = 0; i < monitors.get_n_items (); i++) {
@@ -115,10 +150,12 @@ namespace Island {
                 if (config.monitors.length > 0 && !((screen.connector ?? "") in config.monitors)) {
                     continue;
                 }
-                var window = new IslandWindow (this, config, niri, screen);
+                var window = new IslandWindow (this, services, screen);
                 window.present ();
                 windows.append (window);
             }
+            services.alerts.raised.connect (popup);
+            services.start_alerting ();
         }
     }
 

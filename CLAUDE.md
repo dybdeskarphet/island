@@ -64,6 +64,8 @@ Finish and confirm a phase before starting the next.
 - Don't add the island to `~/code/nix` until the user asks. They expect many iterations first.
 - Ask when intent is unclear.
 - When the user's opinion is needed, send `notify-send` first, at every step.
+- Run test instances only on the `Virtual-1` output (`"monitors": ["Virtual-1"]` in every test
+  config, written before launch). Islands on the other screens make the user's windows jump.
 
 ### Accuracy
 - Check Astal and GTK APIs against the `.vapi`/`.gir` files or docs of the pinned version. Don't write them from memory.
@@ -73,6 +75,9 @@ Finish and confirm a phase before starting the next.
 
 ### Traps found so far
 - A window that draws nothing is never mapped by GTK, so it gets no pointer events.
+- A lambda that captures a local or a parameter keeps its object alive. Connect long-lived
+  objects with methods and fields, disconnect them in an explicit teardown, and stress test
+  reloads after touching this.
 - niri gives a newly mapped on-demand surface keyboard focus.
 - The user has `focus-follows-mouse`, so moving the pointer away takes focus.
 

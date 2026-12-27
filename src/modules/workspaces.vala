@@ -4,7 +4,7 @@ namespace Island {
         private Niri niri;
         private string output;
         private ulong handler = 0;
-        private string shown = "";
+        private string drawn = "";
 
         public WorkspacesModule (Niri niri, string output) {
             this.niri = niri;
@@ -28,10 +28,10 @@ namespace Island {
             foreach (unowned Workspace workspace in workspaces) {
                 state.append (string.joinv (" ", classes_of (workspace))).append (",");
             }
-            if (state.str == shown) {
+            if (state.str == drawn) {
                 return;
             }
-            shown = state.str;
+            drawn = state.str;
 
             while (get_first_child () != null) {
                 remove (get_first_child ());

@@ -9,14 +9,17 @@ namespace Island {
         public string output { get; private set; }
 
         private Config config;
+        private Niri niri;
         private Pill pill;
+        private Contents contents;
+        private Activity activity;
         private AutoHide? auto_hide = null;
         private ulong focus_handler = 0;
 
-        public IslandWindow (Gtk.Application application, Config config, Niri niri,
-            Gdk.Monitor monitor) {
+        public IslandWindow (Gtk.Application application, Services services, Gdk.Monitor monitor) {
             Object (application: application);
-            this.config = config;
+            config = services.config;
+            niri = services.niri;
             output = monitor.connector ?? "";
             pill = new Pill (config, config.auto_hide ? State.HIDDEN : State.IDLE);
 
@@ -24,12 +27,14 @@ namespace Island {
             add_css_class (pill.state_class);
             setup_layer_shell (monitor);
             child = pill.widget;
-            fill (pill.idle_content, config.idle, niri);
-            fill (pill.expanded_content, config.expanded, niri);
-            connect_input (niri);
-            connect_focus (niri);
+            contents = new Contents (pill, services, output);
+            contents.changed.connect (fit);
+            connect_activity (services.alerts);
+            connect_input ();
+            connect_focus ();
             fit ();
             pill.snap ();
+            contents.show_for (pill.state);
         }
 
         // GTK attaches no buffer to a window that draws nothing, and niri sends no pointer events
@@ -43,8 +48,41 @@ namespace Island {
         }
 
         public void toggle () {
-            change_state (pill.state == State.EXPANDED ? State.IDLE : State.EXPANDED);
-            if (pill.state == State.IDLE && auto_hide != null) {
+            if (pill.state == State.EXPANDED) {
+                rest ();
+            } else {
+                activity.cancel ();
+                change_state (State.EXPANDED);
+            }
+        }
+
+        // Cuts every tie to longer-lived objects, then destroys the window.
+        public void teardown () {
+            niri.disconnect (focus_handler);
+            activity.close ();
+            if (auto_hide != null) {
+                auto_hide.close ();
+            }
+            // Unparenting the pill makes every module detach.
+            child = null;
+            destroy ();
+        }
+
+        public void popup (Alert alert) {
+            bool unwanted = pill.state == State.HIDDEN && !alert.show_when_hidden;
+            if (pill.state == State.EXPANDED || unwanted) {
+                return;
+            }
+            activity.show (alert);
+            pill.measure ();
+            change_state (State.ACTIVITY);
+            fit ();
+        }
+
+        // Back to the idle pill, which auto-hide may then put away.
+        private void rest () {
+            change_state (State.IDLE);
+            if (auto_hide != null) {
                 auto_hide.schedule ();
             }
         }
@@ -61,14 +99,14 @@ namespace Island {
             GtkLayerShell.set_keyboard_mode (this, GtkLayerShell.KeyboardMode.NONE);
         }
 
-        private void fill (Gtk.Box box, string[] names, Niri niri) {
-            foreach (unowned string name in names) {
-                var module = Module.create (name, config, niri, output);
-                if (module != null) {
-                    box.append (module);
-                    module.content_changed.connect (fit);
+        private void connect_activity (Alerts alerts) {
+            activity = new Activity (pill, alerts);
+            activity.changed.connect (fit);
+            activity.finished.connect (() => {
+                if (pill.state == State.ACTIVITY) {
+                    rest ();
                 }
-            }
+            });
         }
 
         // Sizes the pill to its content, and the surface to the biggest pill.
@@ -77,14 +115,21 @@ namespace Island {
             if (!config.auto_hide) {
                 GtkLayerShell.set_exclusive_zone (this, config.margin_top + pill.idle_height);
             }
+            int widest = int.max (pill.expanded_width, pill.activity_width);
             set_default_size (
-                int.max (pill.expanded_width, pill.idle_width) + OVERSHOOT,
-                config.margin_top + pill.expanded_height + OVERSHOOT);
+                int.max (widest, pill.idle_width) + OVERSHOOT,
+                config.margin_top + int.max (pill.expanded_height, pill.activity_height)
+                    + OVERSHOOT);
         }
 
-        private void connect_input (Niri niri) {
+        private void connect_input () {
             var click = new Gtk.GestureClick ();
-            click.released.connect (() => toggle ());
+            // Only opens: clicks between the controls of an open island shouldn't close it.
+            click.released.connect (() => {
+                if (pill.state != State.EXPANDED) {
+                    toggle ();
+                }
+            });
             pill.widget.add_controller (click);
 
             var keys = new Gtk.EventControllerKey ();
@@ -104,7 +149,7 @@ namespace Island {
             });
 
             if (config.auto_hide) {
-                connect_auto_hide (niri);
+                connect_auto_hide ();
             }
 
             map.connect (() => {
@@ -120,7 +165,7 @@ namespace Island {
         }
 
         // An expanded island closes as soon as the user's focus goes somewhere else.
-        private void connect_focus (Niri niri) {
+        private void connect_focus () {
             // Covers an island that has keyboard focus, which it gets by being clicked.
             notify["is-active"].connect (() => {
                 if (!is_active) {
@@ -130,7 +175,6 @@ namespace Island {
 
             // Covers one opened by a command, which never had focus to lose.
             focus_handler = niri.focus_moved.connect (collapse);
-            ((Gtk.Widget) this).unrealize.connect (() => niri.disconnect (focus_handler));
         }
 
         private void collapse () {
@@ -139,7 +183,7 @@ namespace Island {
             }
         }
 
-        private void connect_auto_hide (Niri niri) {
+        private void connect_auto_hide () {
             auto_hide = new AutoHide (this, config.hide_delay_ms);
             auto_hide.reveal.connect (() => {
                 if (pill.state == State.HIDDEN) {
@@ -167,6 +211,7 @@ namespace Island {
             remove_css_class (pill.state_class);
             pill.change_state (next);
             add_css_class (pill.state_class);
+            contents.show_for (pill.state);
             update_input_region ();
         }
 

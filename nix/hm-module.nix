@@ -35,10 +35,13 @@ in
       };
       description = ''
         Written to {file}`$XDG_CONFIG_HOME/island/config.json`. Settings and their defaults:
-        margin-top (6), idle ([ "workspaces" "clock" ]), expanded ([ "clock" "date" "title" ]),
+        margin-top (6), idle ([ "workspaces" "clock" ]), expanded (rows of module names,
+        [ [ "clock" ] [ "date" ] [ "title" ] ]), modules (settings of built-in modules and
+        definitions of your own, see README.md),
         monitors ([ ], meaning all), auto-hide (false), show-when-empty (true: with auto-hide,
-        stay out on a screen with no window), hotspot-width (0, meaning the pill's width), hotspot-height (2), hide-delay-ms (600), clock-format ("%H:%M"),
-        date-format ("%A %e %B"), animation ({ stiffness = 300; damping = 26; }).
+        stay out on a screen with no window), hotspot-width (0, meaning the pill's width),
+        hotspot-height (2), hide-delay-ms (600),
+        animation ({ stiffness = 300; damping = 26; }).
       '';
     };
 

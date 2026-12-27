@@ -1,0 +1,122 @@
+// Typed reading of one JSON object from the config, with a warning for every bad value.
+namespace Island {
+    public class Settings : Object {
+        private Json.Object object;
+
+        public Settings (Json.Object object) {
+            this.object = object;
+        }
+
+        public bool has (string key) {
+            return object.has_member (key);
+        }
+
+        public List<weak string> keys () {
+            return object.get_members ();
+        }
+
+        public double number (string key, double fallback, double min, double max) {
+            if (!has (key)) {
+                return fallback;
+            }
+            var node = object.get_member (key);
+            if (is_value (node, typeof (int64)) || is_value (node, typeof (double))) {
+                double value = is_value (node, typeof (int64))
+                    ? (double) node.get_int ()
+                    : node.get_double ();
+                if (value >= min && value <= max) {
+                    return value;
+                }
+            }
+            warning ("config: \"%s\" must be a number from %g to %g", key, min, max);
+            return fallback;
+        }
+
+        public bool boolean (string key, bool fallback) {
+            if (!has (key)) {
+                return fallback;
+            }
+            var node = object.get_member (key);
+            if (is_value (node, typeof (bool))) {
+                return node.get_boolean ();
+            }
+            warning ("config: \"%s\" must be true or false", key);
+            return fallback;
+        }
+
+        public string text (string key, string fallback = "") {
+            if (!has (key)) {
+                return fallback;
+            }
+            var node = object.get_member (key);
+            if (is_value (node, typeof (string))) {
+                return node.get_string ();
+            }
+            warning ("config: \"%s\" must be a string", key);
+            return fallback;
+        }
+
+        public string[] strings (string key, string[] fallback) {
+            if (!has (key)) {
+                return fallback;
+            }
+            var node = object.get_member (key);
+            string[] result = {};
+            if (node.get_node_type () == Json.NodeType.ARRAY) {
+                foreach (var element in node.get_array ().get_elements ()) {
+                    if (is_value (element, typeof (string))) {
+                        result += element.get_string ();
+                    }
+                }
+                if (result.length == node.get_array ().get_length ()) {
+                    return result;
+                }
+            }
+            warning ("config: \"%s\" must be a list of strings", key);
+            return fallback;
+        }
+
+        // CSS class names, given as one string or a list.
+        public string[] classes (string key = "class") {
+            if (has (key) && is_value (object.get_member (key), typeof (string))) {
+                return text (key).split (" ");
+            }
+            return strings (key, {});
+        }
+
+        public Settings? child (string key) {
+            if (!has (key)) {
+                return null;
+            }
+            var node = object.get_member (key);
+            if (node.get_node_type () == Json.NodeType.OBJECT) {
+                return new Settings (node.get_object ());
+            }
+            warning ("config: \"%s\" must be an object", key);
+            return null;
+        }
+
+        // For settings that may be an object or something simpler.
+        public Settings? child_if_object (string key) {
+            bool is_object = has (key)
+                && object.get_member (key).get_node_type () == Json.NodeType.OBJECT;
+            return is_object ? child (key) : null;
+        }
+
+        // The entries of a list, whatever their type.
+        public List<weak Json.Node> elements (string key) {
+            if (has (key)) {
+                var node = object.get_member (key);
+                if (node.get_node_type () == Json.NodeType.ARRAY) {
+                    return node.get_array ().get_elements ();
+                }
+                warning ("config: \"%s\" must be a list", key);
+            }
+            return new List<weak Json.Node> ();
+        }
+
+        private static bool is_value (Json.Node node, Type type) {
+            return node.get_node_type () == Json.NodeType.VALUE && node.get_value_type () == type;
+        }
+    }
+}

@@ -1,8 +1,9 @@
-// The visible pill: its two contents, how big each state is, and the animation between them.
+// The visible pill: its contents, how big each state is, and the animation between them.
 namespace Island {
     public enum State {
         HIDDEN,
         IDLE,
+        ACTIVITY,
         EXPANDED
     }
 
@@ -12,17 +13,21 @@ namespace Island {
 
         public Gtk.Overlay widget { get; private set; default = new Gtk.Overlay (); }
         public Gtk.Box idle_content { get; private set; }
+        public Gtk.Box activity_content { get; private set; }
         public Gtk.Box expanded_content { get; private set; }
         public State state { get; private set; }
-        // All four come from the content and the CSS around it.
+        // All of these come from the content and the CSS around it.
         public int idle_width { get; private set; }
         public int idle_height { get; private set; default = 1; }
+        public int activity_width { get; private set; }
+        public int activity_height { get; private set; }
         public int expanded_width { get; private set; }
         public int expanded_height { get; private set; }
 
         private int margin_top;
         private Spring width;
         private Spring height;
+        private Crossfade fade;
         private uint tick_id = 0;
         private int64 last_frame_time = 0;
 
@@ -32,11 +37,14 @@ namespace Island {
             width = new Spring (config.stiffness, config.damping);
             height = new Spring (config.stiffness, config.damping);
             idle_content = content_box (Gtk.Orientation.HORIZONTAL, "idle");
+            activity_content = content_box (Gtk.Orientation.HORIZONTAL, "activity");
             expanded_content = content_box (Gtk.Orientation.VERTICAL, "expanded");
+            fade = new Crossfade ({ idle_content, activity_content, expanded_content });
 
             // Overlay children don't affect the pill's size, so only the springs decide it.
             widget.child = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 0);
             widget.add_overlay (idle_content);
+            widget.add_overlay (activity_content);
             widget.add_overlay (expanded_content);
             widget.overflow = Gtk.Overflow.HIDDEN;
             widget.halign = Gtk.Align.CENTER;
@@ -50,6 +58,8 @@ namespace Island {
                 switch (state) {
                     case State.HIDDEN:
                         return "is-hidden";
+                    case State.ACTIVITY:
+                        return "is-activity";
                     case State.EXPANDED:
                         return "is-expanded";
                     default:
@@ -68,7 +78,9 @@ namespace Island {
 
         public void change_state (State next) {
             state = next;
+            fade.start (content (), width.value, height.value);
             retarget ();
+            apply ();
         }
 
         // Finds out how big the pill has to be for what is in it now.
@@ -77,6 +89,9 @@ namespace Island {
             natural_size (idle_content, out natural_width, out natural_height);
             idle_width = natural_width;
             idle_height = int.max (1, natural_height);
+            natural_size (activity_content, out natural_width, out natural_height);
+            activity_width = int.max (natural_width, idle_width);
+            activity_height = int.max (natural_height, idle_height);
             natural_size (expanded_content, out natural_width, out natural_height);
             expanded_width = natural_width;
             expanded_height = natural_height;
@@ -87,7 +102,19 @@ namespace Island {
         public void snap () {
             width.snap (width.target);
             height.snap (height.target);
+            fade.finish (content ());
             apply ();
+        }
+
+        private unowned Gtk.Box content () {
+            switch (state) {
+                case State.ACTIVITY:
+                    return activity_content;
+                case State.EXPANDED:
+                    return expanded_content;
+                default:
+                    return idle_content;
+            }
         }
 
         private static void natural_size (Gtk.Widget widget, out int width, out int height) {
@@ -104,15 +131,21 @@ namespace Island {
         }
 
         private void retarget () {
-            width.target = state == State.EXPANDED ? expanded_width : idle_width;
             switch (state) {
                 case State.HIDDEN:
+                    width.target = idle_width;
                     height.target = 0;
                     break;
                 case State.IDLE:
+                    width.target = idle_width;
                     height.target = idle_height;
                     break;
+                case State.ACTIVITY:
+                    width.target = activity_width;
+                    height.target = activity_height;
+                    break;
                 case State.EXPANDED:
+                    width.target = expanded_width;
                     height.target = expanded_height;
                     break;
             }
@@ -148,11 +181,9 @@ namespace Island {
             widget.opacity = shown;
             widget.margin_top = (int) Math.round (margin_top * shown);
 
-            // 0 when idle, 1 when expanded. Contents fade in during the second half.
-            double range = double.max (1, expanded_height - idle_height);
-            double progress = (height.value - idle_height) / range;
-            idle_content.opacity = (1 - progress * 2).clamp (0, 1);
-            expanded_content.opacity = (progress * 2 - 1).clamp (0, 1);
+            double remaining = Math.fabs (width.target - width.value)
+                + Math.fabs (height.target - height.value);
+            fade.update (content (), remaining, width.target, height.target);
         }
     }
 }

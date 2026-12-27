@@ -5,10 +5,9 @@ namespace Island {
         private string format;
         private uint timer = 0;
 
-        public ClockModule (string format, string css_class) {
+        public ClockModule (string format) {
             this.format = format;
             halign = Gtk.Align.CENTER;
-            add_css_class (css_class);
             append (label);
         }
 

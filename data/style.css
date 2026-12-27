@@ -4,6 +4,9 @@
 @define-color island_muted #9a9aa5;
 @define-color island_accent #8ab4f8;
 @define-color island_urgent #f28b82;
+@define-color island_warning #fdd663;
+@define-color island_surface #24242b;
+@define-color island_surface_hover #32323b;
 
 window.island {
     background: transparent;
@@ -30,8 +33,65 @@ window.island {
     border-spacing: 6px;
 }
 
-.workspaces {
+.activity {
+    min-height: 30px;
+    padding: 0 16px;
+    border-spacing: 8px;
+}
+
+.row {
+    border-spacing: 12px;
+}
+
+.workspaces,
+.alerts {
     border-spacing: 5px;
+}
+
+.column {
+    border-spacing: 6px;
+}
+
+.row.module {
+    border-spacing: 8px;
+}
+
+/* The building blocks of your own modules. */
+.pill button {
+    min-height: 26px;
+    padding: 0 12px;
+    border: none;
+    border-radius: 13px;
+    background: @island_surface;
+    color: @island_foreground;
+    box-shadow: none;
+}
+
+.pill button:hover {
+    background: @island_surface_hover;
+}
+
+.pill button:checked {
+    background: @island_accent;
+    color: @island_background;
+}
+
+.slider scale {
+    min-width: 200px;
+}
+
+.pill scale highlight {
+    background: @island_accent;
+}
+
+.warning,
+.alert-icon.warning {
+    color: @island_warning;
+}
+
+.critical,
+.alert-icon.critical {
+    color: @island_urgent;
 }
 
 .clock {

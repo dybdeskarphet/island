@@ -19,13 +19,16 @@ private void expect_warning () {
 private void test_reads_values () {
     var config = load ("""{
         "margin-top": 0, "auto-hide": true, "monitors": ["eDP-1"],
-        "clock-format": "%I:%M", "animation": {"stiffness": 200, "damping": 20.5}
+        "animation": {"stiffness": 200, "damping": 20.5},
+        "expanded": ["clock", ["wifi", "mic"]],
+        "modules": {"mic": {"type": "toggle"}}
     }""");
 
     assert (config.margin_top == 0);
     assert (config.auto_hide);
     assert (config.monitors.length == 1 && config.monitors[0] == "eDP-1");
-    assert (config.clock_format == "%I:%M");
+    assert (config.expanded.length == 2 && config.expanded[1].names[1] == "mic");
+    assert (config.modules.lookup ("mic").text ("type") == "toggle");
     assert (config.stiffness == 200 && config.damping == 20.5);
     assert (config.hotspot_height == 2);
 }

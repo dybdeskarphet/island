@@ -12,6 +12,7 @@ core_dependencies = [
   dependency('gio-2.0'),
   dependency('gio-unix-2.0'),
   dependency('json-glib-1.0'),
+  meson.get_compiler('vala').find_library('posix'),
   maths,
 ]
 
@@ -27,16 +28,30 @@ resources = gnome.compile_resources(
 executable(
   'island',
   files(
+    'src/activity.vala',
+    'src/alerts.vala',
     'src/auto-hide.vala',
+    'src/command.vala',
     'src/config.vala',
+    'src/contents.vala',
+    'src/crossfade.vala',
     'src/island.vala',
     'src/main.vala',
     'src/niri.vala',
+    'src/output.vala',
     'src/pill.vala',
+    'src/services.vala',
+    'src/settings.vala',
     'src/spring.vala',
+    'src/modules/button.vala',
     'src/modules/clock.vala',
+    'src/modules/custom.vala',
+    'src/modules/group.vala',
+    'src/modules/label.vala',
     'src/modules/module.vala',
+    'src/modules/slider.vala',
     'src/modules/title.vala',
+    'src/modules/toggle.vala',
     'src/modules/workspaces.vala',
   ),
   resources,
@@ -44,15 +59,22 @@ executable(
   install: true,
 )
 
-foreach name : ['config', 'niri', 'spring']
-  test(
-    name,
-    executable(
-      name + '-test',
-      files('src/' + name + '.vala', 'tests/' + name + '-test.vala'),
-      dependencies: core_dependencies,
-    ),
-  )
+# Each test is built from the sources it covers.
+tests = {
+  'alerts': ['alerts', 'output', 'settings'],
+  'command': ['command', 'output', 'settings'],
+  'config': ['config', 'settings'],
+  'niri': ['niri'],
+  'output': ['output', 'settings'],
+  'spring': ['spring'],
+}
+
+foreach name, parts : tests
+  sources = ['tests/' + name + '-test.vala']
+  foreach part : parts
+    sources += 'src/' + part + '.vala'
+  endforeach
+  test(name, executable(name + '-test', files(sources), dependencies: core_dependencies))
 endforeach
 
 linter = find_program('io.elementary.vala-lint', required: false)

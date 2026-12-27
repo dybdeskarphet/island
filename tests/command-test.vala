@@ -1,0 +1,52 @@
+// Runs real shell commands to check that output arrives and that nothing is left running.
+private void wait_ms (int milliseconds) {
+    var loop = new MainLoop ();
+    Timeout.add (milliseconds, () => {
+        loop.quit ();
+        return Source.REMOVE;
+    });
+    loop.run ();
+}
+
+private void test_runs_while_watched () {
+    var command = new Island.Command ("echo one; echo two", 0);
+    int updates = 0;
+    command.updated.connect (() => updates++);
+
+    command.refresh ();
+    wait_ms (200);
+    assert (updates == 0);
+
+    command.watch ();
+    wait_ms (300);
+    assert (updates == 2 && command.output.text == "two");
+    command.unwatch ();
+}
+
+private void test_stop_kills_the_group () {
+    try {
+        string marker;
+        FileUtils.close (FileUtils.open_tmp ("island-XXXXXX", out marker));
+        var line = "(sleep 0.6; echo late > '%s') & echo up; wait".printf (marker);
+        var command = new Island.Command (line, 0);
+        command.watch ();
+        wait_ms (300);
+        assert (command.output.text == "up");
+        command.unwatch ();
+        wait_ms (600);
+
+        string content;
+        FileUtils.get_contents (marker, out content);
+        assert (content == "");
+        FileUtils.remove (marker);
+    } catch (Error error) {
+        assert_not_reached ();
+    }
+}
+
+public int main (string[] args) {
+    Test.init (ref args);
+    Test.add_func ("/command/runs-while-watched", test_runs_while_watched);
+    Test.add_func ("/command/stop-kills-the-group", test_stop_kills_the_group);
+    return Test.run ();
+}

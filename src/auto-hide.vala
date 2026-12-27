@@ -22,7 +22,11 @@ namespace Island {
         }
 
         private bool is_pinned = false;
-        private Gtk.Widget surface;
+        // Weak, because the window owns this object.
+        private weak Gtk.Widget surface;
+        private Niri? niri = null;
+        private string output = "";
+        private ulong handler = 0;
         private int delay_ms;
         private uint timer = 0;
         private bool pointer_inside = false;
@@ -43,17 +47,25 @@ namespace Island {
                 schedule ();
             });
             surface.add_controller (motion);
-            surface.unrealize.connect (() => cancel ());
         }
 
         // Keeps the island out while its monitor shows no window.
         public void pin_when_empty (Niri niri, string output) {
-            var handler = niri.changed.connect (() => follow (niri.is_empty (output)));
-            surface.unrealize.connect (() => niri.disconnect (handler));
-            follow (niri.is_empty (output));
+            this.niri = niri;
+            this.output = output;
+            handler = niri.changed.connect (follow_windows);
+            follow_windows ();
         }
 
-        private void follow (bool empty) {
+        public void close () {
+            cancel ();
+            if (niri != null) {
+                niri.disconnect (handler);
+            }
+        }
+
+        private void follow_windows () {
+            bool empty = niri.is_empty (output);
             if (empty) {
                 surface.add_css_class ("empty");
             } else {
