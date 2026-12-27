@@ -69,7 +69,8 @@ Finish and confirm a phase before starting the next.
 - Don't stop or replace waybar, mako or any service without asking.
 - Don't add the island to `~/code/nix` until the user asks. They expect many iterations first.
 - Ask when intent is unclear.
-- When the user's opinion is needed, send `notify-send` first, at every step.
+- Whenever the user's opinion is needed, without exception, send
+  `notify-send -u critical` first. Normal notifications vanish after 5 s and they work elsewhere.
 - Run test instances only on the `Virtual-1` output (`"monitors": ["Virtual-1"]` in every test
   config, written before launch). Islands on the other screens make the user's windows jump.
 
