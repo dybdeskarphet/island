@@ -1,8 +1,6 @@
 // A damped spring that moves a value towards a target, used for all animation.
 namespace Island {
     public class Spring {
-        private const double STIFFNESS = 300.0;
-        private const double DAMPING = 26.0;
         // Longer frames are cut into steps this small, so a stall can't make it explode.
         private const double MAX_STEP = 1.0 / 240.0;
         private const double MAX_FRAME = 0.1;
@@ -13,10 +11,19 @@ namespace Island {
         public double target { get; set; }
 
         private double velocity = 0;
+        private double stiffness;
+        private double damping;
 
-        public Spring (double initial) {
-            value = initial;
-            target = initial;
+        public Spring (double stiffness, double damping) {
+            this.stiffness = stiffness;
+            this.damping = damping;
+        }
+
+        // Jumps to a value without animating.
+        public void snap (double position) {
+            value = position;
+            target = position;
+            velocity = 0;
         }
 
         public bool at_rest {
@@ -28,7 +35,7 @@ namespace Island {
 
             while (remaining > 0) {
                 double step = double.min (remaining, MAX_STEP);
-                velocity += (STIFFNESS * (target - value) - DAMPING * velocity) * step;
+                velocity += (stiffness * (target - value) - damping * velocity) * step;
                 value += velocity * step;
                 remaining -= step;
             }

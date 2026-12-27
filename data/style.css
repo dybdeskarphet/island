@@ -2,6 +2,8 @@
 @define-color island_background #101014;
 @define-color island_foreground #e6e6ea;
 @define-color island_muted #9a9aa5;
+@define-color island_accent #8ab4f8;
+@define-color island_urgent #f28b82;
 
 window.island {
     background: transparent;
@@ -13,15 +15,44 @@ window.island {
     border-radius: 18px;
 }
 
+.idle {
+    padding: 0 14px;
+}
+
+.expanded {
+    padding: 14px 24px;
+}
+
 .clock {
     font-weight: bold;
     font-feature-settings: "tnum";
 }
 
-.clock-large {
+.expanded .clock {
     font-size: 28px;
 }
 
-.date {
+.date,
+.title {
     color: @island_muted;
+}
+
+.dot {
+    min-width: 6px;
+    min-height: 6px;
+    border-radius: 3px;
+    background: @island_muted;
+}
+
+.dot.active {
+    min-width: 16px;
+    background: @island_foreground;
+}
+
+.dot.focused {
+    background: @island_accent;
+}
+
+.dot.urgent {
+    background: @island_urgent;
 }

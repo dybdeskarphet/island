@@ -2,7 +2,8 @@
 private const double FRAME = 1.0 / 60.0;
 
 private void test_settles () {
-    var spring = new Island.Spring (100);
+    var spring = new Island.Spring (300, 26);
+    spring.snap (100);
     spring.target = 400;
     double highest = 100;
 
@@ -17,7 +18,7 @@ private void test_settles () {
 }
 
 private void test_long_frame () {
-    var spring = new Island.Spring (0);
+    var spring = new Island.Spring (300, 26);
     spring.target = 300;
     spring.advance (30);
 

@@ -1,4 +1,4 @@
-// Application startup, stylesheet loading and actions that keybinds can call.
+// Application startup, one island per monitor, reloading of settings and keybind actions.
 namespace Island {
     // GTK still supports this function, but Vala marks its parent class StyleContext as deprecated.
     [CCode (cname = "gtk_style_context_add_provider_for_display", cheader_filename = "gtk/gtk.h")]
@@ -6,7 +6,17 @@ namespace Island {
         uint priority);
 
     public class Application : Gtk.Application {
-        private IslandWindow window;
+        // Several file or monitor events arrive together, so wait for them to settle.
+        private const int RELOAD_DELAY_MS = 200;
+
+        private string config_directory;
+        private Config config = new Config ();
+        private Niri niri = new Niri ();
+        private Gtk.CssProvider user_style = new Gtk.CssProvider ();
+        private List<IslandWindow> windows = new List<IslandWindow> ();
+        private FileMonitor? monitor = null;
+        private uint reload_timer = 0;
+        private bool running = false;
 
         public Application () {
             Object (application_id: "io.github.dybdeskarphet.island");
@@ -14,25 +24,101 @@ namespace Island {
 
         protected override void startup () {
             base.startup ();
-            load_style ();
+            config_directory = Environment.get_variable ("ISLAND_CONFIG_DIR")
+                ?? Path.build_filename (Environment.get_user_config_dir (), "island");
+            load_default_style ();
 
             var toggle = new SimpleAction ("toggle", null);
-            toggle.activate.connect (() => window.toggle ());
+            toggle.activate.connect (toggle_focused);
             add_action (toggle);
         }
 
         protected override void activate () {
-            if (window == null) {
-                window = new IslandWindow (this);
+            if (running) {
+                return;
             }
-            window.present ();
+            running = true;
+            // Keeps running even when the settings leave no monitor to draw on.
+            hold ();
+            niri.listen.begin ();
+            Gdk.Display.get_default ().get_monitors ().items_changed.connect (schedule_reload);
+            watch_config ();
+            reload ();
         }
 
-        private void load_style () {
+        private void toggle_focused () {
+            var focused = niri.focused_output ();
+            unowned IslandWindow? target = windows.length () > 0 ? windows.data : null;
+            foreach (unowned IslandWindow window in windows) {
+                if (window.output == focused) {
+                    target = window;
+                }
+            }
+            if (target != null) {
+                target.toggle ();
+            }
+        }
+
+        private void load_default_style () {
+            var display = Gdk.Display.get_default ();
             var provider = new Gtk.CssProvider ();
             provider.load_from_resource ("/island/style.css");
-            add_style_provider (
-                Gdk.Display.get_default (), provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION);
+            add_style_provider (display, provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION);
+            // Above the user's GTK theme overrides, so style.css has the last word.
+            add_style_provider (display, user_style, Gtk.STYLE_PROVIDER_PRIORITY_USER + 1);
+        }
+
+        private void watch_config () {
+            var directory = File.new_for_path (config_directory);
+            try {
+                DirUtils.create_with_parents (config_directory, 0755);
+                monitor = directory.monitor_directory (FileMonitorFlags.WATCH_MOVES);
+                monitor.changed.connect (() => schedule_reload ());
+            } catch (Error error) {
+                warning ("%s: %s", config_directory, error.message);
+            }
+        }
+
+        private void schedule_reload () {
+            if (reload_timer != 0) {
+                Source.remove (reload_timer);
+            }
+            reload_timer = Timeout.add (RELOAD_DELAY_MS, () => {
+                reload_timer = 0;
+                reload ();
+                return Source.REMOVE;
+            });
+        }
+
+        // Rebuilding every window is simpler than updating each setting in place.
+        private void reload () {
+            var loaded = Config.load (Path.build_filename (config_directory, "config.json"));
+            if (loaded != null) {
+                config = loaded;
+            }
+
+            var style = Path.build_filename (config_directory, "style.css");
+            if (FileUtils.test (style, FileTest.EXISTS)) {
+                user_style.load_from_path (style);
+            } else {
+                user_style.load_from_string ("");
+            }
+
+            foreach (unowned IslandWindow window in windows) {
+                window.destroy ();
+            }
+            windows = new List<IslandWindow> ();
+
+            var monitors = Gdk.Display.get_default ().get_monitors ();
+            for (uint i = 0; i < monitors.get_n_items (); i++) {
+                var screen = (Gdk.Monitor) monitors.get_item (i);
+                if (config.monitors.length > 0 && !((screen.connector ?? "") in config.monitors)) {
+                    continue;
+                }
+                var window = new IslandWindow (this, config, niri, screen);
+                window.present ();
+                windows.append (window);
+            }
         }
     }
 

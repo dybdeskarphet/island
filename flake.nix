@@ -13,6 +13,8 @@
         );
     in
     {
+      homeModules.default = import ./nix/hm-module.nix self;
+
       packages = forAllSystems (pkgs: {
         default = pkgs.stdenv.mkDerivation {
           pname = "island";
@@ -30,6 +32,7 @@
           buildInputs = with pkgs; [
             gtk4
             gtk4-layer-shell
+            json-glib
           ];
 
           nativeCheckInputs = [ pkgs.vala-lint ];

@@ -1,0 +1,182 @@
+// Follows niri's event stream and keeps the workspaces and window titles up to date.
+namespace Island {
+    public class Workspace {
+        public int64 id;
+        public int64 index;
+        public string output;
+        public bool is_active;
+        public bool is_focused;
+        public bool is_urgent;
+        // Zero when the workspace is empty.
+        public int64 window_id;
+    }
+
+    public class Niri : Object {
+        public signal void changed ();
+
+        private List<Workspace> workspaces = new List<Workspace> ();
+        private HashTable<int64?, string> titles =
+            new HashTable<int64?, string> (int64_hash, int64_equal);
+
+        // Workspaces of one monitor, in the order niri shows them.
+        public List<unowned Workspace> workspaces_on (string output) {
+            var result = new List<unowned Workspace> ();
+            foreach (unowned Workspace workspace in workspaces) {
+                if (workspace.output == output) {
+                    result.insert_sorted (workspace, (a, b) => (int) (a.index - b.index));
+                }
+            }
+            return result;
+        }
+
+        public string title_on (string output) {
+            foreach (unowned Workspace workspace in workspaces) {
+                if (workspace.output == output && workspace.is_active) {
+                    return titles.lookup (workspace.window_id) ?? "";
+                }
+            }
+            return "";
+        }
+
+        public string focused_output () {
+            foreach (unowned Workspace workspace in workspaces) {
+                if (workspace.is_focused) {
+                    return workspace.output;
+                }
+            }
+            return "";
+        }
+
+        public async void listen () {
+            var path = Environment.get_variable ("NIRI_SOCKET");
+            if (path == null) {
+                warning ("NIRI_SOCKET is not set, so workspaces and titles stay empty");
+                return;
+            }
+
+            try {
+                var client = new SocketClient ();
+                var connection = yield client.connect_async (new UnixSocketAddress (path));
+                yield connection.output_stream.write_all_async (
+                    "\"EventStream\"\n".data, Priority.DEFAULT, null, null);
+
+                var input = new DataInputStream (connection.input_stream);
+                string? line;
+                while ((line = yield input.read_line_async ()) != null) {
+                    handle_event (line);
+                }
+                warning ("niri closed the event stream");
+            } catch (Error error) {
+                warning ("niri: %s", error.message);
+            }
+        }
+
+        // One line of the stream. Events we don't use are ignored.
+        public void handle_event (string line) {
+            var parser = new Json.Parser ();
+            try {
+                parser.load_from_data (line);
+            } catch (Error error) {
+                warning ("niri: %s", error.message);
+                return;
+            }
+
+            var root = parser.get_root ().get_object ();
+            foreach (unowned string name in root.get_members ()) {
+                if (name != "Ok" && apply (name, root.get_object_member (name))) {
+                    changed ();
+                }
+            }
+        }
+
+        private bool apply (string name, Json.Object event) {
+            switch (name) {
+                case "WorkspacesChanged":
+                    replace_workspaces (event.get_array_member ("workspaces"));
+                    return true;
+                case "WorkspaceActivated":
+                    activate (event.get_int_member ("id"), event.get_boolean_member ("focused"));
+                    return true;
+                case "WorkspaceActiveWindowChanged":
+                    var owner = find (event.get_int_member ("workspace_id"));
+                    if (owner != null) {
+                        owner.window_id = id_member (event, "active_window_id");
+                    }
+                    return true;
+                case "WorkspaceUrgencyChanged":
+                    var urgent = find (event.get_int_member ("id"));
+                    if (urgent != null) {
+                        urgent.is_urgent = event.get_boolean_member ("urgent");
+                    }
+                    return true;
+                case "WindowsChanged":
+                    titles.remove_all ();
+                    foreach (var node in event.get_array_member ("windows").get_elements ()) {
+                        store_title (node.get_object ());
+                    }
+                    return true;
+                case "WindowOpenedOrChanged":
+                    store_title (event.get_object_member ("window"));
+                    return true;
+                case "WindowClosed":
+                    titles.remove (event.get_int_member ("id"));
+                    return true;
+                default:
+                    return false;
+            }
+        }
+
+        private void replace_workspaces (Json.Array array) {
+            workspaces = new List<Workspace> ();
+            foreach (var node in array.get_elements ()) {
+                var object = node.get_object ();
+                var workspace = new Workspace ();
+                workspace.id = object.get_int_member ("id");
+                workspace.index = object.get_int_member ("idx");
+                workspace.output = text_member (object, "output");
+                workspace.is_active = object.get_boolean_member ("is_active");
+                workspace.is_focused = object.get_boolean_member ("is_focused");
+                workspace.is_urgent = object.get_boolean_member ("is_urgent");
+                workspace.window_id = id_member (object, "active_window_id");
+                workspaces.append ((owned) workspace);
+            }
+        }
+
+        private void activate (int64 id, bool focused) {
+            var target = find (id);
+            if (target == null) {
+                return;
+            }
+            foreach (unowned Workspace workspace in workspaces) {
+                if (workspace.output == target.output) {
+                    workspace.is_active = workspace.id == id;
+                }
+                if (focused) {
+                    workspace.is_focused = workspace.id == id;
+                }
+            }
+        }
+
+        private unowned Workspace? find (int64 id) {
+            foreach (unowned Workspace workspace in workspaces) {
+                if (workspace.id == id) {
+                    return workspace;
+                }
+            }
+            return null;
+        }
+
+        private void store_title (Json.Object window) {
+            titles.insert (window.get_int_member ("id"), text_member (window, "title"));
+        }
+
+        // niri sends null for a missing id or string.
+        private static int64 id_member (Json.Object object, string name) {
+            return object.get_null_member (name) ? 0 : object.get_int_member (name);
+        }
+
+        private static string text_member (Json.Object object, string name) {
+            return object.get_null_member (name) ? "" : object.get_string_member (name);
+        }
+    }
+}

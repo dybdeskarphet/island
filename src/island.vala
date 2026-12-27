@@ -1,160 +1,154 @@
-// The layer-shell window with the pill that grows and shrinks.
+// The layer-shell window of one monitor: where it sits, its state and what input it takes.
 namespace Island {
     public class IslandWindow : Gtk.ApplicationWindow {
-        private const int TOP_MARGIN = 6;
-        private const int IDLE_WIDTH = 110;
-        private const int IDLE_HEIGHT = 30;
-        private const int EXPANDED_WIDTH = 360;
-        private const int EXPANDED_HEIGHT = 130;
-        // The window never resizes, so it needs spare room for the spring's overshoot.
+        // Spare room around the biggest pill for the spring's overshoot.
         private const int OVERSHOOT = 30;
 
-        private Spring width = new Spring (IDLE_WIDTH);
-        private Spring height = new Spring (IDLE_HEIGHT);
-        private Gtk.Overlay pill = new Gtk.Overlay ();
-        private Gtk.Widget idle_content;
-        private Gtk.Widget expanded_content;
-        private bool expanded = false;
-        private uint tick_id = 0;
-        private int64 last_frame_time = 0;
+        public string output { get; private set; }
 
-        public IslandWindow (Gtk.Application application) {
+        private Config config;
+        private Pill pill;
+        private AutoHide? auto_hide = null;
+
+        public IslandWindow (Gtk.Application application, Config config, Niri niri,
+            Gdk.Monitor monitor) {
             Object (application: application);
-        }
+            this.config = config;
+            output = monitor.connector ?? "";
+            pill = new Pill (config, config.auto_hide ? State.HIDDEN : State.IDLE);
 
-        construct {
             add_css_class ("island");
-            set_default_size (EXPANDED_WIDTH + OVERSHOOT, EXPANDED_HEIGHT + OVERSHOOT);
-            setup_layer_shell ();
-            build_pill ();
+            setup_layer_shell (monitor);
+            child = pill.widget;
+            fill (pill.idle_content, config.idle, niri);
+            fill (pill.expanded_content, config.expanded, niri);
             connect_input ();
-            apply_size ();
+
+            fit ();
+            pill.snap ();
         }
 
         public void toggle () {
-            set_expanded (!expanded);
+            change_state (pill.state == State.EXPANDED ? State.IDLE : State.EXPANDED);
+            if (pill.state == State.IDLE && auto_hide != null) {
+                auto_hide.schedule ();
+            }
         }
 
-        private void setup_layer_shell () {
+        private void setup_layer_shell (Gdk.Monitor monitor) {
             GtkLayerShell.init_for_window (this);
             GtkLayerShell.set_namespace (this, "island");
+            GtkLayerShell.set_monitor (this, monitor);
             GtkLayerShell.set_layer (this, GtkLayerShell.Layer.TOP);
             GtkLayerShell.set_anchor (this, GtkLayerShell.Edge.TOP, true);
-            GtkLayerShell.set_margin (this, GtkLayerShell.Edge.TOP, TOP_MARGIN);
-            // Only the idle pill pushes windows down; the rest of the surface overlaps them.
-            GtkLayerShell.set_exclusive_zone (this, IDLE_HEIGHT);
+            // -1 ignores other bars' space, so a hidden island's hotspot is on the screen edge.
+            GtkLayerShell.set_exclusive_zone (
+                this, config.auto_hide ? -1 : config.margin_top + Pill.IDLE_HEIGHT);
             GtkLayerShell.set_keyboard_mode (this, GtkLayerShell.KeyboardMode.ON_DEMAND);
         }
 
-        private void build_pill () {
-            idle_content = new ClockModule ("%H:%M", "clock");
+        private void fill (Gtk.Box box, string[] names, Niri niri) {
+            foreach (unowned string name in names) {
+                var module = Module.create (name, config, niri, output);
+                if (module != null) {
+                    box.append (module);
+                    module.content_changed.connect (fit);
+                }
+            }
+        }
 
-            var details = new Gtk.Box (Gtk.Orientation.VERTICAL, 4);
-            details.valign = Gtk.Align.CENTER;
-            details.append (new ClockModule ("%H:%M", "clock-large"));
-            details.append (new ClockModule ("%A %e %B", "date"));
-            expanded_content = details;
-
-            // Overlay children don't affect the pill's size, so only the springs decide it.
-            pill.child = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 0);
-            pill.add_overlay (idle_content);
-            pill.add_overlay (expanded_content);
-            pill.overflow = Gtk.Overflow.HIDDEN;
-            pill.halign = Gtk.Align.CENTER;
-            pill.valign = Gtk.Align.START;
-            pill.add_css_class ("pill");
-            child = pill;
+        // Sizes the pill to its content, and the surface to the biggest pill.
+        private void fit () {
+            pill.measure ();
+            set_default_size (
+                int.max (pill.expanded_width, pill.idle_width) + OVERSHOOT,
+                config.margin_top + pill.expanded_height + OVERSHOOT);
         }
 
         private void connect_input () {
             var click = new Gtk.GestureClick ();
             click.released.connect (() => toggle ());
-            pill.add_controller (click);
+            pill.widget.add_controller (click);
 
             var keys = new Gtk.EventControllerKey ();
             keys.key_pressed.connect ((key) => {
-                if (key != Gdk.Key.Escape) {
+                if (key != Gdk.Key.Escape || pill.state != State.EXPANDED) {
                     return false;
                 }
-                set_expanded (false);
+                toggle ();
                 return true;
             });
             ((Gtk.Widget) this).add_controller (keys);
 
             // Focus moving to another window means the user clicked elsewhere.
             notify["is-active"].connect (() => {
-                if (!is_active) {
-                    set_expanded (false);
+                if (!is_active && pill.state == State.EXPANDED) {
+                    toggle ();
                 }
             });
+
+            pill.settled.connect (() => {
+                if (pill.state != State.EXPANDED) {
+                    GtkLayerShell.set_keyboard_mode (this, GtkLayerShell.KeyboardMode.ON_DEMAND);
+                }
+            });
+
+            if (config.auto_hide) {
+                connect_auto_hide ();
+            }
 
             map.connect (() => {
                 get_surface ().layout.connect_after (() => update_input_region ());
             });
         }
 
-        private void set_expanded (bool value) {
-            if (expanded == value) {
+        private void connect_auto_hide () {
+            auto_hide = new AutoHide (this, config.hide_delay_ms);
+            auto_hide.reveal.connect (() => {
+                if (pill.state == State.HIDDEN) {
+                    change_state (State.IDLE);
+                }
+            });
+            auto_hide.conceal.connect (() => {
+                if (pill.state == State.IDLE) {
+                    change_state (State.HIDDEN);
+                }
+            });
+            ((Gtk.Widget) this).unrealize.connect (() => auto_hide.cancel ());
+        }
+
+        private void change_state (State next) {
+            if (pill.state == next) {
                 return;
             }
-            expanded = value;
-            width.target = expanded ? EXPANDED_WIDTH : IDLE_WIDTH;
-            height.target = expanded ? EXPANDED_HEIGHT : IDLE_HEIGHT;
-
             // Dropping keyboard interest makes niri hand focus back to the previous window.
-            GtkLayerShell.set_keyboard_mode (this, expanded
-                ? GtkLayerShell.KeyboardMode.ON_DEMAND
-                : GtkLayerShell.KeyboardMode.NONE);
-            start_animation ();
-        }
-
-        private void start_animation () {
-            if (tick_id != 0) {
-                return;
+            if (pill.state == State.EXPANDED) {
+                GtkLayerShell.set_keyboard_mode (this, GtkLayerShell.KeyboardMode.NONE);
             }
-            last_frame_time = 0;
-            tick_id = add_tick_callback (on_frame);
-        }
-
-        private bool on_frame (Gtk.Widget widget, Gdk.FrameClock clock) {
-            int64 now = clock.get_frame_time ();
-            if (last_frame_time != 0) {
-                double seconds = (now - last_frame_time) / (double) TimeSpan.SECOND;
-                width.advance (seconds);
-                height.advance (seconds);
-            }
-            last_frame_time = now;
-            apply_size ();
-
-            if (!width.at_rest || !height.at_rest) {
-                return Source.CONTINUE;
-            }
-            tick_id = 0;
-            if (!expanded) {
-                GtkLayerShell.set_keyboard_mode (this, GtkLayerShell.KeyboardMode.ON_DEMAND);
-            }
-            return Source.REMOVE;
-        }
-
-        private void apply_size () {
-            pill.set_size_request ((int) Math.round (width.value), (int) Math.round (height.value));
-
-            // 0 when idle, 1 when expanded. Contents fade in during the second half.
-            double progress = (height.value - IDLE_HEIGHT) / (EXPANDED_HEIGHT - IDLE_HEIGHT);
-            idle_content.opacity = (1 - progress * 2).clamp (0, 1);
-            expanded_content.opacity = (progress * 2 - 1).clamp (0, 1);
+            pill.change_state (next);
+            update_input_region ();
         }
 
         // Lets clicks on the transparent part of the surface reach the windows below.
         private void update_input_region () {
-            int pill_width = (int) Math.round (width.value);
-            Cairo.RectangleInt bounds = {
-                (get_width () - pill_width) / 2,
-                0,
-                pill_width,
-                (int) Math.round (height.value)
-            };
-            get_surface ().set_input_region (new Cairo.Region.rectangle (bounds));
+            var surface = get_surface ();
+            if (surface == null) {
+                return;
+            }
+
+            Cairo.RectangleInt bounds = {};
+            if (pill.state == State.HIDDEN) {
+                bounds.width = config.hotspot_width > 0 ? config.hotspot_width : pill.idle_width;
+                bounds.height = config.hotspot_height;
+            } else {
+                int gap = pill.widget.margin_top;
+                bounds.width = pill.current_width;
+                // With auto-hide the gap above the pill counts too, or the pointer would "leave".
+                bounds.y = config.auto_hide ? 0 : gap;
+                bounds.height = gap - bounds.y + pill.current_height;
+            }
+            bounds.x = (get_width () - bounds.width) / 2;
+            surface.set_input_region (new Cairo.Region.rectangle (bounds));
         }
     }
 }
