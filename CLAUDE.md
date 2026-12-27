@@ -52,6 +52,9 @@ Not used: AGS, Quickshell, libadwaita, any scripting runtime. Ask before adding 
    keybind actions, immersive mode. Replaces waybar.
 7. Debugging and optimization.
 
+Known for phase 7: memory grew about 0.4 MB (PSS) per config reload in a run on all three
+screens. It did not reproduce with one or three islands on Virtual-1.
+
 Finish and confirm a phase before starting the next.
 
 ## Rules for Claude
