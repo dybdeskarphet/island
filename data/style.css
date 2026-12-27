@@ -1,0 +1,27 @@
+/* Default look. Hex values live only in this palette block. */
+@define-color island_background #101014;
+@define-color island_foreground #e6e6ea;
+@define-color island_muted #9a9aa5;
+
+window.island {
+    background: transparent;
+}
+
+.pill {
+    background: @island_background;
+    color: @island_foreground;
+    border-radius: 18px;
+}
+
+.clock {
+    font-weight: bold;
+    font-feature-settings: "tnum";
+}
+
+.clock-large {
+    font-size: 28px;
+}
+
+.date {
+    color: @island_muted;
+}
