@@ -17,7 +17,7 @@ namespace Island {
             header.picked.connect (on_header_button);
             content.append (header);
 
-            empty.add_css_class ("empty");
+            empty.add_css_class ("placeholder");
             empty.label = settings.text ("empty");
             empty.visible = false;
             content.append (empty);

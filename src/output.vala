@@ -66,6 +66,8 @@ namespace Island {
             read_plain (object.text ("text"));
             classes = object.classes ();
             alert = object.boolean ("alert", false);
+            // In JSON only "active" lights a tile up, or a count of 1 would do it too.
+            active = false;
             value = object.number ("percentage", value, -double.MAX, double.MAX);
             value = object.number ("value", value, -double.MAX, double.MAX);
             has_value = has_value || object.has ("value") || object.has ("percentage");

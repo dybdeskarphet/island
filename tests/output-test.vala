@@ -16,10 +16,18 @@ private void test_not_json () {
     assert (Island.Output.parse ("{ half").text == "{ half");
 }
 
+private void test_active () {
+    assert (Island.Output.parse ("1").active);
+    // A JSON count of 1 is a number, not a switch.
+    assert (!Island.Output.parse ("""{"text": "1"}""").active);
+    assert (Island.Output.parse ("""{"text": "1", "active": true}""").active);
+}
+
 public int main (string[] args) {
     Test.init (ref args);
     Test.add_func ("/output/plain", test_plain);
     Test.add_func ("/output/json", test_json);
     Test.add_func ("/output/not-json", test_not_json);
+    Test.add_func ("/output/active", test_active);
     return Test.run ();
 }

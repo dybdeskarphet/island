@@ -192,7 +192,7 @@ window.is-expanded .pill {
     margin-right: 8px;
 }
 
-.empty {
+.placeholder {
     color: @island_muted;
     padding: 8px;
 }

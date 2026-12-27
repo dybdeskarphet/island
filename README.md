@@ -279,7 +279,7 @@ The `alert` object takes the same card settings as `popup`. `"alert": true` uses
 | `.popup`, `.popup.<name>` | A popup |
 | `.entry`, `.entry.active` | A list row |
 | `.popup.notification`, `.popup.<app-name>`, `.low`, `.normal`, `.critical` | Notifications |
-| `.empty` | The text of an empty list |
+| `.placeholder` | The text of an empty list |
 | `.dot`, `.dot.active`, `.dot.focused`, `.dot.urgent` | Workspaces |
 
 The default look and its colour names are in `data/style.css`.

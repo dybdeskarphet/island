@@ -46,6 +46,8 @@
             wireplumber
             pipewire
             libsoup_3
+            # TLS for libsoup: album art is often an https address.
+            glib-networking
             astal.packages.${pkgs.stdenv.hostPlatform.system}.wireplumber
             astal.packages.${pkgs.stdenv.hostPlatform.system}.mpris
             astal.packages.${pkgs.stdenv.hostPlatform.system}.notifd
