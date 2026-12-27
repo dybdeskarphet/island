@@ -53,6 +53,8 @@ namespace Island {
                 rest ();
             } else {
                 activity.cancel ();
+                // It opens on the first page, wherever it was left.
+                contents.back ();
                 change_state (State.EXPANDED);
             }
         }
@@ -70,6 +72,8 @@ namespace Island {
             // Unparenting the pill makes every module detach.
             child = null;
             destroy ();
+            // Destroying takes the focus away, which can start the closing animation.
+            pill.stop ();
         }
 
         public void popup (Alert alert) {
@@ -141,7 +145,10 @@ namespace Island {
                 if (key != Gdk.Key.Escape || pill.state != State.EXPANDED) {
                     return false;
                 }
-                toggle ();
+                // From a page, Escape goes back first.
+                if (!contents.back ()) {
+                    toggle ();
+                }
                 return true;
             });
             ((Gtk.Widget) this).add_controller (keys);

@@ -11,8 +11,8 @@ namespace Island {
         public TitleModule (Niri niri, string output) {
             this.niri = niri;
             this.output = output;
-            halign = Gtk.Align.CENTER;
             visible = false;
+            label.hexpand = true;
             label.ellipsize = Pango.EllipsizeMode.END;
             label.max_width_chars = MAX_CHARACTERS;
             add_css_class ("title");

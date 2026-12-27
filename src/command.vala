@@ -57,9 +57,14 @@ namespace Island {
         }
 
         // Runs something the user clicked. Returns when it has finished.
-        public static async void act (string line) {
+        // A list row's id arrives as $ISLAND_ID.
+        public static async void act (string line, string? id = null) {
             try {
-                var action = new Subprocess (SubprocessFlags.NONE, "/bin/sh", "-c", line);
+                var launcher = new SubprocessLauncher (SubprocessFlags.NONE);
+                if (id != null) {
+                    launcher.setenv ("ISLAND_ID", id, true);
+                }
+                var action = launcher.spawnv ({ "/bin/sh", "-c", line });
                 yield action.wait_async ();
             } catch (Error error) {
                 warning ("%s: %s", line, error.message);

@@ -76,6 +76,22 @@ namespace Island {
             return fallback;
         }
 
+        // A list of numbers. Empty if it is anything else.
+        public double[] numbers (string key) {
+            double[] result = {};
+            foreach (var node in elements (key)) {
+                if (node.get_node_type () != Json.NodeType.VALUE) {
+                    return {};
+                }
+                var type = node.get_value_type ();
+                if (type != typeof (int64) && type != typeof (double)) {
+                    return {};
+                }
+                result += node.get_double ();
+            }
+            return result;
+        }
+
         // CSS class names, given as one string or a list.
         public string[] classes (string key = "class") {
             if (has (key) && is_value (object.get_member (key), typeof (string))) {

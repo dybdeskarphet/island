@@ -1,0 +1,98 @@
+// The block most modules are made of: an icon, a title and a subtitle, which can follow a state.
+namespace Island {
+    public class TileModule : CustomModule {
+        private const int MAX_CHARACTERS = 40;
+
+        private Icon icon = new Icon ();
+        private Gtk.Label title = new Gtk.Label ("");
+        private Gtk.Label subtitle = new Gtk.Label ("");
+        private Gtk.Box text = new Gtk.Box (Gtk.Orientation.VERTICAL, 0);
+        private Gtk.Box content = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 0);
+        private string[] state_classes = {};
+
+        public TileModule (Settings settings) {
+            this.settings = settings;
+            content.add_css_class ("content");
+            content.hexpand = true;
+            content.halign = Gtk.Align.CENTER;
+            content.valign = Gtk.Align.CENTER;
+            title.add_css_class ("tile-title");
+            subtitle.add_css_class ("subtitle");
+            text.valign = Gtk.Align.CENTER;
+            text.append (title);
+            text.append (subtitle);
+            content.append (icon);
+            content.append (text);
+            append (content);
+        }
+
+        // Called once the size is known: small and tall tiles stack, wide ones go side by side.
+        public void arrange () {
+            bool stacked = columns == 1 || rows > 1;
+            content.orientation = stacked
+                ? Gtk.Orientation.VERTICAL : Gtk.Orientation.HORIZONTAL;
+            foreach (unowned Gtk.Label label in new Gtk.Label[] { title, subtitle }) {
+                label.ellipsize = Pango.EllipsizeMode.END;
+                label.max_width_chars = MAX_CHARACTERS;
+                label.xalign = stacked ? 0.5f : 0;
+            }
+            // There is no room for a second line under an icon in one cell.
+            subtitle.set_data<bool> ("cramped", columns == 1 && rows == 1);
+            show_state (null);
+        }
+
+        // In the idle pill there is only room for one line.
+        public void arrange_in_bar () {
+            content.orientation = Gtk.Orientation.HORIZONTAL;
+            subtitle.set_data<bool> ("cramped", true);
+            show_state (null);
+        }
+
+        protected override void show_output (Output output) {
+            show_state (output);
+        }
+
+        private void show_state (Output? output) {
+            icon.show_icon (shown_setting ("icon", output));
+            title.label = shown_setting ("title", output);
+            // A module with only a command shows what the command prints.
+            if (title.label == "" && output != null && !describes_itself ()) {
+                title.label = output.text;
+            }
+            subtitle.label = shown_setting ("subtitle", output);
+            title.visible = title.label != "";
+            subtitle.visible = subtitle.label != "" && !subtitle.get_data<bool> ("cramped");
+            text.visible = title.visible || subtitle.visible;
+
+            foreach (unowned string css_class in state_classes) {
+                remove_css_class (css_class);
+            }
+            state_classes = classes_of_state (output);
+            foreach (unowned string css_class in state_classes) {
+                add_css_class (css_class);
+            }
+        }
+
+        private bool describes_itself () {
+            return settings.has ("icon") || settings.has ("states");
+        }
+
+        private string[] classes_of_state (Output? output) {
+            string[] classes = {};
+            if (output == null) {
+                return classes;
+            }
+            var state = state_of (output);
+            if (state != null) {
+                classes += output.state_name ();
+                foreach (unowned string css_class in state.classes ()) {
+                    classes += css_class;
+                }
+            }
+            if (output.active) {
+                classes += "active";
+            }
+            return classes;
+        }
+    }
+}

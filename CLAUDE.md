@@ -20,7 +20,9 @@ Not used: AGS, Quickshell, libadwaita, any scripting runtime. Ask before adding 
   needs attention.
 - Click expands. It closes when focus goes elsewhere, when the pointer leaves it (empty desktop
   takes no focus) or with Escape.
-- The open island is a grid of boxes, one per module.
+- The open island is a grid of square cells. Modules are built from blocks: size, icon, title,
+  subtitle, states, pages (`opens`), lists. Extend the blocks rather than adding fixed widgets.
+- Sliders are a thick pill with no handle.
 - Commands behind clicks are the user's to choose; examples shouldn't assume any.
 - The example config the user tries always has `auto-hide` on; that is how they use it.
 - Show things off with the colours from the user's waybar `style.css` (`examples/colors.css`).
@@ -49,7 +51,7 @@ Not used: AGS, Quickshell, libadwaita, any scripting runtime. Ask before adding 
 
 1. Prototype: flake, pill, clock, spring animation. Done.
 2. Basics: config and CSS reload, workspaces, window title, auto-hide, Home Manager module. Done.
-3. Groundwork: rows, per-module settings, user-defined modules, alert popups.
+3. Groundwork: tile grid, building blocks for user modules, pages, alert popups.
 4. Everyday: volume, brightness, mic, media.
 5. Notifications and do not disturb. Replaces mako.
 6. The rest: network, Bluetooth, battery, system stats, tray, calendar, their alerts,
@@ -57,7 +59,8 @@ Not used: AGS, Quickshell, libadwaita, any scripting runtime. Ask before adding 
 7. Debugging and optimization.
 
 Known for phase 7: memory grew about 0.4 MB (PSS) per config reload in a run on all three
-screens. It did not reproduce with one or three islands on Virtual-1.
+screens. It may be the leak fixed since, where reloading during an animation kept the old pill, so
+recheck it on all screens.
 
 Finish and confirm a phase before starting the next.
 

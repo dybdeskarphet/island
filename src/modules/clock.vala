@@ -7,7 +7,7 @@ namespace Island {
 
         public ClockModule (string format) {
             this.format = format;
-            halign = Gtk.Align.CENTER;
+            label.hexpand = true;
             append (label);
         }
 

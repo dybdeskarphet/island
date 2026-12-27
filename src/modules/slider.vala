@@ -4,39 +4,40 @@ namespace Island {
         // Dragging would otherwise start a process for every pixel.
         private const int SEND_INTERVAL_MS = 100;
 
-        private Gtk.Scale scale;
+        private PillSlider slider;
+        private double min;
+        private double max;
         private double wanted = 0;
         private bool pending = false;
         private uint timer = 0;
 
-        public SliderModule (Settings settings) {
+        public SliderModule (Settings settings, bool vertical) {
             this.settings = settings;
-            double min = settings.number ("min", 0, -1000000, 1000000);
-            double max = settings.number ("max", 100, -1000000, 1000000);
-            scale = new Gtk.Scale.with_range (Gtk.Orientation.HORIZONTAL, min, double.max (
-                min + 1, max), 1);
-            scale.draw_value = false;
-            scale.hexpand = true;
-            scale.change_value.connect (on_change_value);
-            append (scale);
+            min = settings.number ("min", 0, -1000000, 1000000);
+            max = double.max (min + 1, settings.number ("max", 100, -1000000, 1000000));
+            slider = new PillSlider (vertical);
+            slider.hexpand = true;
+            slider.icon.show_icon (settings.text ("icon"));
+            slider.moved.connect (on_moved);
+            append (slider);
         }
 
         protected override void show_output (Output output) {
+            var icon = shown_setting ("icon", output);
+            slider.icon.show_icon (icon);
             // While the user is dragging, their position wins.
             if (timer == 0) {
-                scale.set_value (output.value);
+                slider.set_fraction ((output.value - min) / (max - min));
             }
         }
 
-        private bool on_change_value (Gtk.ScrollType type, double value) {
-            var range = scale.adjustment;
-            wanted = value.clamp (range.lower, range.upper);
+        private void on_moved (double fraction) {
+            wanted = min + fraction * (max - min);
             pending = true;
             if (timer == 0) {
                 send ();
                 timer = Timeout.add (SEND_INTERVAL_MS, send_later);
             }
-            return false;
         }
 
         private void send () {

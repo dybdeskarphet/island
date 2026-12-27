@@ -98,6 +98,14 @@ namespace Island {
             retarget ();
         }
 
+        // A running tick callback holds the pill, and the pill holds its widget.
+        public void stop () {
+            if (tick_id != 0) {
+                widget.remove_tick_callback (tick_id);
+                tick_id = 0;
+            }
+        }
+
         // Shows the current state at once, for a pill that isn't on screen yet.
         public void snap () {
             width.snap (width.target);

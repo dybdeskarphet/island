@@ -15,7 +15,8 @@ Both reload on save.
 | Key | Default | Meaning |
 |---|---|---|
 | `idle` | `["workspaces", "clock"]` | Modules in the closed pill |
-| `expanded` | `[["clock", "date"], ["title"]]` | Rows of modules in the open island, one box each |
+| `expanded` | `["clock", "date", "title"]` | Modules of the open island, placed into a grid in this order |
+| `columns`, `cell-size`, `gap` | `4`, `76`, `8` | The grid: how many cells across, their side and the space between |
 | `modules` | `{}` | Settings of built-in modules, and your own modules |
 | `monitors` | `[]` | Screens to use, such as `["eDP-1"]`. Empty means all |
 | `margin-top` | `6` | Gap above the pill |
@@ -28,46 +29,87 @@ Both reload on save.
 
 ## Modules
 
-Built in: `workspaces`, `clock`, `date`, `title`.
+The open island is a grid of square cells. Each module is a tile covering `"size": [columns, rows]`
+cells, and goes into the first free space.
+
+Built in:
+
+| Module | Default size | |
+|---|---|---|
+| `clock` | 2×1 | A click opens the calendar |
+| `date` | 2×1 | |
+| `calendar` | full width | |
+| `title` | full width | Title of the window on this screen |
+| `workspaces` | full width | |
 
 Any module takes these under `modules.<name>`:
 
+- `size`: columns and rows
 - `class`: extra CSS classes, a string or a list
 - `on-click`, `on-right-click`, `on-scroll-up`, `on-scroll-down`: shell commands
+- `opens`: names of modules to show on a new page when clicked, if there is no `on-click`.
+  `[]` stops the clock from opening the calendar
 - `format`: for `clock` and `date`, a time format such as `%H:%M`
 
 ## Your own modules
 
-Give a module a `type`, then use its name in `idle` or `expanded`.
+Define one under `modules`, then use its name in `idle`, `expanded` or another module's `opens`.
+There are three types: `tile` (the default), `slider` and `list`.
+
+### Tile
+
+A tile has an `icon`, a `title` and a `subtitle`, all optional. `{}` in them is replaced by what
+`exec` prints. `states` lets the tile follow that output: each entry may set any of those, a
+`class` and the click commands.
 
 ```json
-{
-  "modules": {
-    "niri-modes": {
-      "type": "row",
-      "children": [
-        { "type": "button", "label": "Immersive",
-          "on-click": "niri msg action load-config-file --path ~/.config/niri/src/modes/immersive.kdl" }
-      ]
-    },
-    "mic": {
-      "type": "toggle",
-      "label": "Mic muted",
-      "exec": "wpctl get-volume @DEFAULT_AUDIO_SOURCE@ | grep -q MUTED && echo on || echo off",
-      "on-change": "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"
-    }
-  },
-  "expanded": [["clock"], ["niri-modes", "mic"]]
+"niri-mode": {
+  "exec": "cat \"$XDG_RUNTIME_DIR/niri-mode\" 2>/dev/null || echo normal",
+  "states": {
+    "normal":    { "icon": "▦", "title": "Normal",    "on-click": "my-mode immersive" },
+    "immersive": { "icon": "⛶", "title": "Immersive", "on-click": "my-mode normal",
+                   "class": "active" }
+  }
 }
 ```
 
-| Type | Uses |
-|---|---|
-| `label` | `label`, or `exec` with `format`. Hidden when the command prints nothing |
-| `button` | `label` or `exec`, and `on-click` |
-| `toggle` | `label`, `exec` for the state, `on-change` where `{}` becomes `on` or `off` |
-| `slider` | `exec` for the position, `min`, `max`, `on-change` where `{}` becomes the number |
-| `row`, `column` | `children`, a list of the above |
+One cell shows the icon above the title, a wider tile puts them side by side. An icon is any
+symbol your fonts have, or an icon theme name ending in `-symbolic`.
+
+### Slider
+
+A thick pill to drag or scroll. `exec` prints the position, `on-change` gets it in place of `{}`,
+and `min`, `max` set the range. It takes the full width unless sized, and stands upright when it
+has more rows than columns.
+
+```json
+"volume": {
+  "type": "slider",
+  "icon": "🔊",
+  "exec": "wpctl get-volume @DEFAULT_AUDIO_SINK@ | awk '{ print int($2 * 100) }'",
+  "on-change": "wpctl set-volume @DEFAULT_AUDIO_SINK@ {}%"
+}
+```
+
+### List
+
+Rows made from what `exec` prints, on one line:
+
+```json
+{ "items": [ { "id": "61", "title": "Speakers", "subtitle": "", "icon": "", "active": true } ] }
+```
+
+Picking a row runs `on-click` with the row's `id` in `$ISLAND_ID`. Quote it: names such as a
+network's are chosen by strangers.
+
+```json
+"output": { "size": [3, 1], "title": "Audio output", "opens": ["outputs"] },
+"outputs": {
+  "type": "list",
+  "exec": "~/bin/list-outputs",
+  "on-click": "wpctl set-default \"$ISLAND_ID\""
+}
+```
 
 ### Commands
 
@@ -84,7 +126,8 @@ A line is plain text or JSON like waybar's:
 { "text": "92°C", "class": "critical", "value": 92, "active": true, "alert": true }
 ```
 
-In `format`, `{}` is replaced by the text.
+The entry of `states` is picked by `"state"`, or else by the text. A command may also print
+`icon`, `title` or `subtitle` to set them itself. A tile with only an `exec` shows the text.
 
 ### Alerts
 
@@ -95,7 +138,6 @@ at the top instead.
 
 ```json
 "heat": {
-  "type": "label",
   "exec": "~/bin/heat.sh",
   "interval": 5,
   "alert": { "icon": "🌡", "duration-ms": 4000, "show-when-hidden": true }
@@ -110,10 +152,13 @@ at the top instead.
 | Selector | What |
 |---|---|
 | `window.island.is-idle`, `.is-activity`, `.is-expanded`, `.is-hidden`, `.empty` | State of the island |
-| `.pill`, `.idle`, `.activity`, `.expanded`, `.row` | The shape and its views |
-| `.tile`, `.tile.<name>`, `.banner` | The box around a module or an alert |
+| `.pill`, `.idle`, `.activity`, `.expanded`, `.grid`, `.page`, `.back` | The shape and its views |
+| `.tile`, `.tile.<name>`, `.tile.clickable`, `.tile.active`, `.banner` | Boxes of the grid |
+| `.icon`, `.tile-title`, `.subtitle` | Parts of a tile |
+| `.pill-slider`, `.pill-slider .fill` | Sliders |
+| `.entries button` | List rows |
 | `.module`, `.<name>`, `.<type>`, your `class` | Modules |
-| `.warning`, `.critical`, or any `class` a command prints | Command state |
+| `.warning`, `.critical`, a state's name, or any `class` a command prints | Command state |
 | `.alerts`, `.alert-icon`, `.alert-text` | Alerts |
 | `.dot`, `.dot.active`, `.dot.focused`, `.dot.urgent` | Workspaces |
 

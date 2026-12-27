@@ -27,8 +27,6 @@ window.island {
 }
 
 .expanded {
-    min-width: 340px;
-    min-height: 72px;
     padding: 12px;
     border-spacing: 8px;
 }
@@ -39,16 +37,89 @@ window.is-expanded .pill {
 
 /* One box for each module of the open island. */
 .tile {
-    min-height: 40px;
-    padding: 4px 12px;
-    border-radius: 14px;
+    padding: 4px;
+    border-radius: 20px;
     background: @island_surface;
 }
 
-/* A button or toggle is its own box. */
-.tile.button,
-.tile.toggle {
+.tile.clickable:hover {
+    background: @island_surface_hover;
+}
+
+.tile.clickable:active {
+    background: @island_muted;
+}
+
+.tile.active {
+    background: @island_accent;
+    color: @island_background;
+}
+
+.tile.active.clickable:hover {
+    background: alpha(@island_accent, 0.85);
+}
+
+.tile.active .subtitle {
+    color: @island_background;
+}
+
+.content {
+    border-spacing: 8px;
+}
+
+.tile .icon {
+    font-size: 24px;
+}
+
+.tile-title {
+    font-size: 12px;
+}
+
+.subtitle {
+    font-size: 11px;
+    color: @island_muted;
+}
+
+/* A slider is its own box: a thick pill that fills up, with no handle. */
+.tile.slider {
     padding: 0;
+    background: none;
+}
+
+.pill-slider {
+    min-height: 48px;
+    min-width: 48px;
+    border-radius: 24px;
+    background: @island_surface;
+}
+
+.pill-slider .fill {
+    min-width: 48px;
+    min-height: 48px;
+    border-radius: 24px;
+    background: @island_accent;
+}
+
+.pill-slider .icon {
+    font-size: 20px;
+    color: @island_background;
+}
+
+.tile.list {
+    padding: 4px;
+}
+
+.entries {
+    border-spacing: 2px;
+}
+
+.back {
+    min-width: 28px;
+    font-size: 18px;
+}
+
+.page {
+    border-spacing: 8px;
 }
 
 .banners {
@@ -65,72 +136,54 @@ window.is-expanded .pill {
     border-spacing: 8px;
 }
 
-.row {
-    border-spacing: 8px;
-}
-
-.workspaces,
+.dots,
 .alerts {
     border-spacing: 5px;
 }
 
-.column {
-    border-spacing: 6px;
-}
-
-.row.module {
-    border-spacing: 8px;
-}
-
-/* The building blocks of your own modules. */
+/* Buttons: list rows and the way back from a page. */
 .pill button {
-    min-height: 26px;
-    padding: 0 12px;
+    min-height: 30px;
+    padding: 0 10px;
     border: none;
-    border-radius: 14px;
-    background: @island_surface_hover;
+    border-radius: 16px;
+    background: none;
     color: @island_foreground;
     box-shadow: none;
 }
 
-.tile.button button,
-.tile.toggle button {
-    min-height: 40px;
+.pill button.back {
     background: @island_surface;
 }
 
-.pill button:hover,
-.tile.button button:hover,
-.tile.toggle button:hover {
+.pill button:hover {
     background: @island_surface_hover;
 }
 
-.pill button:active,
-.tile.button button:active {
+.pill button:active {
     background: @island_muted;
 }
 
-.pill button:checked,
-.tile.toggle button:checked {
+.pill button.active {
     background: @island_accent;
     color: @island_background;
 }
 
-.slider scale {
-    min-width: 200px;
+.pill button.active .subtitle {
+    color: @island_background;
 }
 
-.pill scale trough {
-    min-height: 6px;
-    background: @island_surface_hover;
+/* GTK's calendar, without its own frame. */
+.calendar calendar {
+    border: none;
+    background: transparent;
+    color: @island_foreground;
 }
 
-.pill scale slider {
-    background: @island_foreground;
-}
-
-.pill scale highlight {
+.calendar calendar > grid > label:selected {
+    border-radius: 12px;
     background: @island_accent;
+    color: @island_background;
 }
 
 .warning,
@@ -148,7 +201,7 @@ window.is-expanded .pill {
     font-feature-settings: "tnum";
 }
 
-.expanded .clock {
+.tile.clock {
     font-size: 28px;
 }
 

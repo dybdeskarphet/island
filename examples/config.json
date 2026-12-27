@@ -5,62 +5,80 @@
     "clock"
   ],
   "expanded": [
-    [
-      "clock",
-      "date"
-    ],
-    [
-      "niri-modes"
-    ],
-    [
-      "mic",
-      "test-alert"
-    ],
-    [
-      "volume"
-    ],
-    [
-      "title"
-    ]
+    "clock",
+    "niri-mode",
+    "mic",
+    "volume",
+    "output",
+    "test-alert",
+    "title"
   ],
   "modules": {
-    "niri-modes": {
-      "type": "row",
-      "children": [
-        {
-          "type": "button",
-          "label": "Immersive",
-          "on-click": "niri msg action load-config-file --path ~/.config/niri/src/modes/immersive.kdl && pkill -SIGUSR1 waybar"
+    "niri-mode": {
+      "exec": "cat \"$XDG_RUNTIME_DIR/island-niri-mode\" 2>/dev/null || echo normal",
+      "states": {
+        "normal": {
+          "icon": "󰕰",
+          "title": "Normal",
+          "on-click": "niri msg action load-config-file --path ~/.config/niri/src/modes/immersive.kdl && pkill -SIGUSR1 waybar; echo immersive > \"$XDG_RUNTIME_DIR/island-niri-mode\""
         },
-        {
-          "type": "button",
-          "label": "Normal",
-          "on-click": "niri msg action load-config-file --path ~/.config/niri/config.kdl && pkill -SIGUSR1 waybar"
+        "immersive": {
+          "icon": "󰊓",
+          "title": "Immersive",
+          "class": "active",
+          "on-click": "niri msg action load-config-file --path ~/.config/niri/config.kdl && pkill -SIGUSR1 waybar; echo normal > \"$XDG_RUNTIME_DIR/island-niri-mode\""
         }
-      ]
+      }
     },
     "mic": {
-      "type": "toggle",
-      "label": "Mic muted",
-      "exec": "wpctl get-volume @DEFAULT_AUDIO_SOURCE@ | grep -q MUTED && echo on || echo off",
-      "on-change": "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"
+      "exec": "wpctl get-volume @DEFAULT_AUDIO_SOURCE@ | grep -q MUTED && echo muted || echo live",
+      "on-click": "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle",
+      "states": {
+        "live": {
+          "icon": "󰍬",
+          "title": "Mic"
+        },
+        "muted": {
+          "icon": "󰍭",
+          "title": "Muted",
+          "class": "active"
+        }
+      }
     },
     "volume": {
       "type": "slider",
+      "icon": "󰕾",
       "exec": "wpctl get-volume @DEFAULT_AUDIO_SINK@ | awk '{ print int($2 * 100) }'",
       "on-change": "wpctl set-volume @DEFAULT_AUDIO_SINK@ {}%"
     },
+    "output": {
+      "size": [
+        3,
+        1
+      ],
+      "icon": "󰓃",
+      "title": "Audio output",
+      "subtitle": "{}",
+      "exec": "wpctl inspect @DEFAULT_AUDIO_SINK@ | sed -n 's/.*node.description = \"\\(.*\\)\"/\\1/p'",
+      "opens": [
+        "outputs"
+      ]
+    },
+    "outputs": {
+      "type": "list",
+      "exec": "pw-dump | jq -c '(map(select(.type==\"PipeWire:Interface:Metadata\" and .props[\"metadata.name\"]==\"default\")) | .[0].metadata // [] | map(select(.key==\"default.audio.sink\")) | .[0].value.name) as $default | {items: [.[] | select(.info.props[\"media.class\"]==\"Audio/Sink\") | {id: (.id|tostring), title: .info.props[\"node.description\"], active: (.info.props[\"node.name\"]==$default)}]}'",
+      "on-click": "wpctl set-default \"$ISLAND_ID\""
+    },
     "test-alert": {
-      "type": "button",
-      "label": "Fake alert in 4 s",
+      "icon": "󰂚",
+      "title": "Test",
       "on-click": "sleep 4; touch \"$XDG_RUNTIME_DIR/island-hot\"; sleep 12; rm \"$XDG_RUNTIME_DIR/island-hot\""
     },
     "heat": {
-      "type": "label",
       "exec": "test -e \"$XDG_RUNTIME_DIR/island-hot\" && echo '{\"text\": \"CPU 92°C (fake)\", \"class\": \"critical\", \"alert\": true}' || echo",
       "interval": 1,
       "alert": {
-        "icon": "🌡"
+        "icon": "󰔏"
       }
     }
   }

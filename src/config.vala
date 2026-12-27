@@ -1,18 +1,14 @@
 // Reads config.json. Every setting has a default, and a bad value falls back to it.
 namespace Island {
-    // Module names shown next to each other in the expanded view.
-    public class Row : Object {
-        public string[] names;
-
-        public Row (string[] names) {
-            this.names = names;
-        }
-    }
-
     public class Config : Object {
         public int margin_top = 6;
         public string[] idle = { "workspaces", "clock" };
-        public Row[] expanded = { new Row ({ "clock", "date" }), new Row ({ "title" }) };
+        // Modules of the open island, placed into a grid in this order.
+        public string[] expanded = { "clock", "date", "title" };
+        public int columns = 4;
+        // The side of one grid cell and the space between cells, in pixels.
+        public int cell_size = 76;
+        public int gap = 8;
         // Connector names such as "eDP-1". Empty means every monitor.
         public string[] monitors = {};
         public bool auto_hide = false;
@@ -64,7 +60,16 @@ namespace Island {
                         idle = file.strings (key, idle);
                         break;
                     case "expanded":
-                        read_rows (file.elements (key));
+                        expanded = file.strings (key, expanded);
+                        break;
+                    case "columns":
+                        columns = (int) file.number (key, columns, 1, 12);
+                        break;
+                    case "cell-size":
+                        cell_size = (int) file.number (key, cell_size, 32, 400);
+                        break;
+                    case "gap":
+                        gap = (int) file.number (key, gap, 0, 64);
                         break;
                     case "monitors":
                         monitors = file.strings (key, monitors);
@@ -97,27 +102,6 @@ namespace Island {
                         warning ("config: unknown setting \"%s\"", key);
                         break;
                 }
-            }
-        }
-
-        // Each entry is a list of names, or a single name for a row of its own.
-        private void read_rows (List<weak Json.Node> entries) {
-            Row[] rows = {};
-            foreach (var entry in entries) {
-                if (entry.get_node_type () == Json.NodeType.ARRAY) {
-                    string[] names = {};
-                    foreach (var name in entry.get_array ().get_elements ()) {
-                        names += name.get_string () ?? "";
-                    }
-                    rows += new Row (names);
-                } else if (entry.get_node_type () == Json.NodeType.VALUE) {
-                    rows += new Row ({ entry.get_string () ?? "" });
-                } else {
-                    warning ("config: \"expanded\" takes names and lists of names");
-                }
-            }
-            if (rows.length > 0) {
-                expanded = rows;
             }
         }
 
