@@ -120,7 +120,7 @@ window.is-expanded .pill {
 
 .image {
     -gtk-icon-size: 48px;
-    border-radius: 12px;
+    border-radius: 10px;
 }
 
 .activity .image {
@@ -232,6 +232,7 @@ window.is-expanded .pill {
 .entry .image,
 .popup.notification .image {
     -gtk-icon-size: 34px;
+    border-radius: 17px;
 }
 
 .entry .content,
@@ -268,7 +269,8 @@ window.is-expanded .pill {
     font-size: 11px;
 }
 
-.entry:hover .buttons button {
+.entry:hover .buttons button,
+.entry:hover .symbol {
     background: @island_surface;
 }
 

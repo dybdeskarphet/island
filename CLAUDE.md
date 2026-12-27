@@ -35,6 +35,9 @@ Not used: AGS, Quickshell, libadwaita, any scripting runtime. Ask before adding 
 - Notifications behave like mako: kept in memory only, read with `island history`. The daemon is
   our own (`src/notifications/`), because Astal's always writes them to disk.
 - Anything a keybind would do is a command of `island` (`src/cli.vala`).
+- A click on a notification unfolds its buttons (Open for the default action); with none it
+  dismisses.
+- Album art and pictures are rounded everywhere.
 - Tiles, popups, alerts, list rows and notifications are one card (`src/view/`). Don't give any of
   them a layout or field of its own.
 - Commands behind clicks are the user's to choose; examples shouldn't assume any.
@@ -67,7 +70,7 @@ Not used: AGS, Quickshell, libadwaita, any scripting runtime. Ask before adding 
 2. Basics: config and CSS reload, workspaces, window title, auto-hide, Home Manager module. Done.
 3. Groundwork: tile grid, building blocks for user modules, pages, alert popups. Done.
 4. Everyday: volume, brightness, mic, media. Done.
-5. Notifications and do not disturb. Replaces mako. Built, waiting for the user's confirmation.
+5. Notifications and do not disturb. Replaces mako. Done.
 6. The rest: network, Bluetooth, battery, system stats, tray, calendar, their alerts,
    keybind actions, immersive mode. Replaces waybar.
 7. Debugging and optimization.

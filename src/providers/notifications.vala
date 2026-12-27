@@ -21,6 +21,7 @@ namespace Island {
         public override void run (string action, string id = "") {
             switch (action) {
                 case "pick":
+                case "open":
                     inbox.open (id);
                     break;
                 case "dismiss":

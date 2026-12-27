@@ -7,6 +7,10 @@ namespace Island {
         public bool single_line = false;
 
         private bool buttons_below;
+        private bool folded = false;
+        // Which picture is loaded, so an update doesn't read the same file again.
+        private string shown_picture = "";
+        private bool has_picture = false;
         private Gtk.Box symbol = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 0);
         private Icon icon = new Icon ();
         private Gtk.Image image = new Gtk.Image ();
@@ -26,6 +30,8 @@ namespace Island {
             valign = Gtk.Align.CENTER;
 
             image.add_css_class ("image");
+            // So the rounded corners in style.css cut the picture.
+            image.overflow = Gtk.Overflow.HIDDEN;
             image.visible = false;
             symbol.add_css_class ("symbol");
             symbol.halign = Gtk.Align.CENTER;
@@ -74,6 +80,17 @@ namespace Island {
             }
         }
 
+        // Folded buttons stay out of sight until the card is clicked.
+        public bool is_folded {
+            get { return folded; }
+        }
+
+        public void fold (bool value) {
+            folded = value;
+            buttons.visible = !folded && !buttons.is_empty;
+            show_text ();
+        }
+
         // Stacked puts the parts on top of each other and centres the text.
         public void set_stacked (bool stacked) {
             orientation = stacked ? Gtk.Orientation.VERTICAL : Gtk.Orientation.HORIZONTAL;
@@ -108,20 +125,33 @@ namespace Island {
             note.visible = view.note != "" && !single_line;
             heading.visible = title.visible || note.visible;
             subtitle.visible = view.subtitle != "" && !single_line;
+            show_text ();
+        }
+
+        private void show_text () {
             text.visible = heading.visible || subtitle.visible
                 || (buttons_below && buttons.visible);
         }
 
         // A picture held in memory, a file, or the name of an icon the theme has.
         private bool show_picture (string name) {
+            if (name != shown_picture) {
+                shown_picture = name;
+                has_picture = load_picture (name);
+            }
+            return has_picture;
+        }
+
+        private bool load_picture (string name) {
             if (name.has_prefix (Pictures.PREFIX)) {
                 var picture = Pictures.find (name);
                 image.set_from_paintable (picture);
                 return picture != null;
             }
             if (name.has_prefix ("/")) {
-                image.set_from_file (name);
-                return true;
+                var thumbnail = Pictures.thumbnail (name);
+                image.set_from_paintable (thumbnail);
+                return thumbnail != null;
             }
             if (name != "" && Gtk.IconTheme.get_for_display (get_display ()).has_icon (name)) {
                 image.set_from_icon_name (name);

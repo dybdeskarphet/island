@@ -18,6 +18,7 @@ namespace Island {
         // Where popups go while the island is open.
         private Gtk.Box inside = new Gtk.Box (Gtk.Orientation.VERTICAL, 0);
         private Alert? shown = null;
+        private Card? shown_card = null;
         // One without a time limit comes back after whatever interrupted it.
         private Alert? pinned = null;
         private ulong handler = 0;
@@ -67,6 +68,10 @@ namespace Island {
             card.add_css_class ("popup");
             var clamp = new Clamp (card, popup_width);
             // Without a source to act on, a click falls through and opens the island.
+            shown_card = card;
+            if (alert.buttons_folded) {
+                card.fold (true);
+            }
             if (alert.provider != null) {
                 var click = new Gtk.GestureClick ();
                 click.button = 0;
@@ -101,7 +106,17 @@ namespace Island {
 
         private void on_popup_clicked (Gtk.GestureClick click, int presses, double x, double y) {
             var secondary = click.get_current_button () == Gdk.BUTTON_SECONDARY;
-            act (secondary ? "dismiss" : "pick");
+            if (secondary) {
+                act ("dismiss");
+            } else if (!shown.buttons_folded) {
+                act ("pick");
+            } else if (shown_card.buttons.is_empty) {
+                act ("dismiss");
+            } else {
+                shown_card.fold (!shown_card.is_folded);
+                acted ();
+                changed ();
+            }
         }
 
         private void on_popup_button (Buttons buttons, Settings button) {

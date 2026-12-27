@@ -7,6 +7,10 @@ namespace Island {
         private Gtk.Button[] widgets = {};
         private Output? output = null;
 
+        public bool is_empty {
+            get { return entries.length == 0; }
+        }
+
         public Buttons () {
             add_css_class ("buttons");
             valign = Gtk.Align.CENTER;

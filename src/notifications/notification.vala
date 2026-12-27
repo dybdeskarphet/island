@@ -2,7 +2,7 @@
 namespace Island {
     public class Notification : Object {
         // Pictures sent as pixels are shrunk to this, so a history of them stays small.
-        private const int PICTURE_SIZE = 128;
+        private const int PICTURE_SIZE = 96;
         private const int LARGEST_SENT = 4096;
 
         public uint32 id;
@@ -166,14 +166,7 @@ namespace Island {
             }
             var pixbuf = new Gdk.Pixbuf.from_bytes (pixels.get_data_as_bytes (),
                 Gdk.Colorspace.RGB, alpha, 8, width, height, stride);
-            int longest = int.max (width, height);
-            if (longest > PICTURE_SIZE) {
-                pixbuf = pixbuf.scale_simple (int.max (1, width * PICTURE_SIZE / longest),
-                    int.max (1, height * PICTURE_SIZE / longest), Gdk.InterpType.BILINEAR);
-            }
-            picture = Pictures.keep (new Gdk.MemoryTexture (pixbuf.width, pixbuf.height,
-                alpha ? Gdk.MemoryFormat.R8G8B8A8 : Gdk.MemoryFormat.R8G8B8,
-                pixbuf.read_pixel_bytes (), pixbuf.rowstride));
+            picture = Pictures.keep (Pictures.square (pixbuf, PICTURE_SIZE));
         }
 
         private static string string_hint (HashTable<string, Variant> hints, string key) {

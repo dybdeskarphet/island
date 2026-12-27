@@ -97,6 +97,7 @@ tests = {
   'notification-rules': ['notifications/rules', 'settings'],
   'niri': ['niri'],
   'output': ['output', 'settings'],
+  'pictures': ['view/pictures'],
   'player-filter': ['player-filter'],
   'presets': ['presets', 'settings'],
   'spring': ['spring'],
@@ -108,7 +109,9 @@ foreach name, parts : tests
   foreach part : parts
     sources += 'src/' + part + '.vala'
   endforeach
-  test(name, executable(name + '-test', files(sources), dependencies: core_dependencies))
+  # Pictures need GDK's textures, though no display.
+  test(name, executable(name + '-test', files(sources),
+    dependencies: name == 'pictures' ? dependencies : core_dependencies))
 endforeach
 
 linter = find_program('io.elementary.vala-lint', required: false)

@@ -1,6 +1,9 @@
 // A user's command, run once for all islands, and only while someone watches it.
 namespace Island {
     public class Command : Provider {
+        // Names the environment variables the island set for itself.
+        public const string OWN_SETTINGS = "ISLAND_OWN_SETTINGS";
+
         private string line;
         // Seconds between runs. Zero runs once, or keeps reading a command that doesn't exit.
         private int interval;
@@ -57,6 +60,7 @@ namespace Island {
         public static async void act (string line, string? id = null) {
             try {
                 var launcher = new SubprocessLauncher (SubprocessFlags.NONE);
+                leave_own_settings_behind (launcher);
                 if (id != null) {
                     launcher.setenv ("ISLAND_ID", id, true);
                 }
@@ -67,9 +71,19 @@ namespace Island {
             }
         }
 
+        // What the island set to tune itself must not reach the programs it starts.
+        private static void leave_own_settings_behind (SubprocessLauncher launcher) {
+            foreach (unowned string name in Environment.get_variable (OWN_SETTINGS) != null
+                ? Environment.get_variable (OWN_SETTINGS).split (" ") : new string[0]) {
+                launcher.unsetenv (name);
+            }
+            launcher.unsetenv (OWN_SETTINGS);
+        }
+
         private async void read_lines (Cancellable cancellable) {
             try {
                 var launcher = new SubprocessLauncher (SubprocessFlags.STDOUT_PIPE);
+                leave_own_settings_behind (launcher);
                 launcher.set_child_setup (() => Posix.setsid ());
                 process = launcher.spawnv ({ "/bin/sh", "-c", line });
 

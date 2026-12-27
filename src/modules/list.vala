@@ -7,6 +7,8 @@ namespace Island {
         private Gtk.Label empty = new Gtk.Label ("");
         private Gtk.Box content = new Gtk.Box (Gtk.Orientation.VERTICAL, 0);
         private Gtk.Box header = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 0);
+        // Rows the user has unfolded, which a rebuild of the list keeps open.
+        private GenericSet<string> unfolded = new GenericSet<string> (str_hash, str_equal);
 
         public ListModule (Settings settings) {
             this.settings = settings;
@@ -119,6 +121,10 @@ namespace Island {
             var id = item.text ("id", item.text ("title"));
             row.set_data<string> ("id", id);
             card.buttons.set_data<string> ("id", id);
+            if (item.boolean ("fold-buttons", false)) {
+                row.set_data<Card> ("card", card);
+                card.fold (!unfolded.contains (id));
+            }
             var click = new Gtk.GestureClick ();
             click.button = 0;
             click.released.connect (on_row_clicked);
@@ -137,12 +143,31 @@ namespace Island {
                 }
                 return;
             }
+            var card = click.widget.get_data<Card> ("card");
             var line = settings.text ("on-click");
-            if (line != "") {
+            if (card != null) {
+                toggle_buttons (card, id);
+            } else if (line != "") {
                 Command.act.begin (line, id, (object, result) => refresh ());
             } else if (source != null) {
                 source.run ("pick", id);
             }
+        }
+
+        private void toggle_buttons (Card card, string id) {
+            if (card.buttons.is_empty) {
+                if (source != null) {
+                    source.run ("dismiss", id);
+                }
+                return;
+            }
+            card.fold (!card.is_folded);
+            if (card.is_folded) {
+                unfolded.remove (id);
+            } else {
+                unfolded.add (id);
+            }
+            content_changed ();
         }
 
         private void on_dismiss (Gtk.Button button) {

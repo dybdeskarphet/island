@@ -254,6 +254,21 @@ namespace Island {
         }
     }
 
+    // Settings GTK only reads from the environment. One the user already set is left alone.
+    private static void tune () {
+        // The CPU renderer uses the least memory here.
+        string[] names = { "GSK_RENDERER" };
+        string[] values = { "cairo" };
+        string[] own = {};
+        for (int i = 0; i < names.length; i++) {
+            if (Environment.get_variable (names[i]) == null) {
+                Environment.set_variable (names[i], values[i], true);
+                own += names[i];
+            }
+        }
+        Environment.set_variable (Command.OWN_SETTINGS, string.joinv (" ", own), true);
+    }
+
     public static int main (string[] args) {
         if (args.length > 1) {
             if (args[1] == "help" || args[1] == "--help" || args[1] == "-h") {
@@ -270,8 +285,7 @@ namespace Island {
                 return 1;
             }
         }
-        // The CPU renderer uses the least memory here. Set GSK_RENDERER to override.
-        Environment.set_variable ("GSK_RENDERER", "cairo", false);
+        tune ();
         return new Application ().run (args);
     }
 }

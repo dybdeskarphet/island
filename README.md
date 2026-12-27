@@ -212,8 +212,8 @@ The island is a notification daemon. While another one (mako, dunst) is running 
 over when that one stops. History and do not disturb are kept in memory, as mako does: nothing is
 written to disk, and both start empty after a restart.
 
-Click a popup or a row to show the application's window and run its default action; right-click or
-× to dismiss. A popup stays while the pointer is on it, a critical one comes back until you deal
+Click a popup or a row to unfold its buttons, or to dismiss it if it has none; right-click or × to
+dismiss. Open shows the application's window and runs its default action. A popup stays while the pointer is on it, a critical one comes back until you deal
 with it, and while the island is open popups appear under the tiles.
 
 `modules.notification` holds how they look and behave:
@@ -225,6 +225,7 @@ with it, and while the island is open popups appear under the tiles.
 | `icon` | a bell | Used when the notification brings no picture or app icon |
 | `parts`, `wrap` | icon, text, bar, buttons; `2` | As for popups |
 | `buttons-position` | `below` | `beside` puts the action buttons next to the text |
+| `buttons-shown` | `on-click` | A click unfolds the action buttons, with an Open button for the default action. Without any, a click dismisses. `always` shows them and a click runs the default action |
 | `duration-ms` | `5000` | How long popups stay when the application asks for no time |
 | `critical-duration-ms` | `0` | The same for critical ones. `0` stays |
 | `show-when-hidden` | `true` | Bring out a hidden island |

@@ -76,6 +76,11 @@ namespace Island {
                 data.set_string_member ("icon", view.icon);
                 data.set_boolean_member ("markup", true);
                 data.set_boolean_member ("dismissible", true);
+                var chosen = options_for (data);
+                if (folds (chosen)) {
+                    data.set_boolean_member ("fold-buttons", true);
+                    data.set_array_member ("buttons", buttons_of (notification, data, chosen));
+                }
                 var classes = new Json.Array ();
                 foreach (unowned string css_class in view.classes) {
                     classes.add_string_element (css_class);
@@ -227,11 +232,33 @@ namespace Island {
             alert.id = notification.id.to_string ();
             alert.view = view_of (data, chosen);
             alert.read (chosen, 0, true);
-            alert.buttons = new Settings (data).objects ("buttons");
+            var listed = new Json.Object ();
+            listed.set_array_member ("buttons", buttons_of (notification, data, chosen));
+            alert.buttons = new Settings (listed).objects ("buttons");
             if (notification.transient && alert.duration_ms > 0) {
                 close_after (notification.id, alert.duration_ms, EXPIRED);
             }
             return alert;
+        }
+
+        private static bool folds (Settings chosen) {
+            return chosen.text ("buttons-shown") == "on-click";
+        }
+
+        // When a click only reveals the buttons, opening needs one of its own.
+        private static Json.Array buttons_of (Notification notification, Json.Object data,
+            Settings chosen) {
+            var buttons = new Json.Array ();
+            if (folds (chosen) && notification.has_action ("default")) {
+                var button = new Json.Object ();
+                button.set_string_member ("title", "Open");
+                button.set_string_member ("action", "open");
+                buttons.add_object_element (button);
+            }
+            foreach (var node in data.get_array_member ("buttons").get_elements ()) {
+                buttons.add_element (node.copy ());
+            }
+            return buttons;
         }
 
         private Settings options_for (Json.Object data) {

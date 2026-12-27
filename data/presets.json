@@ -115,7 +115,8 @@
       "buttons"
     ],
     "note": "{app}",
-    "buttons-position": "below"
+    "buttons-position": "below",
+    "buttons-shown": "on-click"
   },
   "notifications": {
     "source": "notifications",
