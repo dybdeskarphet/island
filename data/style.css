@@ -105,6 +105,42 @@ window.is-expanded .pill {
     color: @island_background;
 }
 
+/* The bar in a volume or brightness popup. */
+.pill-slider.popup-bar,
+.pill-slider.popup-bar .fill {
+    min-width: 8px;
+    min-height: 8px;
+    border-radius: 4px;
+}
+
+.pill-slider.popup-bar {
+    min-width: 160px;
+    background: @island_surface_hover;
+}
+
+.image {
+    -gtk-icon-size: 48px;
+    border-radius: 12px;
+}
+
+.activity .image {
+    -gtk-icon-size: 24px;
+    border-radius: 6px;
+}
+
+.tile .content .buttons {
+    border-spacing: 2px;
+}
+
+.buttons button {
+    min-width: 30px;
+    padding: 0 4px;
+}
+
+.tile.media {
+    padding: 4px 12px;
+}
+
 .tile.list {
     padding: 4px;
 }

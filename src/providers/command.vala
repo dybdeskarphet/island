@@ -1,10 +1,6 @@
 // A user's command, run once for all islands, and only while someone watches it.
 namespace Island {
-    public class Command : Object {
-        public signal void updated ();
-
-        public Output? output { get; private set; }
-
+    public class Command : Provider {
         private string line;
         // Seconds between runs. Zero runs once, or keeps reading a command that doesn't exit.
         private int interval;
@@ -18,28 +14,28 @@ namespace Island {
             this.interval = interval;
         }
 
-        public void watch () {
+        public override void watch () {
             if (watchers++ == 0) {
                 refresh ();
             }
         }
 
-        public void unwatch () {
+        public override void unwatch () {
             if (--watchers == 0) {
                 stop ();
             }
         }
 
-        public void refresh () {
+        public override void refresh () {
             if (watchers == 0) {
                 return;
             }
             stop ();
             running = new Cancellable ();
-            run.begin (running);
+            read_lines.begin (running);
         }
 
-        public void stop () {
+        public override void stop () {
             if (timer != 0) {
                 Source.remove (timer);
                 timer = 0;
@@ -71,7 +67,7 @@ namespace Island {
             }
         }
 
-        private async void run (Cancellable cancellable) {
+        private async void read_lines (Cancellable cancellable) {
             try {
                 var launcher = new SubprocessLauncher (SubprocessFlags.STDOUT_PIPE);
                 launcher.set_child_setup (() => Posix.setsid ());
@@ -99,7 +95,7 @@ namespace Island {
             if (interval > 0 && !cancellable.is_cancelled ()) {
                 timer = Timeout.add_seconds (interval, () => {
                     timer = 0;
-                    run.begin (cancellable);
+                    read_lines.begin (cancellable);
                     return Source.REMOVE;
                 });
             }

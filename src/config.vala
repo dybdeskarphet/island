@@ -4,7 +4,14 @@ namespace Island {
         public int margin_top = 6;
         public string[] idle = { "workspaces", "clock" };
         // Modules of the open island, placed into a grid in this order.
-        public string[] expanded = { "clock", "date", "title" };
+        public string[] expanded = {
+            "clock", "date", "media", "volume", "brightness", "microphone", "output", "title"
+        };
+        // Modules whose changes show briefly in the pill.
+        public string[] popups = { "volume", "brightness", "microphone", "media" };
+        public int popup_ms = 1500;
+        // A name under /sys/class/backlight. Empty finds one.
+        public string backlight = "";
         public int columns = 4;
         // The side of one grid cell and the space between cells, in pixels.
         public int cell_size = 76;
@@ -61,6 +68,15 @@ namespace Island {
                         break;
                     case "expanded":
                         expanded = file.strings (key, expanded);
+                        break;
+                    case "popups":
+                        popups = file.strings (key, popups);
+                        break;
+                    case "popup-ms":
+                        popup_ms = (int) file.number (key, popup_ms, 200, 60000);
+                        break;
+                    case "backlight":
+                        backlight = file.text (key, backlight);
                         break;
                     case "columns":
                         columns = (int) file.number (key, columns, 1, 12);

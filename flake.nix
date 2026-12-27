@@ -2,9 +2,18 @@
   description = "Dynamic Island style bar for niri";
 
   inputs.nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
+  # Audio and media libraries. nixpkgs no longer packages them.
+  inputs.astal = {
+    url = "github:aylur/astal";
+    inputs.nixpkgs.follows = "nixpkgs";
+  };
 
   outputs =
-    { self, nixpkgs }:
+    {
+      self,
+      nixpkgs,
+      astal,
+    }:
     let
       forAllSystems =
         f:
@@ -33,6 +42,12 @@
             gtk4
             gtk4-layer-shell
             json-glib
+            # The Astal libraries list these as their own dependencies.
+            wireplumber
+            pipewire
+            libsoup_3
+            astal.packages.${pkgs.stdenv.hostPlatform.system}.wireplumber
+            astal.packages.${pkgs.stdenv.hostPlatform.system}.mpris
           ];
 
           nativeCheckInputs = [ pkgs.vala-lint ];

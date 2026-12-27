@@ -5,10 +5,12 @@ namespace Island {
         public Niri niri { get; private set; }
         public Alerts alerts { get; private set; default = new Alerts (); }
 
-        private HashTable<string, Command> commands =
-            new HashTable<string, Command> (str_hash, str_equal);
+        // Commands by module name, and the built-in sources by their own.
+        private HashTable<string, Provider> sources =
+            new HashTable<string, Provider> (str_hash, str_equal);
+        private Popups? popups = null;
         // The alerting commands and their connections, which stop () has to remove.
-        private Command[] alerting = {};
+        private Provider[] alerting = {};
         private ulong[] handlers = {};
 
         public Services (Config config, Niri niri) {
@@ -16,14 +18,45 @@ namespace Island {
             this.niri = niri;
         }
 
-        public Command command (string key, Settings settings) {
-            var found = commands.lookup (key);
+        // Where a module's data comes from: a built-in "source", or else its "exec".
+        public Provider? source (string key, Settings settings) {
+            var builtin = settings.text ("source");
+            if (builtin == "" && !settings.has ("exec")) {
+                return null;
+            }
+            // No module name has a space, so the two kinds can't collide.
+            var id = builtin != "" ? "source " + builtin : key;
+            var found = sources.lookup (id);
             if (found == null) {
-                found = new Command (
+                found = builtin != "" ? create_builtin (builtin) : new Command (
                     settings.text ("exec"), (int) settings.number ("interval", 0, 0, 86400));
-                commands.insert (key, found);
+                if (found != null) {
+                    sources.insert (id, found);
+                }
             }
             return found;
+        }
+
+        public void start_popups () {
+            popups = new Popups (this);
+        }
+
+        private Provider? create_builtin (string name) {
+            switch (name) {
+                case "volume":
+                    return new VolumeProvider (false);
+                case "microphone":
+                    return new VolumeProvider (true);
+                case "outputs":
+                    return new OutputsProvider ();
+                case "brightness":
+                    return new BrightnessProvider (config.backlight);
+                case "media":
+                    return new MediaProvider ();
+                default:
+                    warning ("config: unknown source \"%s\"", name);
+                    return null;
+            }
         }
 
         // Modules that may alert have to run even when no island shows them.
@@ -36,21 +69,25 @@ namespace Island {
                 if (options == null && !settings.boolean ("alert", false)) {
                     return;
                 }
-                var source = command (name, settings);
-                handlers += source.updated.connect (
-                    () => alerts.update (name, options, source.output));
-                alerting += source;
-                source.watch ();
+                var found = source (name, settings);
+                handlers += found.updated.connect (
+                    () => alerts.update (name, options, found.output));
+                alerting += found;
+                found.watch ();
             });
         }
 
         public void stop () {
+            if (popups != null) {
+                popups.stop ();
+                popups = null;
+            }
             for (int i = 0; i < alerting.length; i++) {
                 alerting[i].disconnect (handlers[i]);
             }
             alerting = {};
             handlers = {};
-            commands.foreach ((key, command) => command.stop ());
+            sources.foreach ((key, source) => source.stop ());
         }
     }
 }

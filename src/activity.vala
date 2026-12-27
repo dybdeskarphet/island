@@ -33,7 +33,16 @@ namespace Island {
 
         public void show (Alert alert) {
             clear (popup);
-            popup.append (label (alert, alert.icon, "alert-icon"));
+            if (alert.image != "") {
+                var image = new Gtk.Image.from_file (alert.image);
+                image.add_css_class ("image");
+                popup.append (image);
+            } else {
+                popup.append (label (alert, alert.icon, "alert-icon"));
+            }
+            if (alert.value >= 0) {
+                popup.append (bar (alert));
+            }
             popup.append (label (alert, alert.text, "alert-text"));
             cancel ();
             timer = Timeout.add (alert.duration_ms, () => {
@@ -81,6 +90,18 @@ namespace Island {
                 label.add_css_class (extra);
             }
             return label;
+        }
+
+        // How far a slider stands, as a smaller pill that can't be dragged.
+        private static PillSlider bar (Alert alert) {
+            var bar = new PillSlider (false);
+            bar.add_css_class ("popup-bar");
+            bar.add_css_class (alert.name);
+            bar.can_target = false;
+            bar.valign = Gtk.Align.CENTER;
+            bar.icon.visible = false;
+            bar.set_fraction (alert.value);
+            return bar;
         }
 
         private static void clear (Gtk.Box box) {

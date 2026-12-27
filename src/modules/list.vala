@@ -60,11 +60,12 @@ namespace Island {
         // as a network's come from strangers and could otherwise run as shell code.
         private void on_picked (Gtk.Button button) {
             var line = settings.text ("on-click");
-            if (line == "") {
-                return;
-            }
             var id = button.get_data<string> ("id");
-            Command.act.begin (line, id, (source, result) => refresh ());
+            if (line != "") {
+                Command.act.begin (line, id, (object, result) => refresh ());
+            } else if (source != null) {
+                source.run ("pick", id);
+            }
         }
     }
 }

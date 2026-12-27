@@ -16,6 +16,8 @@ namespace Island {
         public bool alert = false;
         public double value = 0;
         public bool active = false;
+        // False takes the module off the island until it prints something else.
+        public bool visible = true;
         public ListItem[] items = {};
         // The whole object, if the line was JSON.
         private Settings? json = null;
@@ -24,6 +26,20 @@ namespace Island {
         public string state_name () {
             var name = field ("state");
             return name ?? text;
+        }
+
+        // What a module's "states" say about this output, if anything.
+        public Settings? state_of (Settings settings) {
+            var states = settings.child ("states");
+            return states != null ? states.child_if_object (state_name ()) : null;
+        }
+
+        // A setting as it should read now: the state's, else the settings' own, with {} replaced
+        // by the text.
+        public string resolve (Settings settings, string key) {
+            var state = state_of (settings);
+            var source = state != null && state.has (key) ? state : settings;
+            return source.text (key).replace ("{}", text);
         }
 
         // Something the command printed itself, or null.
@@ -67,6 +83,7 @@ namespace Island {
             value = object.number ("percentage", value, -double.MAX, double.MAX);
             value = object.number ("value", value, -double.MAX, double.MAX);
             active = object.boolean ("active", active);
+            visible = object.boolean ("visible", true);
             ListItem[] found = {};
             foreach (var node in object.elements ("items")) {
                 if (node.get_node_type () != Json.NodeType.OBJECT) {

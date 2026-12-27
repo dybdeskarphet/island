@@ -158,8 +158,12 @@ namespace Island {
             return click;
         }
 
-        private void on_left_click () {
+        protected virtual void primary_click () {
             run_action (action ("on-click"));
+        }
+
+        private void on_left_click () {
+            primary_click ();
         }
 
         private void on_right_click () {

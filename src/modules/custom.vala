@@ -3,7 +3,7 @@ namespace Island {
     public abstract class CustomModule : Module {
         protected Settings settings;
 
-        private Command? command = null;
+        protected Provider? source = null;
         private ulong handler = 0;
         private bool watching = false;
         private string[] output_classes = {};
@@ -41,77 +41,60 @@ namespace Island {
             if (type != "tile") {
                 block.add_css_class (type);
             }
-            if (settings.has ("exec")) {
-                block.command = services.command (key, settings);
-            }
+            block.source = services.source (key, settings);
             return block;
         }
 
         protected override void attach () {
-            if (command == null) {
+            if (source == null) {
                 return;
             }
-            handler = command.updated.connect (on_updated);
+            handler = source.updated.connect (on_updated);
             on_updated ();
             shown_changed ();
         }
 
         protected override void detach () {
-            if (command == null) {
+            if (source == null) {
                 return;
             }
-            command.disconnect (handler);
+            source.disconnect (handler);
             if (watching) {
                 watching = false;
-                command.unwatch ();
+                source.unwatch ();
             }
         }
 
         protected override void shown_changed () {
-            if (command == null || root == null || watching == shown) {
+            if (source == null || root == null || watching == shown) {
                 return;
             }
             watching = shown;
             if (watching) {
-                command.watch ();
+                source.watch ();
             } else {
-                command.unwatch ();
+                source.unwatch ();
             }
         }
 
         protected override void refresh () {
-            if (command != null) {
-                command.refresh ();
+            if (source != null) {
+                source.refresh ();
             }
         }
 
-        // What the current state says about this module, if it has states.
-        protected Settings? state_of (Output? output) {
-            var states = settings.child ("states");
-            if (states == null || output == null) {
-                return null;
-            }
-            return states.child_if_object (output.state_name ());
-        }
-
-        // A setting as it should read now: the command's own value, else the state's, else the
-        // module's, with {} replaced by the command's text.
+        // A setting as it should read now. What the source printed itself wins.
         protected string shown_setting (string key, Output? output) {
             if (output == null) {
                 return settings.text (key).replace ("{}", "");
             }
-            var printed = output.field (key);
-            if (printed != null) {
-                return printed;
-            }
-            var state = state_of (output);
-            var source = state != null && state.has (key) ? state : settings;
-            return source.text (key).replace ("{}", output.text);
+            return output.field (key) ?? output.resolve (settings, key);
         }
 
         // A state may also change what a click or scroll runs.
         protected override string action (string key) {
-            var state = state_of (command != null ? command.output : null);
+            var output = source != null ? source.output : null;
+            var state = output != null ? output.state_of (settings) : null;
             if (state != null && state.has (key)) {
                 return state.text (key);
             }
@@ -119,7 +102,7 @@ namespace Island {
         }
 
         protected override bool has_action (string key) {
-            if (settings.has (key)) {
+            if (settings.has (key) || (key == "on-click" && settings.has ("action"))) {
                 return true;
             }
             var states = settings.child ("states");
@@ -135,10 +118,20 @@ namespace Island {
             return false;
         }
 
+        // "on-click" is a command of the user's. Without one, "action" asks the source.
+        protected override void primary_click () {
+            var line = action ("on-click");
+            if (line != "") {
+                run_action (line);
+            } else if (source != null) {
+                source.run (settings.text ("action"));
+            }
+        }
+
         protected abstract void show_output (Output output);
 
         private void on_updated () {
-            var output = command.output;
+            var output = source.output;
             if (output == null) {
                 return;
             }
@@ -149,6 +142,7 @@ namespace Island {
             foreach (unowned string css_class in output_classes) {
                 add_css_class (css_class);
             }
+            visible = output.visible;
             show_output (output);
             content_changed ();
         }

@@ -1,0 +1,52 @@
+// Checks how the user's modules and the ready-made ones combine.
+private const string PRESETS = """{
+    "volume": {"type": "slider", "source": "volume", "icon": "v"},
+    "mic": {"source": "microphone", "action": "toggle"}
+}""";
+
+private HashTable<string, Island.Settings> apply (string json) {
+    var modules = new HashTable<string, Island.Settings> (str_hash, str_equal);
+    var parser = new Json.Parser ();
+    try {
+        parser.load_from_data (json);
+    } catch (Error error) {
+        assert_not_reached ();
+    }
+    var user = new Island.Settings (parser.get_root ().get_object ());
+    foreach (unowned string name in user.keys ()) {
+        modules.insert (name, user.child (name));
+    }
+    Island.Presets.apply (modules, PRESETS);
+    return modules;
+}
+
+private void test_adds_presets () {
+    var modules = apply ("{}");
+
+    assert (modules.lookup ("volume").text ("source") == "volume");
+    assert (modules.lookup ("mic").text ("action") == "toggle");
+}
+
+private void test_user_keys_win () {
+    var modules = apply ("""{"volume": {"icon": "x", "step": 2}}""");
+    var volume = modules.lookup ("volume");
+
+    assert (volume.text ("icon") == "x");
+    assert (volume.text ("source") == "volume");
+    assert (volume.number ("step", 0, 0, 100) == 2);
+}
+
+private void test_own_command_replaces_preset () {
+    var modules = apply ("""{"volume": {"exec": "echo 1"}}""");
+    var volume = modules.lookup ("volume");
+
+    assert (!volume.has ("source") && !volume.has ("type"));
+}
+
+public int main (string[] args) {
+    Test.init (ref args);
+    Test.add_func ("/presets/adds", test_adds_presets);
+    Test.add_func ("/presets/user-keys-win", test_user_keys_win);
+    Test.add_func ("/presets/own-command", test_own_command_replaces_preset);
+    return Test.run ();
+}

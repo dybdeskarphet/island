@@ -1,0 +1,79 @@
+{
+  "volume": {
+    "type": "slider",
+    "source": "volume",
+    "icon": "󰕾",
+    "states": {
+      "muted": {
+        "icon": "󰖁"
+      }
+    }
+  },
+  "brightness": {
+    "type": "slider",
+    "source": "brightness",
+    "icon": "󰃠"
+  },
+  "microphone": {
+    "source": "microphone",
+    "action": "toggle",
+    "states": {
+      "live": {
+        "icon": "󰍬",
+        "title": "Mic"
+      },
+      "muted": {
+        "icon": "󰍭",
+        "title": "Muted",
+        "class": "active"
+      }
+    }
+  },
+  "media": {
+    "size": [
+      4,
+      1
+    ],
+    "source": "media",
+    "icon": "󰎇",
+    "layout": "row",
+    "buttons": [
+      {
+        "icon": "󰒮",
+        "action": "previous"
+      },
+      {
+        "action": "play-pause",
+        "states": {
+          "playing": {
+            "icon": "󰏤"
+          },
+          "paused": {
+            "icon": "󰐊"
+          }
+        }
+      },
+      {
+        "icon": "󰒭",
+        "action": "next"
+      }
+    ]
+  },
+  "output": {
+    "source": "outputs",
+    "size": [
+      3,
+      1
+    ],
+    "icon": "󰓃",
+    "title": "Audio output",
+    "subtitle": "{}",
+    "opens": [
+      "outputs"
+    ]
+  },
+  "outputs": {
+    "type": "list",
+    "source": "outputs"
+  }
+}

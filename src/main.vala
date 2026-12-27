@@ -120,10 +120,21 @@ namespace Island {
             });
         }
 
+        private static string preset_json () {
+            try {
+                var bytes = resources_lookup_data ("/island/presets.json", 0);
+                return (string) bytes.get_data ();
+            } catch (Error error) {
+                critical ("presets: %s", error.message);
+                return "{}";
+            }
+        }
+
         // Rebuilding every window is simpler than updating each setting in place.
         private void reload () {
             var loaded = Config.load (Path.build_filename (config_directory, "config.json"));
             if (loaded != null) {
+                Presets.apply (loaded.modules, preset_json ());
                 config = loaded;
             }
 
@@ -156,6 +167,7 @@ namespace Island {
             }
             services.alerts.raised.connect (popup);
             services.start_alerting ();
+            services.start_popups ();
         }
     }
 

@@ -8,6 +8,8 @@ namespace Island {
         private Gtk.Label subtitle = new Gtk.Label ("");
         private Gtk.Box text = new Gtk.Box (Gtk.Orientation.VERTICAL, 0);
         private Gtk.Box content = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 0);
+        private Gtk.Image image = new Gtk.Image ();
+        private TileButtons? buttons = null;
         private string[] state_classes = {};
 
         public TileModule (Settings settings) {
@@ -21,9 +23,19 @@ namespace Island {
             text.valign = Gtk.Align.CENTER;
             text.append (title);
             text.append (subtitle);
+            image.add_css_class ("image");
+            image.visible = false;
+            content.append (image);
             content.append (icon);
             content.append (text);
             append (content);
+            if (settings.has ("buttons")) {
+                buttons = new TileButtons (settings);
+                buttons.picked.connect (on_button);
+                content.append (buttons);
+                content.halign = Gtk.Align.FILL;
+                text.hexpand = true;
+            }
         }
 
         // Called once the size is known. "layout" puts the icon above the text ("column") or
@@ -58,8 +70,28 @@ namespace Island {
             show_state (output);
         }
 
+        private void on_button (Settings button) {
+            var state = source != null && source.output != null
+                ? source.output.state_of (button) : null;
+            var chosen = state != null && state.has ("on-click") ? state : button;
+            if (chosen.has ("on-click")) {
+                run_action (chosen.text ("on-click"));
+            } else if (source != null) {
+                source.run (button.text ("action"));
+            }
+        }
+
         private void show_state (Output? output) {
             icon.show_icon (shown_setting ("icon", output));
+            var path = shown_setting ("image", output);
+            image.visible = path != "";
+            if (image.visible) {
+                image.set_from_file (path);
+                icon.visible = false;
+            }
+            if (buttons != null) {
+                buttons.show_output (output);
+            }
             title.label = shown_setting ("title", output);
             // A module with only a command shows what the command prints.
             if (title.label == "" && output != null && !describes_itself ()) {
@@ -88,7 +120,7 @@ namespace Island {
             if (output == null) {
                 return classes;
             }
-            var state = state_of (output);
+            var state = output.state_of (settings);
             if (state != null) {
                 classes += output.state_name ();
                 foreach (unowned string css_class in state.classes ()) {

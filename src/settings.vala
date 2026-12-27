@@ -76,6 +76,17 @@ namespace Island {
             return fallback;
         }
 
+        // A copy of these settings with the other's keys laid over them.
+        public Settings overridden_by (Settings other) {
+            var merged = new Json.Object ();
+            foreach (unowned Settings layer in new Settings[] { this, other }) {
+                foreach (unowned string key in layer.keys ()) {
+                    merged.set_member (key, layer.object.get_member (key).copy ());
+                }
+            }
+            return new Settings (merged);
+        }
+
         // A list of numbers. Empty if it is anything else.
         public double[] numbers (string key) {
             double[] result = {};

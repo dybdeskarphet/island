@@ -17,7 +17,12 @@ core_dependencies = [
 ]
 
 # gtk4-layer-shell has to be linked before libwayland-client, which GTK pulls in.
-dependencies = [dependency('gtk4-layer-shell-0'), dependency('gtk4')] + core_dependencies
+dependencies = [
+  dependency('gtk4-layer-shell-0'),
+  dependency('gtk4'),
+  dependency('astal-wireplumber-0.1'),
+  dependency('astal-mpris-0.1'),
+] + core_dependencies
 
 resources = gnome.compile_resources(
   'resources',
@@ -30,7 +35,6 @@ executable(
   files(
     'src/activity.vala',
     'src/alerts.vala',
-    'src/command.vala',
     'src/config.vala',
     'src/contents.vala',
     'src/hover.vala',
@@ -39,6 +43,8 @@ executable(
     'src/layout.vala',
     'src/panel.vala',
     'src/pill-slider.vala',
+    'src/popups.vala',
+    'src/presets.vala',
     'src/tile-grid.vala',
     'src/crossfade.vala',
     'src/island.vala',
@@ -57,6 +63,12 @@ executable(
     'src/modules/slider.vala',
     'src/modules/title.vala',
     'src/modules/tile.vala',
+    'src/modules/tile-buttons.vala',
+    'src/providers/audio.vala',
+    'src/providers/brightness.vala',
+    'src/providers/command.vala',
+    'src/providers/media.vala',
+    'src/providers/provider.vala',
     'src/modules/workspaces.vala',
   ),
   resources,
@@ -67,11 +79,12 @@ executable(
 # Each test is built from the sources it covers.
 tests = {
   'alerts': ['alerts', 'output', 'settings'],
-  'command': ['command', 'output', 'settings'],
+  'command': ['providers/command', 'providers/provider', 'output', 'settings'],
   'config': ['config', 'settings'],
   'layout': ['layout'],
   'niri': ['niri'],
   'output': ['output', 'settings'],
+  'presets': ['presets', 'settings'],
   'spring': ['spring'],
 }
 

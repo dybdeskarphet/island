@@ -1,0 +1,26 @@
+// The ready-made modules of data/presets.json, which the user's config can change.
+namespace Island {
+    public class Presets {
+        // A user's module with its own "exec" or "source" is a new one, so the preset is dropped.
+        // Otherwise the user's keys are laid over the preset's.
+        public static void apply (HashTable<string, Settings> modules, string json) {
+            var parser = new Json.Parser ();
+            try {
+                parser.load_from_data (json);
+            } catch (Error error) {
+                critical ("presets: %s", error.message);
+                return;
+            }
+            var presets = new Settings (parser.get_root ().get_object ());
+            foreach (unowned string name in presets.keys ()) {
+                var user = modules.lookup (name);
+                var preset = presets.child (name);
+                if (user == null) {
+                    modules.insert (name, preset);
+                } else if (!user.has ("exec") && !user.has ("source")) {
+                    modules.insert (name, preset.overridden_by (user));
+                }
+            }
+        }
+    }
+}

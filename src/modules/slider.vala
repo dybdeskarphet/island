@@ -52,6 +52,8 @@ namespace Island {
             var line = settings.text ("on-change").replace ("{}", "%.0f".printf (wanted));
             if (line != "") {
                 Command.act.begin (line);
+            } else if (source != null) {
+                source.set_value (wanted);
             }
         }
 

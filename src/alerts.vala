@@ -7,6 +7,10 @@ namespace Island {
         public string[] classes;
         public int duration_ms;
         public bool show_when_hidden;
+        // Between 0 and 1 draws a bar. Below that there is none.
+        public double value = -1;
+        // A picture to show instead of the icon.
+        public string image = "";
     }
 
     public class Alerts : Object {
@@ -22,6 +26,11 @@ namespace Island {
             var result = current.get_values ();
             result.sort ((a, b) => strcmp (a.name, b.name));
             return (owned) result;
+        }
+
+        // Something worth showing once, which is not a lasting condition.
+        public void announce (Alert alert) {
+            raised (alert);
         }
 
         public void update (string name, Settings? options, Output output) {

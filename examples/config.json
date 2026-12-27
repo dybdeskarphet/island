@@ -7,8 +7,10 @@
   "expanded": [
     "clock",
     "niri-mode",
-    "mic",
+    "microphone",
+    "media",
     "volume",
+    "brightness",
     "output",
     "test-alert",
     "title"
@@ -29,45 +31,6 @@
           "on-click": "niri msg action load-config-file --path ~/.config/niri/config.kdl && pkill -SIGUSR1 waybar; echo normal > \"$XDG_RUNTIME_DIR/island-niri-mode\""
         }
       }
-    },
-    "mic": {
-      "exec": "wpctl get-volume @DEFAULT_AUDIO_SOURCE@ | grep -q MUTED && echo muted || echo live",
-      "on-click": "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle",
-      "states": {
-        "live": {
-          "icon": "󰍬",
-          "title": "Mic"
-        },
-        "muted": {
-          "icon": "󰍭",
-          "title": "Muted",
-          "class": "active"
-        }
-      }
-    },
-    "volume": {
-      "type": "slider",
-      "icon": "󰕾",
-      "exec": "wpctl get-volume @DEFAULT_AUDIO_SINK@ | awk '{ print int($2 * 100) }'",
-      "on-change": "wpctl set-volume @DEFAULT_AUDIO_SINK@ {}%"
-    },
-    "output": {
-      "size": [
-        3,
-        1
-      ],
-      "icon": "󰓃",
-      "title": "Audio output",
-      "subtitle": "{}",
-      "exec": "wpctl inspect @DEFAULT_AUDIO_SINK@ | sed -n 's/.*node.description = \"\\(.*\\)\"/\\1/p'",
-      "opens": [
-        "outputs"
-      ]
-    },
-    "outputs": {
-      "type": "list",
-      "exec": "pw-dump | jq -c '(map(select(.type==\"PipeWire:Interface:Metadata\" and .props[\"metadata.name\"]==\"default\")) | .[0].metadata // [] | map(select(.key==\"default.audio.sink\")) | .[0].value.name) as $default | {items: [.[] | select(.info.props[\"media.class\"]==\"Audio/Sink\") | {id: (.id|tostring), title: .info.props[\"node.description\"], active: (.info.props[\"node.name\"]==$default)}]}'",
-      "on-click": "wpctl set-default \"$ISLAND_ID\""
     },
     "test-alert": {
       "icon": "󰂚",

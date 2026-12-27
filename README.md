@@ -15,8 +15,11 @@ Both reload on save.
 | Key | Default | Meaning |
 |---|---|---|
 | `idle` | `["workspaces", "clock"]` | Modules in the closed pill |
-| `expanded` | `["clock", "date", "title"]` | Modules of the open island, placed into a grid in this order |
+| `expanded` | `["clock", "date", "media", "volume", "brightness", "microphone", "output", "title"]` | Modules of the open island, placed into a grid in this order |
 | `columns`, `cell-size`, `gap` | `4`, `76`, `8` | The grid: how many cells across, their side and the space between |
+| `popups` | `["volume", "brightness", "microphone", "media"]` | Modules that show briefly in the pill when they change. `[]` turns that off |
+| `popup-ms` | `1500` | How long those popups stay |
+| `backlight` | first found | Screen for `brightness`, a name under `/sys/class/backlight` |
 | `modules` | `{}` | Settings of built-in modules, and your own modules |
 | `monitors` | `[]` | Screens to use, such as `["eDP-1"]`. Empty means all |
 | `margin-top` | `6` | Gap above the pill |
@@ -42,6 +45,21 @@ Built in:
 | `calendar` | full width | |
 | `title` | full width | Title of the window on this screen |
 | `workspaces` | full width | |
+
+Ready-made from the same blocks as your own, in [`data/presets.json`](data/presets.json):
+
+| Module | Default size | |
+|---|---|---|
+| `volume` | full width | Slider for the default speaker |
+| `brightness` | full width | Slider for the laptop screen |
+| `microphone` | 1×1 | A click mutes or unmutes |
+| `media` | full width | What is playing, with controls. Hidden with no player |
+| `output` | 3×1 | Current speaker. A click opens `outputs` |
+| `outputs` | full width | List of speakers to switch between |
+
+Your keys under `modules.<name>` are laid over a preset's, so `"volume": { "step": 2 }` only
+changes the step. A preset you give your own `exec` or `source` is replaced. Their icons need a
+Nerd Font.
 
 Any module takes these under `modules.<name>`:
 
@@ -78,6 +96,25 @@ A tile has an `icon`, a `title` and a `subtitle`, all optional. `{}` in them is 
 `"layout": "column"` puts the icon above the text and `"row"` puts it beside. Without it, tiles one
 cell wide or more than one high use `column`, and the rest `row`. An icon is any
 symbol your fonts have, or an icon theme name ending in `-symbolic`.
+
+A tile can also have `image` (a picture file, shown instead of the icon) and `buttons`, a list of
+small buttons. Each has an `icon`, may have `states`, and runs `on-click` or asks the source for
+`action`.
+
+### Sources
+
+Instead of `exec`, a module can take live data from the program itself with `source`. Nothing is
+polled.
+
+| `source` | Value or state | `action` |
+|---|---|---|
+| `volume` | percent, `on` or `muted` | `toggle` |
+| `microphone` | percent, `live` or `muted` | `toggle` |
+| `outputs` | the speaker's name, and a row for each speaker | rows pick a speaker |
+| `brightness` | percent | |
+| `media` | title, artist, cover, `playing` or `paused` | `play-pause`, `next`, `previous` |
+
+A slider with a `source` sets it when dragged, unless it has `on-change`.
 
 ### Slider
 
@@ -131,7 +168,8 @@ A line is plain text or JSON like waybar's:
 ```
 
 The entry of `states` is picked by `"state"`, or else by the text. A command may also print
-`icon`, `title` or `subtitle` to set them itself. A tile with only an `exec` shows the text.
+`icon`, `title`, `subtitle` or `image` to set them itself, and `"visible": false` to leave the
+island. A tile with only an `exec` shows the text.
 
 ### Alerts
 
@@ -159,7 +197,8 @@ at the top instead.
 | `.pill`, `.idle`, `.activity`, `.expanded`, `.grid`, `.page`, `.back` | The shape and its views |
 | `.tile`, `.tile.<name>`, `.tile.clickable`, `.tile.active`, `.banner` | Boxes of the grid |
 | `.icon`, `.tile-title`, `.subtitle` | Parts of a tile |
-| `.pill-slider`, `.pill-slider .fill` | Sliders |
+| `.pill-slider`, `.pill-slider .fill`, `.popup-bar` | Sliders and the bar in popups |
+| `.image`, `.buttons button` | A tile's picture and buttons |
 | `.entries button` | List rows |
 | `.module`, `.<name>`, `.<type>`, your `class` | Modules |
 | `.warning`, `.critical`, a state's name, or any `class` a command prints | Command state |

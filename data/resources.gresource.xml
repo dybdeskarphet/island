@@ -2,5 +2,6 @@
 <gresources>
   <gresource prefix="/island">
     <file>style.css</file>
+    <file>presets.json</file>
   </gresource>
 </gresources>
