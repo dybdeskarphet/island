@@ -419,6 +419,20 @@ window.is-expanded .pill {
     color: @island_urgent;
 }
 
+/* For an alert that must not be missed: "class": "loud" in its settings. */
+.popup.loud {
+    background: @island_urgent;
+    border-radius: 10px;
+    padding: 10px 14px;
+    margin: 6px 0;
+    font-weight: bold;
+}
+
+.popup.loud,
+.popup.loud * {
+    color: @island_background;
+}
+
 .back {
     min-width: 28px;
     font-size: 18px;

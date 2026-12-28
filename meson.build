@@ -54,6 +54,7 @@ executable(
   files(
     'src/activity.vala',
     'src/background-effect.vapi',
+    'src/alert-rule.vala',
     'src/alerts.vala',
     'src/cli.vala',
     'src/config.vala',
@@ -135,6 +136,7 @@ executable(
 
 # Each test is built from the sources it covers.
 tests = {
+  'alert-rule': ['alert-rule', 'providers/level', 'output', 'settings'],
   'cli': ['cli'],
   'alerts': ['alerts', 'view/view', 'providers/provider', 'output', 'settings'],
   'command': ['providers/command', 'providers/provider', 'line-buffer', 'output', 'settings'],

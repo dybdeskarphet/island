@@ -21,6 +21,26 @@ namespace Island {
             return name ?? text;
         }
 
+        // A copy with another verdict. A state given here takes the place of the printed one.
+        public Output restated (bool alert, string[] classes, string? state) {
+            var result = new Output ();
+            result.text = text;
+            result.value = value;
+            result.has_value = has_value;
+            result.active = active;
+            result.visible = visible;
+            result.items = items;
+            result.alert = alert;
+            result.classes = classes;
+            result.json = json;
+            if (state != null && json != null) {
+                var other = new Json.Object ();
+                other.set_string_member ("state", state);
+                result.json = json.overridden_by (new Settings (other));
+            }
+            return result;
+        }
+
         // What a module's "states" say about this output, if anything.
         public Settings? state_of (Settings settings) {
             var states = settings.child ("states");

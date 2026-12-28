@@ -142,12 +142,14 @@ namespace Island {
                 if (found == null) {
                     return;
                 }
-                handlers += found.updated.connect (
-                    () => alerts.update (name, settings, options, found.output));
+                var rule = options != null ? AlertRule.read (options) : null;
+                handlers += found.updated.connect (() => alerts.update (name, settings,
+                    options, rule != null ? rule.judge (found.output) : found.output));
                 alerting += found;
                 // A source an island made already will not say again what it has said.
                 if (found.output != null) {
-                    alerts.update (name, settings, options, found.output);
+                    alerts.update (name, settings, options,
+                        rule != null ? rule.judge (found.output) : found.output);
                 }
                 found.watch ();
             });

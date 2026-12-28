@@ -23,6 +23,7 @@ namespace Island {
         private Alert? pinned = null;
         private ulong handler = 0;
         private ulong retract_handler = 0;
+        private ulong end_handler = 0;
 
         public Activity (Pill pill, Alerts alerts, Config config) {
             this.alerts = alerts;
@@ -41,6 +42,7 @@ namespace Island {
             pill.expanded_content.append (inside);
             handler = alerts.changed.connect (show_icons);
             retract_handler = alerts.retracted.connect (on_retracted);
+            end_handler = alerts.ended.connect (on_ended);
             // Time spent reading a popup doesn't count.
             var motion = new Gtk.EventControllerMotion ();
             motion.enter.connect (on_pointer_enter);
@@ -57,6 +59,7 @@ namespace Island {
         public void close () {
             alerts.disconnect (handler);
             alerts.disconnect (retract_handler);
+            alerts.disconnect (end_handler);
             cancel ();
         }
 
@@ -92,7 +95,7 @@ namespace Island {
                 popup.append (clamp);
             }
             shown = alert;
-            if (alert.duration_ms == 0 && alert.provider != null) {
+            if (alert.duration_ms == 0 && (alert.provider != null || alert.lasting)) {
                 pinned = alert;
             }
             start_timer ();
@@ -141,6 +144,23 @@ namespace Island {
             if (shown != null && shown.name == name && shown.id == id) {
                 cancel ();
                 leave ();
+            }
+        }
+
+        private void on_ended (string name) {
+            if (pinned != null && pinned.lasting && pinned.name == name) {
+                pinned = null;
+            }
+            if (shown != null && shown.lasting && shown.name == name) {
+                cancel ();
+                leave ();
+            }
+        }
+
+        // The open island shows every condition at its top, so none has to come back after.
+        public void seen () {
+            if (pinned != null && pinned.lasting) {
+                pinned = null;
             }
         }
 
@@ -241,6 +261,12 @@ namespace Island {
                 banner.append (card_of (alert));
                 // Never wider than the grid under it.
                 banners.append (new Clamp (banner, grid_width));
+            }
+            // A popup that stays up has to go on saying what is true.
+            foreach (unowned Alert alert in active) {
+                if (shown != null && shown.lasting && shown.name == alert.name) {
+                    shown_card.update (alert.view);
+                }
             }
             icons.visible = active.length () > 0;
             banners.visible = active.length () > 0;

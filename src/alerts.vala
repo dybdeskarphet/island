@@ -17,6 +17,8 @@ namespace Island {
         // What a click on it acts on, if anything.
         public Provider? provider = null;
         public string id = "";
+        // True for a condition, which goes on until it ends rather than being announced once.
+        public bool lasting = false;
 
         // Reads how a popup or alert should look from its settings.
         public void read (Settings? options, int default_ms, bool default_show_when_hidden) {
@@ -42,6 +44,8 @@ namespace Island {
         public signal void changed ();
         // What was announced under this name and id no longer exists.
         public signal void retracted (string name, string id);
+        // A condition is over.
+        public signal void ended (string name);
 
         private HashTable<string, Alert> current =
             new HashTable<string, Alert> (str_hash, str_equal);
@@ -65,15 +69,25 @@ namespace Island {
             if (!output.alert) {
                 if (current.remove (name)) {
                     changed ();
+                    ended (name);
                 }
                 return;
             }
 
             var alert = new Alert ();
             alert.name = name;
+            alert.lasting = true;
             alert.view = View.of (module, options, output);
             if (alert.view.title == "" && alert.view.subtitle == "") {
                 alert.view.title = output.text;
+            }
+            // "class" on the alert itself marks its card, as with "loud".
+            if (options != null) {
+                string[] classes = alert.view.classes;
+                foreach (unowned string css_class in options.classes ()) {
+                    classes += css_class;
+                }
+                alert.view.classes = classes;
             }
             if (alert.view.icon == "") {
                 alert.view.icon = "●";
