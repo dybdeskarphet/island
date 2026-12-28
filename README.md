@@ -72,7 +72,7 @@ Ready-made from the same blocks as your own, in [`data/presets.json`](data/prese
 | `battery` | 1×1 | Popup on plugging in or out, alert when low. A click shows its health and use |
 | `cpu`, `memory` | 1×1 | How busy each is. A click lists what uses the most |
 | `gpu` | 1×1 | With video memory, power and clock on its page. Needs a driver that says, such as amdgpu |
-| `temperature` | 1×1 | The processor's, with an alert when hot. A click shows every sensor |
+| `temperature` | 1×1 | One sensor's, named by `sensor`, with an alert when hot. A click shows every sensor |
 | `disk` | 1×1 | How full `/` is. A click shows every disk |
 | `volume` | full width | Slider for the default speaker |
 | `brightness` | full width | Slider for the laptop screen |
@@ -169,7 +169,7 @@ or set to alert. The others send word of changes. Each takes:
 |---|---|---|
 | `interval` | the polled ones | Seconds between readings |
 | `warning`, `critical` | those and `battery` | Where the levels start. For the battery, percent left |
-| `sensor` | `temperature` | A name under `/sys/class/hwmon`, or a file in thousandths of a degree |
+| `sensor` | `temperature` | Required: a driver's name as in `/sys/class/hwmon/*/name`, such as `k10temp` or `coretemp`, or a file in thousandths of a degree |
 | `path` | `disk`, `gpu` | The filesystem, or the file holding the card's percentage |
 
 ```json

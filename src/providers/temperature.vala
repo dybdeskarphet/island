@@ -1,15 +1,13 @@
-// The processor's temperature in degrees Celsius.
+// One sensor's temperature in degrees Celsius.
 namespace Island {
     public class TemperatureProvider : PollProvider {
         private const string SENSORS = "/sys/class/hwmon";
-        private const string FALLBACK = "/sys/class/thermal/thermal_zone0/temp";
-        // The names processor sensors go by.
-        private const string[] PROCESSORS = { "k10temp", "coretemp", "zenpower", "cpu_thermal" };
 
         private Level level;
         private string path;
 
-        // "sensor" is a file, or the name a sensor gives itself. Empty finds the processor's.
+        // "sensor" is the name a driver gives itself, such as "k10temp", or a file in
+        // thousandths of a degree.
         public TemperatureProvider (int interval, Level level, string sensor) {
             base (interval);
             this.level = level;
@@ -26,23 +24,29 @@ namespace Island {
             publish (reading ((int) Math.round (thousandths / 1000), level));
         }
 
+        // Empty if no driver goes by that name, after saying which names there are.
         private static string find (string wanted) {
-            string[] names = wanted != "" ? new string[] { wanted } : PROCESSORS;
-            foreach (unowned string name in names) {
-                try {
-                    var directory = Dir.open (SENSORS);
-                    unowned string? entry;
-                    while ((entry = directory.read_name ()) != null) {
-                        var folder = Path.build_filename (SENSORS, entry);
-                        if (contents_of (Path.build_filename (folder, "name")).strip () == name) {
-                            return Path.build_filename (folder, "temp1_input");
-                        }
+            var names = new StringBuilder ();
+            try {
+                var directory = Dir.open (SENSORS);
+                unowned string? entry;
+                while ((entry = directory.read_name ()) != null) {
+                    var folder = Path.build_filename (SENSORS, entry);
+                    var first = Path.build_filename (folder, "temp1_input");
+                    if (!FileUtils.test (first, FileTest.EXISTS)) {
+                        continue;
                     }
-                } catch (FileError error) {
-                    debug ("%s", error.message);
+                    var name = contents_of (Path.build_filename (folder, "name")).strip ();
+                    if (name == wanted) {
+                        return first;
+                    }
+                    names.append (names.len > 0 ? ", " : "").append (name);
                 }
+            } catch (FileError error) {
+                debug ("%s", error.message);
             }
-            return wanted == "" ? FALLBACK : "";
+            warning ("config: \"temperature\" needs a \"sensor\" from: %s", names.str);
+            return "";
         }
     }
 }
