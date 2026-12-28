@@ -55,7 +55,8 @@ exec 3>"$WORK/pointer"
 run keyboard wtype -s 600000 -k Shift_L
 
 cp "$HERE/niri.kdl" "$WORK/niri.kdl"
-[ -z "${SCALE:-}" ] || echo "output \"winit\" { scale $SCALE; }" >> "$WORK/niri.kdl"
+# A fraction, as on many laptops. Scripts that click count on this default.
+echo "output \"winit\" { scale ${SCALE:-1.25}; }" >> "$WORK/niri.kdl"
 LIBGL_ALWAYS_SOFTWARE=1 run niri niri -c "$WORK/niri.kdl"
 for _ in $(seq 100); do ls "$XDG_RUNTIME_DIR"/niri.wayland-*.sock >/dev/null 2>&1 && break; sleep 0.1; done
 export NIRI_SOCKET=$(ls "$XDG_RUNTIME_DIR"/niri.wayland-*.sock | head -1)

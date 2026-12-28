@@ -119,8 +119,7 @@ namespace Island {
             if (current == null) {
                 return;
             }
-            page_grid.clear ();
-            clear_header ();
+            clear_page ();
             page_tiles = {};
             current = null;
             history = new GenericArray<Page> ();
@@ -132,8 +131,7 @@ namespace Island {
 
         private void show_page (Page next) {
             current = next;
-            page_grid.clear ();
-            clear_header ();
+            clear_page ();
             home.visible = false;
             page.visible = true;
             page_tiles = fill (page_grid, next.names);
@@ -183,7 +181,12 @@ namespace Island {
             page.set_size_request (-1, -1);
         }
 
-        private void clear_header () {
+        private void clear_page () {
+            // Told first, so that a list can call off what it was asking.
+            foreach (unowned Module module in page_tiles) {
+                module.shown = false;
+            }
+            page_grid.clear ();
             while (page_header.get_first_child () != null) {
                 page_header.remove (page_header.get_first_child ());
             }

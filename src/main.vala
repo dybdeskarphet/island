@@ -127,6 +127,8 @@ namespace Island {
                 return;
             }
             running = true;
+            // So that a config.json that can't be read still has the built-in modules.
+            Presets.apply (config.modules, preset_json ());
             // Keeps running even when the settings leave no monitor to draw on.
             hold ();
             niri.listen.begin ();
@@ -288,17 +290,13 @@ namespace Island {
     // Settings GTK only reads from the environment. One the user already set is left alone.
     private static void tune () {
         // The CPU renderer uses the least memory here.
-        string[] names = { "GSK_RENDERER" };
-        string[] values = { "cairo" };
         string[] own = {};
-        for (int i = 0; i < names.length; i++) {
-            if (Environment.get_variable (names[i]) == null) {
-                Environment.set_variable (names[i], values[i], true);
-                own += names[i];
-            }
+        if (Environment.get_variable ("GSK_RENDERER") == null) {
+            Environment.set_variable ("GSK_RENDERER", "cairo", true);
+            own += "GSK_RENDERER";
         }
-        // Leaves the blur protocol to the island (see blur.vala). Both asking for it on one window
-        // is a protocol error, so this is added to whatever the user set.
+        // Leaves the blur protocol to the island (see background-effect.c). Both asking for it on
+        // one window is a protocol error, so this is added to whatever the user set.
         var disabled = Environment.get_variable ("GDK_WAYLAND_DISABLE");
         const string BLUR = "ext_background_effect_manager_v1";
         if (disabled == null) {

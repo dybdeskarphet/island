@@ -24,12 +24,27 @@ private void test_runs_while_watched () {
 }
 
 private void test_flood_is_held_back () {
-    var command = new Island.Command ("yes", 0);
+    // Numbers without end, so that every line says something new.
+    var command = new Island.Command ("seq 1000000000000", 0);
     int updates = 0;
     command.updated.connect (() => updates++);
     command.watch ();
     wait_ms (500);
-    assert (updates >= 2 && updates <= 7 && command.output.text == "y");
+    assert (updates >= 2 && updates <= 7 && int64.parse (command.output.text) > 100);
+    command.unwatch ();
+}
+
+private void test_repeated_line_is_one_update () {
+    var command = new Island.Command ("while :; do echo same; sleep 0.05; done", 0);
+    int updates = 0;
+    command.updated.connect (() => updates++);
+    command.watch ();
+    wait_ms (500);
+    assert (updates == 1);
+    // Asked again, as after a click, it says so even if nothing changed.
+    command.refresh ();
+    wait_ms (300);
+    assert (updates == 2);
     command.unwatch ();
 }
 
@@ -58,6 +73,7 @@ public int main (string[] args) {
     Test.init (ref args);
     Test.add_func ("/command/runs-while-watched", test_runs_while_watched);
     Test.add_func ("/command/flood-is-held-back", test_flood_is_held_back);
+    Test.add_func ("/command/repeated-line-is-one-update", test_repeated_line_is_one_update);
     Test.add_func ("/command/stop-kills-the-group", test_stop_kills_the_group);
     return Test.run ();
 }

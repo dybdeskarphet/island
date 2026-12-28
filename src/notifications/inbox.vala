@@ -115,13 +115,15 @@ namespace Island {
                 var data = new Json.Object ();
                 data.set_int_member ("id", notification.id);
                 data.set_string_member ("time", notification.time.format ("%F %T"));
-                data.set_string_member ("app", notification.app);
+                data.set_string_member ("app", NotificationRules.plain (notification.app));
                 data.set_string_member ("summary",
                     NotificationRules.plain (notification.summary));
                 data.set_string_member ("body", NotificationRules.plain (notification.body));
                 data.set_string_member ("urgency", notification.urgency);
-                data.set_string_member ("desktop-entry", notification.desktop_entry);
-                data.set_string_member ("category", notification.category);
+                data.set_string_member ("desktop-entry",
+                    NotificationRules.plain (notification.desktop_entry));
+                data.set_string_member ("category",
+                    NotificationRules.plain (notification.category));
                 data.set_boolean_member ("dismissed", notification.closed);
                 result.add_object_element (data);
             }
@@ -220,7 +222,7 @@ namespace Island {
             var chosen = options_for (data);
             if (chosen.boolean ("ignore", false)) {
                 notification.forget_picture ();
-                close_later (notification.id, DISMISSED);
+                close_later (notification, DISMISSED);
                 return;
             }
             all.add (notification);
@@ -232,7 +234,7 @@ namespace Island {
             if (silent || !chosen.boolean ("popup", true)) {
                 // A transient notification is never history, so unshown means gone.
                 if (notification.transient) {
-                    close_later (notification.id, EXPIRED);
+                    close_later (notification, EXPIRED);
                 }
             } else {
                 latest = notification.id;
@@ -291,7 +293,7 @@ namespace Island {
             listed.set_array_member ("buttons", buttons_of (notification, data, chosen));
             alert.buttons = new Settings (listed).objects ("buttons");
             if (notification.transient && alert.duration_ms > 0) {
-                close_after (notification.id, alert.duration_ms, EXPIRED);
+                close_after (notification, alert.duration_ms, EXPIRED);
             }
             return alert;
         }
@@ -337,7 +339,8 @@ namespace Island {
                     continue;
                 }
                 var node = data.dup_member (key);
-                if (escaped && (key == "app" || key == "summary" || key == "body")) {
+                // A template may use any field, and the sender writes most of them.
+                if (escaped && node.get_value_type () == typeof (string)) {
                     var text = data.get_string_member (key);
                     node.set_string (key == "body"
                         ? NotificationRules.markup (text) : Markup.escape_text (text));
@@ -371,22 +374,22 @@ namespace Island {
         }
 
         // Closing from within Notify would arrive before the sender has the id.
-        private void close_later (uint32 id, uint reason) {
+        private void close_later (Notification notification, uint reason) {
             Idle.add (() => {
-                var notification = find_any (id);
-                if (notification != null) {
+                var latest_of_id = find_any (notification.id);
+                if (latest_of_id == notification) {
                     close (notification, reason);
-                } else {
-                    server.notification_closed (id, reason);
+                } else if (latest_of_id == null) {
+                    server.notification_closed (notification.id, reason);
                 }
                 return Source.REMOVE;
             });
         }
 
-        private void close_after (uint32 id, int ms, uint reason) {
+        // Only that one: whatever has replaced it since has its own time.
+        private void close_after (Notification notification, int ms, uint reason) {
             Timeout.add (ms, () => {
-                var notification = find_any (id);
-                if (notification != null) {
+                if (find_any (notification.id) == notification) {
                     close (notification, reason);
                 }
                 return Source.REMOVE;

@@ -134,7 +134,11 @@ namespace Island {
                         found.insert (command, program);
                     }
                     program.count++;
-                    program.bytes += own_pages (contents_of ("/proc/%d/statm".printf (pid))) * page;
+                    // A file for every process, so only when the answer is shown.
+                    if (by_memory) {
+                        program.bytes +=
+                            own_pages (contents_of ("/proc/%d/statm".printf (pid))) * page;
+                    }
                     var earlier = before.lookup (pid);
                     if (earlier != null && ticks > earlier) {
                         program.ticks += ticks - earlier;

@@ -109,6 +109,12 @@ namespace Island {
 
         // Back to the idle pill, which auto-hide may then put away.
         private void rest () {
+            if (pill.state == State.EXPANDED && activity.resume ()) {
+                pill.measure ();
+                change_state (State.ACTIVITY);
+                fit ();
+                return;
+            }
             change_state (State.IDLE);
             if (auto_hide != null) {
                 auto_hide.schedule ();

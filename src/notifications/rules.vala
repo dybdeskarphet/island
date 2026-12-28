@@ -81,7 +81,8 @@ namespace Island {
 
         private static string flow (string text) {
             try {
-                return new Regex ("\\s+").replace (text, -1, 0, " ").strip ();
+                // Control characters too: history goes to a terminal, which would obey them.
+                return new Regex ("[\\s\\p{Cc}]+").replace (text, -1, 0, " ").strip ();
             } catch (RegexError error) {
                 return text;
             }

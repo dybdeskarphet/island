@@ -144,6 +144,10 @@ namespace Island {
                 handlers += found.updated.connect (
                     () => alerts.update (name, settings, options, found.output));
                 alerting += found;
+                // A source an island made already will not say again what it has said.
+                if (found.output != null) {
+                    alerts.update (name, settings, options, found.output);
+                }
                 found.watch ();
             });
         }
@@ -155,6 +159,8 @@ namespace Island {
             }
             for (int i = 0; i < alerting.length; i++) {
                 alerting[i].disconnect (handlers[i]);
+                // Or a command that finishes late would start the old source again.
+                alerting[i].unwatch ();
             }
             alerting = {};
             handlers = {};

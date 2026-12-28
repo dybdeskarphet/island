@@ -14,6 +14,7 @@ namespace Island {
         private uint timer = 0;
         private Subprocess? process = null;
         private Cancellable? running = null;
+        private string? last_line = null;
 
         public Command (string line, int interval) {
             this.line = line;
@@ -37,6 +38,8 @@ namespace Island {
                 return;
             }
             stop ();
+            // A slider that was dragged must be told the value again, even the same one.
+            last_line = null;
             running = new Cancellable ();
             read_lines.begin (running);
         }
@@ -82,6 +85,10 @@ namespace Island {
         }
 
         private void show_line (string text) {
+            if (text == last_line) {
+                return;
+            }
+            last_line = text;
             output = Output.parse (text);
             updated ();
         }

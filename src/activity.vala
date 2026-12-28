@@ -205,6 +205,15 @@ namespace Island {
             return card;
         }
 
+        // Brings back the popup that waits to be dealt with, if there is one.
+        public bool resume () {
+            if (pinned == null) {
+                return false;
+            }
+            show (pinned);
+            return true;
+        }
+
         public void cancel () {
             if (timer != 0) {
                 Source.remove (timer);

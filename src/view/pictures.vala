@@ -7,6 +7,8 @@ namespace Island {
         private static uint serial = 0;
         // Twice the biggest size a card shows one at, for sharp screens.
         private const int THUMBNAIL = 96;
+        // Decoding takes four bytes a pixel, and senders choose the file.
+        private const int64 MOST_PIXELS = 50000000;
         // Lists are rebuilt often, and decoding a screenshot takes tens of milliseconds.
         private const int REMEMBERED = 64;
         private static HashTable<string, Gdk.Texture>? thumbnails = null;
@@ -41,7 +43,8 @@ namespace Island {
         private static Gdk.Texture? decode (string path) {
             int width, height;
             var format = Gdk.Pixbuf.get_file_info (path, out width, out height);
-            if (format == null || width < 1 || height < 1) {
+            if (format == null || width < 1 || height < 1
+                || (!format.is_scalable () && (int64) width * height > MOST_PIXELS)) {
                 return null;
             }
             double scale = (double) THUMBNAIL / int.min (width, height);
