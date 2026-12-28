@@ -3,7 +3,8 @@ cells. They are placed in the order of `expanded`, left to right and then down, 
 size. Nothing is moved or stretched to fill a gap: if a row has two cells left and the next tile
 needs three, those two stay empty. Choose the order and the sizes so that your rows add up to
 `columns`. A hidden module, such as `media` with nothing playing, takes no cells, so the ones
-after it move up.
+after it move up. An island taller than its screen scrolls. To make it wider instead, raise
+`columns`, and give modules that fill the width, such as `volume`, a `size`.
 
 Built in:
 

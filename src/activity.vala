@@ -33,7 +33,7 @@ namespace Island {
             icons.visible = false;
             pill.idle_content.append (icons);
             banners.add_css_class ("banners");
-            pill.expanded_content.prepend (banners);
+            pill.expanded_body.prepend (banners);
             // At the bottom, so nothing under the pointer moves when one arrives.
             inside.add_css_class ("banners");
             inside.add_css_class ("toast");

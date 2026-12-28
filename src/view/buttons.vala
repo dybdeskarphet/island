@@ -42,7 +42,10 @@ namespace Island {
                 // Buttons are often wider than what is on them.
                 content.halign = Gtk.Align.CENTER;
                 content.append (new Icon ());
-                content.append (new Gtk.Label (""));
+                var label = new Gtk.Label ("");
+                // A long name is cut off rather than overflowing its tile.
+                label.ellipsize = Pango.EllipsizeMode.END;
+                content.append (label);
                 button.child = content;
                 button.set_data<int> ("index", widgets.length);
                 button.clicked.connect (on_clicked);

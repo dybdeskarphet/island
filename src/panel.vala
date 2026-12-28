@@ -14,6 +14,8 @@ namespace Island {
     public class Panel : Object {
         // A tile inside may now need more or less room.
         public signal void changed ();
+        // Another page, or the first one again, is being shown.
+        public signal void turned ();
 
         private Services services;
         private string output;
@@ -126,6 +128,7 @@ namespace Island {
             page.visible = false;
             home.visible = true;
             update_shown ();
+            turned ();
             changed ();
         }
 
@@ -144,6 +147,7 @@ namespace Island {
             }
             size_page (next);
             update_shown ();
+            turned ();
             changed ();
         }
 

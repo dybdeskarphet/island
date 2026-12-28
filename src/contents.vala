@@ -6,8 +6,10 @@ namespace Island {
 
         private Module[] idle = {};
         private Panel panel;
+        private Pill pill;
 
         public Contents (Pill pill, Services services, string output) {
+            this.pill = pill;
             foreach (unowned string name in services.config.idle) {
                 var module = ModuleFactory.create (name, services, output);
                 if (module != null) {
@@ -20,8 +22,9 @@ namespace Island {
                     idle += module;
                 }
             }
-            panel = new Panel (pill.expanded_content, services, output);
+            panel = new Panel (pill.expanded_body, services, output);
             panel.changed.connect (forward);
+            panel.turned.connect (on_turned);
         }
 
         // Modules only do work while the view they are in is on screen.
@@ -43,7 +46,12 @@ namespace Island {
 
         // Returns the open island to its first page.
         public void reset () {
+            pill.scroll_to_top ();
             panel.reset ();
+        }
+
+        private void on_turned () {
+            pill.scroll_to_top ();
         }
 
         private void forward () {

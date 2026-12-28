@@ -36,6 +36,17 @@ window.island {
     border-spacing: 8px;
 }
 
+.expanded .body {
+    border-spacing: 8px;
+}
+
+/* GTK's theme shades the ends of what can be scrolled further. */
+.expanded undershoot,
+.expanded overshoot {
+    background: none;
+    box-shadow: none;
+}
+
 window.is-expanded .pill {
     border-radius: 18px;
 }

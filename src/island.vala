@@ -5,6 +5,8 @@ namespace Island {
         private const int OVERSHOOT = 30;
         // niri focuses a new on-demand surface, so keyboard interest waits until it is shown.
         private const int FOCUS_DELAY_MS = 300;
+        // Kept free under an open island that is as tall as the screen allows.
+        private const int BELOW = 48;
 
         public string output { get; private set; }
 
@@ -19,12 +21,17 @@ namespace Island {
         private ulong focus_handler = 0;
 
         private Blur? blur = null;
+        private Gdk.Monitor screen;
+        private ulong screen_handler = 0;
 
         public IslandWindow (Services services, Gdk.Monitor monitor) {
             config = services.config;
             niri = services.niri;
             output = monitor.connector ?? "";
             pill = new Pill (config, config.auto_hide ? State.HIDDEN : State.IDLE);
+            screen = monitor;
+            screen_handler = screen.notify["geometry"].connect (limit_height);
+            limit_height ();
 
             add_css_class ("island");
             add_css_class (pill.state_class);
@@ -38,6 +45,12 @@ namespace Island {
             fit ();
             pill.snap ();
             contents.show_for (pill.state);
+        }
+
+        // An island taller than its screen scrolls instead.
+        private void limit_height () {
+            int room = screen.get_geometry ().height - config.margin_top - BELOW;
+            pill.limit_height (int.max (BELOW, room));
         }
 
         // GTK attaches no buffer to a window that draws nothing, and niri sends no pointer events
@@ -66,6 +79,7 @@ namespace Island {
             // Before its window goes.
             blur = null;
             niri.disconnect (focus_handler);
+            screen.disconnect (screen_handler);
             activity.close ();
             if (auto_hide != null) {
                 auto_hide.close ();

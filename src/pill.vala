@@ -24,6 +24,10 @@ namespace Island {
         public int expanded_width { get; private set; }
         public int expanded_height { get; private set; }
 
+        // The banners, grid and pages of the open island, which scroll when it gets too tall.
+        public Gtk.Box expanded_body { get; private set; }
+
+        private Gtk.ScrolledWindow scroller = new Gtk.ScrolledWindow ();
         private int margin_top;
         private Spring width;
         private Spring height;
@@ -41,6 +45,13 @@ namespace Island {
             expanded_content = content_box (Gtk.Orientation.VERTICAL, "expanded");
             // A page that is shorter or taller than the last must not slide while the pill moves.
             expanded_content.valign = Gtk.Align.START;
+            expanded_body = new Gtk.Box (Gtk.Orientation.VERTICAL, 0);
+            expanded_body.add_css_class ("body");
+            scroller.hscrollbar_policy = Gtk.PolicyType.NEVER;
+            scroller.propagate_natural_width = true;
+            scroller.propagate_natural_height = true;
+            scroller.child = expanded_body;
+            expanded_content.append (scroller);
             fade = new Crossfade ({ idle_content, activity_content, expanded_content });
 
             // Overlay children don't affect the pill's size, so only the springs decide it.
@@ -98,6 +109,15 @@ namespace Island {
             expanded_width = natural_width;
             expanded_height = natural_height;
             retarget ();
+        }
+
+        // How tall the body may be before it scrolls, which depends on the screen.
+        public void limit_height (int pixels) {
+            scroller.max_content_height = pixels;
+        }
+
+        public void scroll_to_top () {
+            scroller.vadjustment.value = 0;
         }
 
         // A running tick callback holds the pill, and the pill holds its widget.
