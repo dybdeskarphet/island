@@ -59,6 +59,11 @@ Not used: AGS, Quickshell, libadwaita, any scripting runtime. Ask before adding 
   `show-when-empty` keeps it out on a screen that has no window.
 - Styling should be as open as waybar's: CSS classes for every module and state.
 
+## Docs
+
+The docs are `docs/`, published as the GitHub wiki by `.github/workflows/wiki.yml`. Keep them in
+step with the code. `README.md` stays minimal.
+
 ## Agreed contents
 
 - Controls: volume and output switching, brightness, Wi-Fi/Ethernet, Bluetooth, DND, mic, media,
