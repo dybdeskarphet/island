@@ -16,11 +16,12 @@ sleep 1; shot popup-notification "$top"
 notify-send -h int:value:60 "Copying files" "3 of 5"; sleep 1; shot popup-progress "$top"; sleep 1
 island toggle; sleep 2; shot open "$all"; island toggle
 island open notification-list; sleep 1.5; shot list-notifications "$all"
-move 640 150; click; sleep 1; shot list-unfolded "$all"; island toggle
+# The second row: the one with actions.
+move 640 225; click; sleep 1; shot list-unfolded "$all"; island toggle
 island dismiss --all; sleep 0.5
 island open notification-list; sleep 1.5; shot list-empty "$all"; island toggle
 island dnd on; sleep 1.5; shot closed-dnd "$top"; island dnd off
-island open wifi-list; sleep 1.5; move 640 392; click; sleep 1; text "secret"; shot wifi-password "$all"
+island open wifi-list; sleep 1.5; move 640 442; click; sleep 1; text "secret"; shot wifi-password "$all"
 key Return; sleep 1.5; shot wifi-rejected "$all"; island toggle
 island open bluetooth-list; sleep 1.5; move 705 40; click; sleep 1; shot bluetooth-scanning "$all"
 island toggle
