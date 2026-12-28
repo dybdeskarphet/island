@@ -9,7 +9,7 @@ namespace Island {
 
         public Contents (Pill pill, Services services, string output) {
             foreach (unowned string name in services.config.idle) {
-                var module = Module.create (name, services, output);
+                var module = ModuleFactory.create (name, services, output);
                 if (module != null) {
                     var tile = module as TileModule;
                     if (tile != null) {

@@ -1,4 +1,4 @@
-// Base class of everything that can be placed in the island, and the factory for them.
+// Base class of everything that can be placed in the island.
 namespace Island {
     public abstract class Module : Gtk.Box {
         // A width that stands for the whole grid, whatever it is set to.
@@ -43,23 +43,6 @@ namespace Island {
                     shown_changed ();
                 }
             }
-        }
-
-        public static Module? create (string name, Services services, string output) {
-            var settings = services.config.modules.lookup (name);
-            var module = create_builtin (name, settings, services.niri, output);
-            if (module == null) {
-                if (settings == null) {
-                    warning ("config: unknown module \"%s\"", name);
-                    return null;
-                }
-                module = CustomModule.create_custom (name, settings, services);
-            }
-            if (module != null) {
-                module.add_css_class (name);
-                module.apply_common (settings);
-            }
-            return module;
         }
 
         // Makes a click show the page, unless the user has given the click a command.
@@ -146,7 +129,7 @@ namespace Island {
         }
 
         // The "size" setting: columns and rows.
-        protected static void read_size (Settings? settings, ref int columns, ref int rows) {
+        public static void read_size (Settings? settings, ref int columns, ref int rows) {
             if (settings == null || !settings.has ("size")) {
                 return;
             }
@@ -197,50 +180,6 @@ namespace Island {
         private bool on_scroll (double dx, double dy) {
             run_action (action (dy < 0 ? "on-scroll-up" : "on-scroll-down"));
             return true;
-        }
-
-        private static Module? create_builtin (string name, Settings? settings, Niri niri,
-            string output) {
-            Module module;
-            int columns = 2;
-            int rows = 1;
-            switch (name) {
-                case "clock":
-                    module = new ClockModule (format_of (settings, "%H:%M"));
-                    module.opens = { "calendar" };
-                    break;
-                case "date":
-                    module = new ClockModule (format_of (settings, "%A %e %B"));
-                    break;
-                case "workspaces":
-                    module = new WorkspacesModule (niri, output);
-                    columns = FULL_WIDTH;
-                    module.slim = true;
-                    break;
-                case "title":
-                    // The limit matters in the idle pill, which is otherwise as wide as the title.
-                    int limit = settings != null
-                        ? (int) settings.number ("max-chars", 40, 8, 400) : 40;
-                    module = new TitleModule (niri, output, limit);
-                    columns = FULL_WIDTH;
-                    module.slim = true;
-                    break;
-                case "calendar":
-                    module = new CalendarModule ();
-                    columns = FULL_WIDTH;
-                    module.slim = true;
-                    break;
-                default:
-                    return null;
-            }
-            read_size (settings, ref columns, ref rows);
-            module.columns = columns;
-            module.rows = rows;
-            return module;
-        }
-
-        private static string format_of (Settings? settings, string fallback) {
-            return settings != null ? settings.text ("format", fallback) : fallback;
         }
     }
 }

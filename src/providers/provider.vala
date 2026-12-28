@@ -36,5 +36,37 @@ namespace Island {
                 updated ();
             }
         }
+
+        // There is nothing to show, such as on a machine without the hardware.
+        protected void publish_missing () {
+            var object = new Json.Object ();
+            object.set_boolean_member ("visible", false);
+            publish (object);
+        }
+
+        protected static string contents_of (string path) {
+            string content;
+            try {
+                FileUtils.get_contents (path, out content);
+            } catch (FileError error) {
+                return "";
+            }
+            return content;
+        }
+
+        // Zero if there is no such file, as for most things under /sys.
+        protected static double number_in (string folder, string file) {
+            return double.parse (contents_of (Path.build_filename (folder, file)).strip ());
+        }
+
+        // Adds a row to the page of a source that lists what it knows about one thing.
+        protected static Json.Object detail (Json.Array items, string kind) {
+            var item = new Json.Object ();
+            item.set_string_member ("id", kind);
+            item.set_string_member ("kind", kind);
+            item.set_string_member ("section", "details");
+            items.add_object_element (item);
+            return item;
+        }
     }
 }

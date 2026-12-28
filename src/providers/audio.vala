@@ -30,9 +30,7 @@ namespace Island {
         private void read () {
             // With no device there is nothing to show or to mute.
             if (endpoint.id == uint32.MAX) {
-                var missing = new Json.Object ();
-                missing.set_boolean_member ("visible", false);
-                publish (missing);
+                publish_missing ();
                 return;
             }
             int percent = (int) Math.round (endpoint.volume * 100);

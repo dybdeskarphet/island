@@ -200,7 +200,7 @@ namespace Island {
         private Module[] fill (TileGrid grid, string[] names) {
             Module[] tiles = {};
             foreach (unowned string name in names) {
-                var module = Module.create (name, services, output);
+                var module = ModuleFactory.create (name, services, output);
                 if (module == null) {
                     continue;
                 }

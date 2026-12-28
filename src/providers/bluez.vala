@@ -28,11 +28,11 @@ namespace Island {
         }
 
         public bool powered {
-            get { return flag (adapter, "Powered"); }
+            get { return DBusValues.flag (adapter, "Powered"); }
         }
 
         public bool discovering {
-            get { return flag (adapter, "Discovering"); }
+            get { return DBusValues.flag (adapter, "Discovering"); }
         }
 
         public async void connect_to_service () {
@@ -64,10 +64,10 @@ namespace Island {
                 }
                 var device = new BluetoothDevice ();
                 device.path = object.get_object_path ();
-                device.name = text (proxy, "Name");
-                device.kind = text (proxy, "Icon");
-                device.paired = flag (proxy, "Paired");
-                device.connected = flag (proxy, "Connected");
+                device.name = DBusValues.text (proxy, "Name");
+                device.kind = DBusValues.text (proxy, "Icon");
+                device.paired = DBusValues.flag (proxy, "Paired");
+                device.connected = DBusValues.flag (proxy, "Connected");
                 var battery = object.get_interface ("org.bluez.Battery1") as DBusProxy;
                 var charge = battery != null ? battery.get_cached_property ("Percentage") : null;
                 if (charge != null) {
@@ -149,16 +149,6 @@ namespace Island {
         private void on_properties_changed (DBusObjectProxy object, DBusProxy proxy,
             Variant properties, string[] invalidated) {
             changed ();
-        }
-
-        private static string text (DBusProxy proxy, string name) {
-            var value = proxy.get_cached_property (name);
-            return value != null ? value.get_string () : "";
-        }
-
-        private static bool flag (DBusProxy? proxy, string name) {
-            var value = proxy != null ? proxy.get_cached_property (name) : null;
-            return value != null && value.get_boolean ();
         }
     }
 }

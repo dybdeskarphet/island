@@ -68,9 +68,7 @@ namespace Island {
         private void read () {
             var present = property ("IsPresent");
             if (present == null || !present.get_boolean ()) {
-                var object = new Json.Object ();
-                object.set_boolean_member ("visible", false);
-                publish (object);
+                publish_missing ();
                 return;
             }
             var percentage = property ("Percentage");
@@ -105,13 +103,13 @@ namespace Island {
                 // Some report energy, others charge; the ratio means the same.
                 var kind = FileUtils.test (Path.build_filename (battery, "energy_full"),
                     FileTest.EXISTS) ? "energy" : "charge";
-                double full = number (battery, kind + "_full");
-                double design = number (battery, kind + "_full_design");
+                double full = number_in (battery, kind + "_full");
+                double design = number_in (battery, kind + "_full_design");
                 if (full > 0 && design > 0) {
                     row (items, "health", "").set_int_member ("value",
                         (int) Math.round (double.min (1, full / design) * 100));
                 }
-                int cycles = (int) number (battery, "cycle_count");
+                int cycles = (int) number_in (battery, "cycle_count");
                 if (cycles > 0) {
                     row (items, "cycles", "").set_int_member ("cycles", cycles);
                 }
@@ -120,12 +118,8 @@ namespace Island {
         }
 
         private static Json.Object row (Json.Array items, string kind, string state) {
-            var item = new Json.Object ();
-            item.set_string_member ("id", kind);
-            item.set_string_member ("kind", kind);
+            var item = detail (items, kind);
             item.set_string_member ("state", state);
-            item.set_string_member ("section", "details");
-            items.add_object_element (item);
             return item;
         }
 
@@ -143,16 +137,6 @@ namespace Island {
                 debug ("%s", error.message);
             }
             return "";
-        }
-
-        private static double number (string folder, string file) {
-            string content;
-            try {
-                FileUtils.get_contents (Path.build_filename (folder, file), out content);
-            } catch (FileError error) {
-                return 0;
-            }
-            return double.parse (content.strip ());
         }
 
         private Variant? property (string name) {

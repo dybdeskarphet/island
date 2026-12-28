@@ -11,11 +11,9 @@ namespace Island {
         public BrightnessProvider (string device) {
             var name = device != "" ? device : first_device ();
             directory = name.has_prefix ("/") ? name : Path.build_filename (DEVICES, name);
-            maximum = number_in ("max_brightness");
+            maximum = number_in (directory, "max_brightness");
             if (name == "" || maximum <= 0) {
-                var hidden = new Json.Object ();
-                hidden.set_boolean_member ("visible", false);
-                publish (hidden);
+                publish_missing ();
                 return;
             }
             try {
@@ -60,22 +58,12 @@ namespace Island {
         }
 
         private void read () {
-            int percent = (int) Math.round (number_in ("brightness") / maximum * 100);
+            int percent = (int) Math.round (number_in (directory, "brightness") / maximum * 100);
             var object = new Json.Object ();
             object.set_string_member ("text", percent.to_string ());
             object.set_int_member ("value", percent);
             object.set_string_member ("key", percent.to_string ());
             publish (object);
-        }
-
-        private double number_in (string file) {
-            string content;
-            try {
-                FileUtils.get_contents (Path.build_filename (directory, file), out content);
-            } catch (FileError error) {
-                return 0;
-            }
-            return double.parse (content.strip ());
         }
 
         private static string first_device () {

@@ -170,12 +170,11 @@ namespace Island {
 
         private bool read () {
             settle = 0;
-            var state = new Json.Object ();
             if (!bluez.present) {
-                state.set_boolean_member ("visible", false);
-                publish (state);
+                publish_missing ();
                 return Source.REMOVE;
             }
+            var state = new Json.Object ();
             var devices = bluez.devices ();
             var names = follow_connections (devices);
             state.set_string_member ("text", bluez.powered ? names : "");

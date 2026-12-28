@@ -58,21 +58,5 @@ namespace Island {
             }
             return object;
         }
-
-        protected void publish_missing () {
-            var object = new Json.Object ();
-            object.set_boolean_member ("visible", false);
-            publish (object);
-        }
-
-        protected static string contents_of (string path) {
-            string content;
-            try {
-                FileUtils.get_contents (path, out content);
-            } catch (FileError error) {
-                return "";
-            }
-            return content;
-        }
     }
 }

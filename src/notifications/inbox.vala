@@ -83,26 +83,8 @@ namespace Island {
                     continue;
                 }
                 var data = notification.describe ();
-                var view = view_of (data, options_for (data));
-                data.set_string_member ("title", view.title);
-                data.set_string_member ("subtitle", view.subtitle);
-                data.set_string_member ("note", view.note);
-                data.set_string_member ("icon", view.icon);
-                data.set_boolean_member ("markup", true);
-                data.set_boolean_member ("dismissible", true);
-                var chosen = options_for (data);
-                if (folds (chosen)) {
-                    data.set_boolean_member ("fold-buttons", true);
-                    data.set_array_member ("buttons", buttons_of (notification, data, chosen));
-                }
-                var classes = new Json.Array ();
-                foreach (unowned string css_class in view.classes) {
-                    classes.add_string_element (css_class);
-                }
-                classes.add_string_element ("notification");
-                data.set_array_member ("class", classes);
-                notification.row = data;
-                result.add_object_element (data);
+                notification.row = NotificationCards.row (notification, data, options_for (data));
+                result.add_object_element (notification.row);
             }
             return result;
         }
@@ -111,21 +93,7 @@ namespace Island {
         public Json.Array history () {
             var result = new Json.Array ();
             for (int i = all.length - 1; i >= 0; i--) {
-                var notification = all.get (i);
-                var data = new Json.Object ();
-                data.set_int_member ("id", notification.id);
-                data.set_string_member ("time", notification.time.format ("%F %T"));
-                data.set_string_member ("app", NotificationRules.plain (notification.app));
-                data.set_string_member ("summary",
-                    NotificationRules.plain (notification.summary));
-                data.set_string_member ("body", NotificationRules.plain (notification.body));
-                data.set_string_member ("urgency", notification.urgency);
-                data.set_string_member ("desktop-entry",
-                    NotificationRules.plain (notification.desktop_entry));
-                data.set_string_member ("category",
-                    NotificationRules.plain (notification.category));
-                data.set_boolean_member ("dismissed", notification.closed);
-                result.add_object_element (data);
+                result.add_object_element (NotificationCards.history_entry (all.get (i)));
             }
             return result;
         }
@@ -287,10 +255,11 @@ namespace Island {
             var alert = new Alert ();
             alert.name = "notification";
             alert.id = notification.id.to_string ();
-            alert.view = view_of (data, chosen);
+            alert.view = NotificationCards.view_of (data, chosen);
             alert.read (chosen, 0, true);
             var listed = new Json.Object ();
-            listed.set_array_member ("buttons", buttons_of (notification, data, chosen));
+            listed.set_array_member ("buttons",
+                NotificationCards.buttons_of (notification, data, chosen));
             alert.buttons = new Settings (listed).objects ("buttons");
             if (notification.transient && alert.duration_ms > 0) {
                 close_after (notification, alert.duration_ms, EXPIRED);
@@ -298,58 +267,8 @@ namespace Island {
             return alert;
         }
 
-        private static bool folds (Settings chosen) {
-            return chosen.text ("buttons-shown") == "on-click";
-        }
-
-        // When a click only reveals the buttons, opening needs one of its own.
-        private static Json.Array buttons_of (Notification notification, Json.Object data,
-            Settings chosen) {
-            var buttons = new Json.Array ();
-            if (folds (chosen) && notification.has_action ("default")) {
-                var button = new Json.Object ();
-                button.set_string_member ("title", "Open");
-                button.set_string_member ("action", "open");
-                buttons.add_object_element (button);
-            }
-            foreach (var node in data.get_array_member ("buttons").get_elements ()) {
-                buttons.add_element (node.copy ());
-            }
-            return buttons;
-        }
-
         private Settings options_for (Json.Object data) {
             return NotificationRules.options_for (options, new Settings (data));
-        }
-
-        // The second line may carry the sender's bold and italics, so what goes into it is
-        // escaped. The other lines are plain text.
-        private static View view_of (Json.Object data, Settings chosen) {
-            var view = View.of (chosen, null, output_of (data, false));
-            view.subtitle = View.of (chosen, null, output_of (data, true)).subtitle;
-            view.markup = true;
-            return view;
-        }
-
-        private static Output output_of (Json.Object data, bool escaped) {
-            var copy = new Json.Object ();
-            foreach (unowned string key in data.get_members ()) {
-                // The buttons are set on their own.
-                if (key == "buttons") {
-                    continue;
-                }
-                var node = data.dup_member (key);
-                // A template may use any field, and the sender writes most of them.
-                if (escaped && node.get_value_type () == typeof (string)) {
-                    var text = data.get_string_member (key);
-                    node.set_string (key == "body"
-                        ? NotificationRules.markup (text) : Markup.escape_text (text));
-                }
-                copy.set_member (key, node);
-            }
-            var root = new Json.Node (Json.NodeType.OBJECT);
-            root.set_object (copy);
-            return Output.parse (Json.to_string (root, false));
         }
 
         private void on_withdrawn (uint32 id) {

@@ -36,11 +36,11 @@ namespace Island {
         }
 
         public bool powered {
-            get { return flag (device, "Powered"); }
+            get { return DBusValues.flag (device, "Powered"); }
         }
 
         public bool scanning {
-            get { return flag (station, "Scanning"); }
+            get { return DBusValues.flag (station, "Scanning"); }
         }
 
         public async void connect_to_service () {
@@ -95,11 +95,11 @@ namespace Island {
                     }
                     var network = new WifiNetwork ();
                     network.path = path;
-                    network.name = text (proxy, "Name");
-                    network.security = text (proxy, "Type");
+                    network.name = DBusValues.text (proxy, "Name");
+                    network.security = DBusValues.text (proxy, "Type");
                     network.signal_level = entry.get_child_value (1).get_int16 ();
-                    network.connected = flag (proxy, "Connected");
-                    network.saved = text (proxy, "KnownNetwork");
+                    network.connected = DBusValues.flag (proxy, "Connected");
+                    network.saved = DBusValues.text (proxy, "KnownNetwork");
                     result.append (network);
                 }
             } catch (Error error) {
@@ -190,16 +190,6 @@ namespace Island {
         private void on_properties_changed (DBusObjectProxy object, DBusProxy proxy,
             Variant properties, string[] invalidated) {
             changed ();
-        }
-
-        private static string text (DBusProxy proxy, string name) {
-            var value = proxy.get_cached_property (name);
-            return value != null ? value.get_string () : "";
-        }
-
-        private static bool flag (DBusProxy? proxy, string name) {
-            var value = proxy != null ? proxy.get_cached_property (name) : null;
-            return value != null && value.get_boolean ();
         }
     }
 }

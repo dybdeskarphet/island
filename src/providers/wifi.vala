@@ -259,12 +259,11 @@ namespace Island {
 
         private async void read () {
             var networks = yield iwd.networks ();
-            var state = new Json.Object ();
             if (!iwd.present && cables.length == 0) {
-                state.set_boolean_member ("visible", false);
-                publish (state);
+                publish_missing ();
                 return;
             }
+            var state = new Json.Object ();
 
             var items = new Json.Array ();
             foreach (unowned string cable in cables) {
