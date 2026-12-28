@@ -13,6 +13,12 @@ namespace Island {
             this.format = format;
             by_second = shows_seconds (format);
             label.hexpand = true;
+            // A long date takes two lines of its tile rather than running past the edge.
+            label.wrap = true;
+            label.wrap_mode = Pango.WrapMode.WORD_CHAR;
+            label.justify = Gtk.Justification.CENTER;
+            label.lines = 2;
+            label.ellipsize = Pango.EllipsizeMode.END;
             append (label);
         }
 

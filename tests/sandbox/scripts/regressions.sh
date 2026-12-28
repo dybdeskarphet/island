@@ -47,6 +47,12 @@ island dismiss --all
 sleep 1
 check_log
 
+# A date longer than its tile wraps inside it, and GTK has nothing to complain about.
+write_config '{"modules": {"date": {"format": "%A %e %B %Y, and then some more words"}},
+"expanded": ["clock", "date"], "idle": ["clock", "date"]}'
+sleep 2; island toggle; sleep 1.5; shot long-date; island toggle; sleep 1
+check_log
+
 # A config.json that could not be read at startup also lost the built-in modules.
 island quit; sleep 1
 echo '{ broken' > "$WORK/config/config.json"
