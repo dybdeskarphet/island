@@ -81,6 +81,13 @@ key(){ wtype -s 300 -k "$1"; sleep 0.3; }
 text(){ wtype -s 300 "$1"; sleep 0.3; }
 # shot NAME ["X,Y WxH" in niri's coordinates]
 shot(){ grim ${2:+-g "$2"} "$WORK/$1.png"; }
+# A music player that is always playing, for the tests that want one.
+start_player(){
+    valac --pkg gio-2.0 -o "$WORK/fake-player" "$HERE/fakes/player.vala" 2>"$WORK/valac.log" \
+        || { cat "$WORK/valac.log"; exit 1; }
+    run player stdbuf -oL "$WORK/fake-player"
+    sleep 1
+}
 # True if something of the island's is drawn there, in niri's coordinates: it isn't the colour of
 # the bare desktop, which a corner shows.
 pixel(){ grim -g "$1,$2 1x1" -t ppm - | tail -c 3 | od -An -tu1; }
