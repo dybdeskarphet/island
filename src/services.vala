@@ -94,6 +94,8 @@ namespace Island {
                     return new MountsProvider (seconds (settings, 60));
                 case "bluetooth":
                     return new BluetoothProvider ();
+                case "wifi":
+                    return new WifiProvider ();
                 case "gpu":
                     return new GpuProvider (seconds (settings, 3), level (settings, 90, 98),
                         settings.text ("path"));

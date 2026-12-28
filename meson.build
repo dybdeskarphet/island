@@ -99,6 +99,8 @@ executable(
     'src/providers/cpu.vala',
     'src/providers/disk.vala',
     'src/providers/gpu.vala',
+    'src/providers/iwd.vala',
+    'src/providers/iwd-agent.vala',
     'src/providers/level.vala',
     'src/providers/memory.vala',
     'src/providers/sensors.vala',
@@ -106,6 +108,8 @@ executable(
     'src/providers/mounts.vala',
     'src/providers/poll.vala',
     'src/providers/temperature.vala',
+    'src/providers/wifi.vala',
+    'src/providers/wired.vala',
     'src/providers/brightness.vala',
     'src/providers/command.vala',
     'src/providers/media.vala',
@@ -134,6 +138,10 @@ tests = {
   'config': ['config', 'settings'],
   'bluetooth': ['providers/bluetooth', 'providers/bluez', 'providers/provider', 'output', 'settings'],
   'icon-files': ['view/icon-files'],
+  'wifi': [
+    'providers/wifi', 'providers/iwd', 'providers/iwd-agent', 'providers/wired',
+    'providers/provider', 'output', 'settings',
+  ],
   'stats': [
     'providers/battery', 'providers/cpu', 'providers/level', 'providers/memory',
     'providers/poll', 'providers/provider', 'providers/processes', 'providers/mounts',

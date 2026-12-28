@@ -23,6 +23,7 @@
     "temperature",
     "disk",
     "battery",
+    "wifi",
     "bluetooth",
     "title"
   ],

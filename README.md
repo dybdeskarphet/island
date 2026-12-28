@@ -30,7 +30,7 @@ Both reload on save.
 | `idle` | `["workspaces", "clock", "unread", "quiet"]` | Modules in the closed pill |
 | `expanded` | `["clock", "date", "media", "volume", "brightness", "microphone", "output", "notifications", "dnd", "title"]` | Modules of the open island, placed into a grid in this order |
 | `columns`, `cell-size`, `gap` | `4`, `76`, `8` | The grid: how many cells across, their side and the space between |
-| `popups` | `["volume", "brightness", "microphone", "media", "battery", "bluetooth"]` | Modules that show briefly in the pill when they change. `[]` turns that off |
+| `popups` | `["volume", "brightness", "microphone", "media", "battery", "bluetooth", "wifi"]` | Modules that show briefly in the pill when they change. `[]` turns that off |
 | `popup-ms` | `1500` | How long those popups stay |
 | `popup-width` | `420` | How wide a popup may grow before its text ends in `…` |
 | `icon-theme` | `"Adwaita"` | Theme of `-symbolic` icons, or the system's if it isn't installed. `""` takes the system's, which costs about 8 MB with a large one. Application icons always come from the system's |
@@ -67,6 +67,7 @@ Ready-made from the same blocks as your own, in [`data/presets.json`](data/prese
 
 | Module | Default size | |
 |---|---|---|
+| `wifi` | 2×1 | Wi-Fi through iwd, or the cable. A click opens the networks: connect, password, scan, power |
 | `bluetooth` | 2×1 | What is connected. A click opens the devices: connect, pair, scan, power |
 | `battery` | 1×1 | Popup on plugging in or out, alert when low. A click shows its health and use |
 | `cpu`, `memory` | 1×1 | How busy each is. A click lists what uses the most |
@@ -151,6 +152,7 @@ Instead of `exec`, a module can take live data from the program itself with `sou
 | `media` | title, artist, cover, `playing` or `paused` | `play-pause`, `next`, `previous` |
 | `notifications` | `{count}`, `unread`, `read` or `none`, and a row each | rows open theirs, `clear` |
 | `dnd` | `on` or `off` | `toggle` |
+| `wifi` | the network's name, `off`, `on`, `connected` or `wired`, a row each network | `toggle`, `scan`, rows connect |
 | `bluetooth` | names connected, `off`, `on` or `connected`, a row each device | `toggle`, `scan`, rows connect |
 | `battery` | percent, `charging`, `discharging` or `plugged`, and `{time}` left | |
 | `cpu`, `gpu` | percent, `normal`, `warning` or `critical` | |
@@ -195,6 +197,10 @@ under the row. For example, to end a program from the processor page:
 ```json
 "cpu-list": { "on-click": "kill $ISLAND_ID", "rows": 12 }
 ```
+
+Wi-Fi needs [iwd](https://iwd.wiki.kernel.org), not NetworkManager, and that you may talk to it
+(on NixOS, the `wheel` group). Right-click a saved network to forget it. Networks that need a
+login name (802.1X) have to be set up with `iwctl` first.
 
 Pairing from the island works for what needs no code, such as headphones and mice. For a keyboard
 that asks for one, use `bluetoothctl` once.

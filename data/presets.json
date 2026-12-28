@@ -1,4 +1,74 @@
 {
+  "wifi": {
+    "source": "wifi",
+    "size": [2, 1],
+    "title": "Wi-Fi",
+    "subtitle": "{}",
+    "opens": ["wifi-list"],
+    "states": {
+      "off": {"icon": "󰤮", "subtitle": "Off"},
+      "on": {"icon": "󰤯", "subtitle": "Not connected"},
+      "connected": {"icon": "󰤨", "class": "active"},
+      "wired": {"icon": "󰈀", "title": "Ethernet", "class": "active"}
+    },
+    "popup": {"title": "{network}", "subtitle": "{event}"}
+  },
+  "wifi-list": {
+    "type": "list",
+    "source": "wifi",
+    "title": "Wi-Fi",
+    "empty": "No networks in range",
+    "max-height": 440,
+    "buttons": [
+      {
+        "icon": "󰑐",
+        "action": "scan",
+        "state-from": "scanning",
+        "states": {"true": {"title": "Searching…", "class": "active"}}
+      },
+      {
+        "icon": "󰐥",
+        "action": "toggle",
+        "states": {"on": {"class": "active"}, "connected": {"class": "active"}}
+      }
+    ],
+    "sections": {"connected": "Connected", "saved": "My networks", "available": "Other networks"},
+    "row": {
+      "parts": ["icon", "text", "note", "buttons"],
+      "kinds": {
+        "wired": {"icon": "󰈀", "title": "Ethernet", "subtitle": "{title}"},
+        "open-1": {"icon": "󰤟"},
+        "open-2": {"icon": "󰤢"},
+        "open-3": {"icon": "󰤥"},
+        "open-4": {"icon": "󰤨"},
+        "locked-1": {"icon": "󰤡"},
+        "locked-2": {"icon": "󰤤"},
+        "locked-3": {"icon": "󰤧"},
+        "locked-4": {"icon": "󰤪"}
+      },
+      "states": {
+        "off": {"icon": "󰤮", "title": "Wi-Fi is off", "subtitle": "Click to turn it on"},
+        "saved": {
+          "buttons-shown": "on-right-click",
+          "buttons": [{"title": "Forget", "action": "forget"}]
+        },
+        "connected": {
+          "buttons-shown": "on-right-click",
+          "buttons": [{"title": "Forget", "action": "forget"}]
+        },
+        "enterprise": {"subtitle": "Set this one up with iwctl"},
+        "connecting": {"subtitle": "Connecting…", "class": "busy"},
+        "disconnecting": {"subtitle": "Disconnecting…", "class": "busy"},
+        "password": {"input": "Password", "secret": true},
+        "rejected": {"subtitle": "Couldn't connect", "class": "failed"},
+        "failed": {
+          "subtitle": "Couldn't connect",
+          "class": "failed",
+          "buttons": [{"title": "Forget", "action": "forget"}]
+        }
+      }
+    }
+  },
   "cpu-list": {
     "type": "list",
     "source": "processes",
