@@ -9,6 +9,8 @@
 @define-color island_surface_hover #32323b;
 /* The island itself. Lower the number to see more of what is behind it. */
 @define-color island_panel alpha(@island_background, 0.94);
+/* The faint line around the island. */
+@define-color island_rim alpha(@island_foreground, 0.12);
 /* The faint line around modules. */
 @define-color island_edge alpha(@island_foreground, 0.08);
 
@@ -21,6 +23,7 @@ window.island {
    0.99 or less, or niri leaves a hairline under the island at fractional scales. */
 .pill {
     background: @island_panel;
+    box-shadow: inset 0 0 0 1px @island_rim;
     color: @island_foreground;
     border-radius: 18px;
 }
