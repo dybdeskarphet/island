@@ -65,8 +65,9 @@ namespace Island {
         }
 
         public override void stop () {
-            answer (null);
+            // First, so that giving up the question publishes nothing.
             stopped = true;
+            answer (null);
             iwd.stop ();
             if (settle != 0) {
                 Source.remove (settle);
@@ -203,7 +204,7 @@ namespace Island {
                     asking = row (network, "password");
                     doing.insert (path, "password");
                     patience = Timeout.add_seconds (PASSWORD_SECONDS, on_patience_over);
-                    on_changed ();
+                    show_now ();
                     return;
                 }
             }
@@ -227,7 +228,7 @@ namespace Island {
             asking = null;
             asking_path = "";
             iwd.agent.finish (password);
-            on_changed ();
+            show_now ();
         }
 
         private bool on_patience_over () {
@@ -242,11 +243,23 @@ namespace Island {
 
         private void note (string path, string status) {
             doing.insert (path, status);
-            on_changed ();
+            show_now ();
+        }
+
+        // What the user did shows at once. The wait is for iwd's bursts of changes.
+        private void show_now () {
+            if (stopped) {
+                return;
+            }
+            if (settle != 0) {
+                Source.remove (settle);
+                settle = 0;
+            }
+            read.begin ();
         }
 
         private void on_changed () {
-            if (settle == 0) {
+            if (settle == 0 && !stopped) {
                 settle = Timeout.add (SETTLE_MS, on_settled);
             }
         }
