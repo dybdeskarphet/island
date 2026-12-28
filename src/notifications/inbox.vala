@@ -28,6 +28,8 @@ namespace Island {
         private GenericSet<uint> unread = new GenericSet<uint> (direct_hash, direct_equal);
         private uint latest = 0;
         private uint owner = 0;
+        private DBusConnection? served_on = null;
+        private uint served = 0;
         private bool is_quiet = false;
         // Running while updates are being held back, with what has to be told afterwards.
         private uint gate = 0;
@@ -46,6 +48,18 @@ namespace Island {
             if (owner == 0) {
                 owner = Bus.own_name (BusType.SESSION, NAME, BusNameOwnerFlags.NONE,
                     on_bus_acquired, null, on_name_lost);
+            }
+        }
+
+        // Hands the service back, for a config that turns notifications off.
+        public void stop () {
+            if (owner != 0) {
+                Bus.unown_name (owner);
+                owner = 0;
+            }
+            if (served != 0) {
+                served_on.unregister_object (served);
+                served = 0;
             }
         }
 
@@ -171,7 +185,8 @@ namespace Island {
 
         private void on_bus_acquired (DBusConnection connection) {
             try {
-                connection.register_object ("/org/freedesktop/Notifications", server);
+                served = connection.register_object ("/org/freedesktop/Notifications", server);
+                served_on = connection;
             } catch (IOError error) {
                 warning ("notifications: %s", error.message);
             }

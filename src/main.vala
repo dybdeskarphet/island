@@ -262,6 +262,8 @@ namespace Island {
                 inbox.configure (notification);
                 if (notification.boolean ("enabled", true)) {
                     inbox.start ();
+                } else {
+                    inbox.stop ();
                 }
             }
             services = new Services (config, niri, inbox, tray);
