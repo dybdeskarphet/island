@@ -46,6 +46,10 @@ Not used: AGS, Quickshell, libadwaita, any scripting runtime. Ask before adding 
 - Words, icons and buttons of list rows belong in the config (`row`, `sections` in
   `data/presets.json`). Sources report codes. Everything on the island must stay a module the
   user can add, remove or change.
+- "Failures" means the user's own limits: any module's `alert` takes `above`, `below` or `is`,
+  with their words. Don't add a fixed monitor for each thing they might care about.
+- The tray speaks StatusNotifierItem and dbusmenu directly (`src/tray/`), and waits its turn
+  for the watcher name while another bar holds it.
 - Every stats tile opens a page with more. The user finds bare numbers dull.
 - Tiles, popups, alerts, list rows and notifications are one card (`src/view/`). Don't give any of
   them a layout or field of its own.
@@ -86,7 +90,7 @@ step with the code. `README.md` stays minimal.
 4. Everyday: volume, brightness, mic, media. Done.
 5. Notifications and do not disturb. Replaces mako. Done.
 6. The rest: network, Bluetooth, battery, system stats, tray, calendar, their alerts,
-   keybind actions. Replaces waybar.
+   keybind actions. Replaces waybar. Built; the user has yet to confirm it.
 7. Debugging and optimization.
 
 Finish and confirm a phase before starting the next.
