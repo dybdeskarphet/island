@@ -75,10 +75,6 @@ Not used: AGS, Quickshell, libadwaita, any scripting runtime. Ask before adding 
    keybind actions, immersive mode. Replaces waybar.
 7. Debugging and optimization.
 
-Known for phase 7: memory grew about 0.4 MB (PSS) per config reload in a run on all three
-screens. It may be the leak fixed since, where reloading during an animation kept the old pill, so
-recheck it on all screens.
-
 Finish and confirm a phase before starting the next.
 
 ## Rules for Claude
@@ -108,6 +104,12 @@ Finish and confirm a phase before starting the next.
   reloads after touching this.
 - niri gives a newly mapped on-demand surface keyboard focus.
 - The user has `focus-follows-mouse`, so moving the pointer away takes focus.
+- `Gtk.Application` and `Gtk.IconTheme.has_icon` on the user's theme index every icon in it, which
+  is over 10 MB with Papirus. Keep the plain `GLib.Application`, the small symbol theme and
+  `IconFiles` for application icons.
+- glibc stops returning large freed blocks after the first one, unless the thresholds are fixed
+  (`mallopt` in `main.vala`). Without that, a few screenshots held over 100 MB.
+- The sandbox hides the user's theme, icons and pictures. Measure memory with their settings.
 - CSS class names are shared with GTK's theme and the island's own window states. `.empty` moved
   the whole island, and `.heading` made tiles bold. Search before naming a class.
 

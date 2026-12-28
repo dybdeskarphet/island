@@ -189,7 +189,8 @@ scrolls. On a page the title and buttons sit beside the back button. A row may c
 
 ### Commands
 
-`exec` runs in `/bin/sh`. Each line it prints updates the module.
+`exec` runs in `/bin/sh`. Each line it prints updates the module. From a command
+that prints faster than ten times a second, only the newest line is shown.
 
 - With `interval` (seconds), it runs again after that long.
 - Without it, the command runs once, or keeps updating for as long as it keeps printing.
