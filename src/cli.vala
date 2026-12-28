@@ -6,6 +6,8 @@ namespace Island {
   (none)                   start the island
   toggle                   open or close it
   open <module>            open it on a page, such as notification-list
+  set <module> <value>     move a value: 50, +5 or -5, as in "set volume +5"
+  run <module> <action>    what a click would do, as in "run volume toggle"
   history [--json|-j]      past notifications, newest first
   dismiss [--all|-a]       dismiss the latest notification, or all
   dnd [on|off|status]      do not disturb; without a word it switches
@@ -22,6 +24,11 @@ namespace Island {
                     return args.length == 1;
                 case "open":
                     return args.length == 2;
+                case "set":
+                    double amount;
+                    return args.length == 3 && double.try_parse (args[2], out amount);
+                case "run":
+                    return args.length == 3;
                 case "history":
                     return args.length == 1 || (args.length == 2
                         && (word == "--json" || word == "-j"));

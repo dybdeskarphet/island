@@ -48,6 +48,12 @@ namespace Island {
                 case "open":
                     open_focused (word);
                     break;
+                case "set":
+                    return report (line,
+                        services != null ? services.set_value (word, args[3]) : null);
+                case "run":
+                    return report (line,
+                        services != null ? services.run (word, args[3]) : null);
                 case "history":
                     line.print_literal (Cli.format_history (inbox.history (), word != ""));
                     break;
@@ -69,6 +75,15 @@ namespace Island {
                     break;
             }
             return 0;
+        }
+
+        // What a command says when it could not be done.
+        private static int report (ApplicationCommandLine line, string? problem) {
+            if (problem == null) {
+                return 0;
+            }
+            line.printerr_literal (problem + "\n");
+            return 1;
         }
 
         protected override void startup () {

@@ -4,6 +4,11 @@ private void test_commands () {
     assert (Island.Cli.is_valid ({ "open", "notification-list" }));
     assert (Island.Cli.is_valid ({ "history", "-j" }));
     assert (Island.Cli.is_valid ({ "dnd", "off" }));
+    assert (Island.Cli.is_valid ({ "set", "volume", "+5" }));
+    assert (Island.Cli.is_valid ({ "set", "brightness", "40" }));
+    assert (Island.Cli.is_valid ({ "run", "media", "next" }));
+    assert (!Island.Cli.is_valid ({ "set", "volume", "louder" }));
+    assert (!Island.Cli.is_valid ({ "run", "volume" }));
     assert (!Island.Cli.is_valid ({ "open" }));
     assert (!Island.Cli.is_valid ({ "dnd", "maybe" }));
     assert (!Island.Cli.is_valid ({ "frobnicate" }));

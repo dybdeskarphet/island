@@ -28,6 +28,15 @@ namespace Island {
             });
         }
 
+        // Shows a module's popup although nothing changed, as for a key pressed at the limit.
+        public void repeat (string name) {
+            foreach (unowned PopupWatch watch in watches) {
+                if (watch.name == name) {
+                    watch.announce ();
+                }
+            }
+        }
+
         public void stop () {
             if (timer != 0) {
                 GLib.Source.remove (timer);
@@ -42,8 +51,8 @@ namespace Island {
 
     private class PopupWatch : Object {
         public bool armed = false;
+        public string name { get; private set; }
 
-        private string name;
         private Settings settings;
         private Provider source;
         private Alerts alerts;
@@ -81,7 +90,13 @@ namespace Island {
         }
 
         private void on_updated () {
-            if (!remember () || !armed) {
+            if (remember () && armed) {
+                announce ();
+            }
+        }
+
+        public void announce () {
+            if (source.output == null || !source.output.visible) {
                 return;
             }
             var popup = settings.child_if_object ("popup");

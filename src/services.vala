@@ -55,6 +55,46 @@ namespace Island {
             return found;
         }
 
+        // For the command line. Moves a module's value: "50", "+5" or "-5". Returns what was
+        // wrong, or null.
+        public string? set_value (string name, string amount) {
+            var settings = config.modules.lookup (name);
+            var found = built_in_source (name, settings);
+            if (found == null) {
+                return "\"%s\" is not a module with a \"source\"".printf (name);
+            }
+            var output = found.output;
+            if (output == null || !output.has_value) {
+                return "\"%s\" has no value to set".printf (name);
+            }
+            double min = settings.number ("min", 0, -1000000, 1000000);
+            double max = double.max (min, settings.number ("max", 100, -1000000, 1000000));
+            bool relative = amount.has_prefix ("+") || amount.has_prefix ("-");
+            double wanted = (relative ? output.value : 0) + double.parse (amount);
+            wanted = wanted.clamp (min, max);
+            if (wanted != output.value) {
+                found.set_value (wanted);
+            } else if (popups != null) {
+                popups.repeat (name);
+            }
+            return null;
+        }
+
+        // For the command line. Does what a click on the module's tile or button would.
+        public string? run (string name, string action) {
+            var found = built_in_source (name, config.modules.lookup (name));
+            if (found == null) {
+                return "\"%s\" is not a module with a \"source\"".printf (name);
+            }
+            found.run (action);
+            return null;
+        }
+
+        private Provider? built_in_source (string name, Settings? settings) {
+            return settings != null && settings.text ("source") != ""
+                ? source (name, settings) : null;
+        }
+
         // The history, which popups act on too.
         public Provider? notifications () {
             var settings = new Json.Object ();
