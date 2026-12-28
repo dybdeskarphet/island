@@ -5,8 +5,8 @@ Both reload on save.
 
 | Key | Default | Meaning |
 |---|---|---|
-| `idle` | `["workspaces", "clock", "unread", "quiet"]` | Modules in the closed pill |
-| `expanded` | `["clock", "date", "media", "volume", "brightness", "microphone", "output", "notifications", "dnd", "title"]` | Modules of the open island, placed into a grid in this order |
+| `idle` | `["workspaces", "clock", "tray", "unread", "quiet"]` | Modules in the closed pill |
+| `expanded` | `["clock", "date", "media", "volume", "brightness", "microphone", "output", "notifications", "dnd", "tray", "title"]` | Modules of the open island, placed into a grid in this order |
 | `columns`, `cell-size`, `gap` | `4`, `76`, `8` | The grid: how many cells across, their side and the space between |
 | `popups` | `["volume", "brightness", "microphone", "media", "battery", "bluetooth", "wifi"]` | Modules that show briefly in the pill when they change. `[]` turns that off |
 | `popup-ms` | `1500` | How long those popups stay |

@@ -64,6 +64,11 @@ Not used: AGS, Quickshell, libadwaita, any scripting runtime. Ask before adding 
   `show-when-empty` keeps it out on a screen that has no window.
 - Styling should be as open as waybar's: CSS classes for every module and state.
 
+## Build
+
+`meson.build` finds the sources and tests by itself, and `programs.island.settings` is freeform:
+keep it that way. `flake.nix` should only change with a dependency.
+
 ## Docs
 
 The docs are `docs/`, published as the GitHub wiki by `.github/workflows/wiki.yml`. Keep them in
@@ -90,7 +95,7 @@ step with the code. `README.md` stays minimal.
 4. Everyday: volume, brightness, mic, media. Done.
 5. Notifications and do not disturb. Replaces mako. Done.
 6. The rest: network, Bluetooth, battery, system stats, tray, calendar, their alerts,
-   keybind actions. Replaces waybar. Built; the user has yet to confirm it.
+   keybind actions. Replaces waybar. Done.
 7. Debugging and optimization.
 
 Finish and confirm a phase before starting the next.

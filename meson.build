@@ -5,17 +5,6 @@ add_project_arguments('--fatal-warnings', language: 'vala')
 gnome = import('gnome')
 maths = meson.get_compiler('c').find_library('m', required: false)
 
-# Used by the parts that have no user interface, which the tests build on their own.
-core_dependencies = [
-  dependency('glib-2.0'),
-  dependency('gobject-2.0'),
-  dependency('gio-2.0'),
-  dependency('gio-unix-2.0'),
-  dependency('json-glib-1.0'),
-  meson.get_compiler('vala').find_library('posix'),
-  maths,
-]
-
 # gtk4-layer-shell has to be linked before libwayland-client, which GTK pulls in.
 dependencies = [
   dependency('gtk4-layer-shell-0'),
@@ -24,7 +13,14 @@ dependencies = [
   dependency('astal-mpris-0.1'),
   dependency('gtk4-wayland'),
   dependency('wayland-client'),
-] + core_dependencies
+  dependency('glib-2.0'),
+  dependency('gobject-2.0'),
+  dependency('gio-2.0'),
+  dependency('gio-unix-2.0'),
+  dependency('json-glib-1.0'),
+  meson.get_compiler('vala').find_library('posix'),
+  maths,
+]
 
 # The blur protocol, which neither GTK nor gtk4-layer-shell lets a program use for itself.
 wayland_scanner = find_program('wayland-scanner')
@@ -49,143 +45,41 @@ resources = gnome.compile_resources(
   source_dir: 'data',
 )
 
+# Files are found rather than listed, so that adding one needs no edit here. A build folder that
+# already exists has to be told: "meson setup --reconfigure build".
+# Paths stay relative, or files of the same name in different folders would collide.
+list = 'cd "$1" && find "$2" -name "$3" ! -name main.vala | LC_ALL=C sort'
+root = meson.project_source_root()
+sources = run_command('sh', '-c', list, 'sh', root, 'src', '*.vala',
+  check: true).stdout().strip().split('\n')
+tests = run_command('sh', '-c', list, 'sh', root, 'tests', '*-test.vala',
+  check: true).stdout().strip().split('\n')
+
+# Everything but the entry point, which the program and each test link.
+core = static_library(
+  'island-core',
+  files(sources, 'src/background-effect.vapi'),
+  blur_sources,
+  include_directories: include_directories('src'),
+  dependencies: dependencies,
+)
+
 executable(
   'island',
-  files(
-    'src/activity.vala',
-    'src/background-effect.vapi',
-    'src/alert-rule.vala',
-    'src/alerts.vala',
-    'src/cli.vala',
-    'src/config.vala',
-    'src/contents.vala',
-    'src/hover.vala',
-    'src/glyph.vala',
-    'src/icon.vala',
-    'src/input-region.vala',
-    'src/layout.vala',
-    'src/line-buffer.vala',
-    'src/panel.vala',
-    'src/pill-slider.vala',
-    'src/player-filter.vala',
-    'src/popups.vala',
-    'src/presets.vala',
-    'src/tile-grid.vala',
-    'src/crossfade.vala',
-    'src/island.vala',
-    'src/main.vala',
-    'src/niri.vala',
-    'src/notifications/inbox.vala',
-    'src/notifications/cards.vala',
-    'src/notifications/notification.vala',
-    'src/notifications/server.vala',
-    'src/notifications/rules.vala',
-    'src/output.vala',
-    'src/pill.vala',
-    'src/services.vala',
-    'src/settings.vala',
-    'src/spring.vala',
-    'src/modules/calendar.vala',
-    'src/modules/clock.vala',
-    'src/modules/custom.vala',
-    'src/modules/icons.vala',
-    'src/modules/list.vala',
-    'src/modules/row.vala',
-    'src/modules/module.vala',
-    'src/modules/factory.vala',
-    'src/modules/slider.vala',
-    'src/modules/title.vala',
-    'src/modules/tile.vala',
-    'src/providers/audio.vala',
-    'src/providers/battery.vala',
-    'src/providers/bluetooth.vala',
-    'src/providers/bluez.vala',
-    'src/providers/cpu.vala',
-    'src/providers/day.vala',
-    'src/providers/disk.vala',
-    'src/providers/gpu.vala',
-    'src/providers/iwd.vala',
-    'src/providers/iwd-agent.vala',
-    'src/providers/level.vala',
-    'src/providers/memory.vala',
-    'src/providers/sensors.vala',
-    'src/providers/processes.vala',
-    'src/providers/screen-share.vala',
-    'src/providers/mounts.vala',
-    'src/providers/poll.vala',
-    'src/providers/temperature.vala',
-    'src/providers/tray-menu.vala',
-    'src/providers/tray.vala',
-    'src/tray/item.vala',
-    'src/tray/menu.vala',
-    'src/tray/tray.vala',
-    'src/tray/watcher.vala',
-    'src/providers/wifi.vala',
-    'src/providers/wired.vala',
-    'src/providers/brightness.vala',
-    'src/providers/command.vala',
-    'src/providers/media.vala',
-    'src/providers/mic-use.vala',
-    'src/providers/notifications.vala',
-    'src/providers/provider.vala',
-    'src/providers/dbus-values.vala',
-    'src/view/buttons.vala',
-    'src/view/card.vala',
-    'src/view/clamp.vala',
-    'src/view/icon-files.vala',
-    'src/view/pictures.vala',
-    'src/view/view.vala',
-    'src/modules/workspaces.vala',
-  ),
+  'src/main.vala',
   resources,
-  blur_sources,
+  link_with: core,
   include_directories: include_directories('src'),
   dependencies: dependencies,
   install: true,
 )
 
-# Each test is built from the sources it covers.
-tests = {
-  'alert-rule': ['alert-rule', 'providers/level', 'output', 'settings'],
-  'cli': ['cli'],
-  'alerts': ['alerts', 'view/view', 'providers/provider', 'output', 'settings'],
-  'command': ['providers/command', 'providers/provider', 'line-buffer', 'output', 'settings'],
-  'config': ['config', 'settings'],
-  'bluetooth': [
-    'providers/bluetooth', 'providers/bluez', 'providers/dbus-values',
-    'providers/provider', 'output', 'settings',
-  ],
-  'icon-files': ['view/icon-files'],
-  'wifi': [
-    'providers/wifi', 'providers/iwd', 'providers/iwd-agent', 'providers/wired',
-    'providers/dbus-values',
-    'providers/provider', 'output', 'settings',
-  ],
-  'stats': [
-    'providers/battery', 'providers/cpu', 'providers/level', 'providers/memory',
-    'providers/poll', 'providers/provider', 'providers/processes', 'providers/mounts',
-    'output', 'settings',
-  ],
-  'layout': ['layout'],
-  'line-buffer': ['line-buffer'],
-  'notification-rules': ['notifications/rules', 'settings'],
-  'niri': ['niri'],
-  'output': ['output', 'settings'],
-  'pictures': ['view/pictures'],
-  'player-filter': ['player-filter'],
-  'presets': ['presets', 'settings'],
-  'spring': ['spring'],
-  'view': ['view/view', 'output', 'settings'],
-}
-
-foreach name, parts : tests
-  sources = ['tests/' + name + '-test.vala']
-  foreach part : parts
-    sources += 'src/' + part + '.vala'
-  endforeach
-  # Pictures need GDK's textures, though no display.
-  test(name, executable(name + '-test', files(sources),
-    dependencies: name == 'pictures' ? dependencies : core_dependencies))
+foreach path : tests
+  name = path.split('/')[-1].replace('-test.vala', '')
+  test(name, executable(name + '-test', files(path),
+    link_with: core,
+    include_directories: include_directories('src'),
+    dependencies: dependencies))
 endforeach
 
 linter = find_program('io.elementary.vala-lint', required: false)
