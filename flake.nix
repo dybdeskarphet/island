@@ -1,6 +1,14 @@
 {
   description = "Dynamic Island style bar for niri";
 
+  # Where CI puts what it builds, so that `nix run` needn't compile. Nix asks before using it.
+  nixConfig = {
+    extra-substituters = [ "https://dybdeskarphet.cachix.org" ];
+    extra-trusted-public-keys = [
+      "dybdeskarphet.cachix.org-1:UaYEB7vtJsZOZBQPDy/wz7BPwadZhUsTrafpsqO3eaY="
+    ];
+  };
+
   inputs.nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
   # Audio and media libraries. nixpkgs no longer packages them.
   inputs.astal = {

@@ -43,6 +43,23 @@ To try it without installing:
 nix run github:dybdeskarphet/island
 ```
 
+CI puts its x86_64 builds in a [Cachix cache](https://dybdeskarphet.cachix.org), which saves
+compiling. `nix run` asks whether to use it, and Nix only takes the answer from a
+[trusted user](https://nix.dev/manual/nix/latest/command-ref/conf-file#conf-trusted-users). With
+Home Manager, or to set it once, add it to your NixOS configuration:
+
+```nix
+nix.settings = {
+  extra-substituters = [ "https://dybdeskarphet.cachix.org" ];
+  extra-trusted-public-keys = [
+    "dybdeskarphet.cachix.org-1:UaYEB7vtJsZOZBQPDy/wz7BPwadZhUsTrafpsqO3eaY="
+  ];
+};
+```
+
+The cache is of no use if you make the island's `nixpkgs` input follow yours, as that builds
+something else.
+
 With Home Manager:
 
 ```nix
