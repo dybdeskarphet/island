@@ -12,7 +12,7 @@ layer-rule {
 ```
 
 For a solid island, set `"blur": false` and give `.pill`, `.tile` and `.entry` solid backgrounds.
-`island_edge` is the colour of the faint line around modules.
+The island has no borders of its own. `.pill, .tile { box-shadow: inset 0 0 0 1px gray; }` adds some.
 
 | Selector | What |
 |---|---|

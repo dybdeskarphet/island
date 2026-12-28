@@ -13,7 +13,7 @@ Both reload on save.
 | `popup-width` | `420` | How wide a popup may grow before its text ends in `…` |
 | `icon-theme` | `"Adwaita"` | Theme of `-symbolic` icons, or the system's if it isn't installed. `""` takes the system's, which costs about 8 MB with a large one. Application icons always come from the system's |
 | `blur` | `true` | Blur what is behind the island, on compositors with `ext-background-effect` (niri 26.04 has it) |
-| `blur-corner`, `blur-corner-open` | `18`, `24` | How round the blurred shape is, closed and open. Match `border-radius` of `.pill` |
+| `blur-corner`, `blur-corner-open` | `12`, `18` | How round the blurred shape is, closed and open. Match `border-radius` of `.pill` |
 | `backlight` | first found | Screen for `brightness`, a name under `/sys/class/backlight` |
 | `modules` | `{}` | Settings of built-in modules, and your own modules |
 | `monitors` | `[]` | Screens to use, such as `["eDP-1"]`. Empty means all |

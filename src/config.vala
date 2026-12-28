@@ -31,8 +31,8 @@ namespace Island {
         // Blur what is behind the island, and how round that shape is when closed and when open.
         // The corners should match the pill's border-radius in style.css.
         public bool blur = true;
-        public int blur_corner = 18;
-        public int blur_corner_open = 24;
+        public int blur_corner = 12;
+        public int blur_corner_open = 18;
         // Zero means as wide as the idle pill.
         public int hotspot_width = 0;
         public int hotspot_height = 2;

@@ -40,8 +40,8 @@ Not used: AGS, Quickshell, libadwaita, any scripting runtime. Ask before adding 
 - A click on a notification unfolds its buttons (Open for the default action); with none it
   dismisses.
 - Album art and pictures are rounded everywhere.
-- The island and its modules are slightly translucent with a faint edge, blurred by the
-  compositor behind.
+- The island is 94% solid, blurred by the compositor behind. No borders or faint lines anywhere
+  (the user finds them too bright). Corners are rounded, but not into capsules.
 - Words, icons and buttons of list rows belong in the config (`row`, `sections` in
   `data/presets.json`). Sources report codes. Everything on the island must stay a module the
   user can add, remove or change.
@@ -131,8 +131,8 @@ Finish and confirm a phase before starting the next.
 - The sandbox hides the user's theme, icons and pictures. Measure memory with their settings.
 - A source that lists things may have no rows for a moment. A page sized to its content then
   collapses and grows again, animating for as long as that repeats.
-- Rounded corners and the inset edges are about half the processor time of opening and closing
-  (cairo), measured with `tests/sandbox` scripts. `perf` isn't allowed here; callgrind works.
+- Rounded corners and lines drawn round boxes are costly to animate (cairo): measured with
+  `tests/sandbox` scripts. `perf` isn't allowed here; callgrind works.
 - CSS class names are shared with GTK's theme and the island's own window states. `.empty` moved
   the whole island, and `.heading` made tiles bold. Search before naming a class.
 
