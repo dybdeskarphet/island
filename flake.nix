@@ -25,41 +25,51 @@
       homeModules.default = import ./nix/hm-module.nix self;
 
       packages = forAllSystems (pkgs: {
-        default = pkgs.stdenv.mkDerivation {
-          pname = "island";
-          version = "0.1.0";
-          src = ./.;
+        default =
+          let
+            libraries = astal.packages.${pkgs.stdenv.hostPlatform.system};
+            # It asks every player for its position each second, which nothing here shows.
+            mpris = libraries.mpris.overrideAttrs (old: {
+              postPatch = (old.postPatch or "") + ''
+                substituteInPlace src/player.vala --replace-fail "init_position_poll();" ""
+              '';
+            });
+          in
+          pkgs.stdenv.mkDerivation {
+            pname = "island";
+            version = "0.1.0";
+            src = ./.;
 
-          nativeBuildInputs = with pkgs; [
-            meson
-            ninja
-            pkg-config
-            vala
-            glib
-            wrapGAppsHook4
-            wayland-scanner
-          ];
-          buildInputs = with pkgs; [
-            gtk4
-            gtk4-layer-shell
-            wayland
-            # The blur protocol is generated from its description here.
-            wayland-protocols
-            json-glib
-            # The Astal libraries list these as their own dependencies.
-            wireplumber
-            pipewire
-            libsoup_3
-            # TLS for libsoup: album art is often an https address.
-            glib-networking
-            astal.packages.${pkgs.stdenv.hostPlatform.system}.wireplumber
-            astal.packages.${pkgs.stdenv.hostPlatform.system}.mpris
-          ];
+            nativeBuildInputs = with pkgs; [
+              meson
+              ninja
+              pkg-config
+              vala
+              glib
+              wrapGAppsHook4
+              wayland-scanner
+            ];
+            buildInputs = with pkgs; [
+              gtk4
+              gtk4-layer-shell
+              wayland
+              # The blur protocol is generated from its description here.
+              wayland-protocols
+              json-glib
+              # The Astal libraries list these as their own dependencies.
+              wireplumber
+              pipewire
+              libsoup_3
+              # TLS for libsoup: album art is often an https address.
+              glib-networking
+              libraries.wireplumber
+              mpris
+            ];
 
-          nativeCheckInputs = [ pkgs.vala-lint ];
-          doCheck = true;
-          meta.mainProgram = "island";
-        };
+            nativeCheckInputs = [ pkgs.vala-lint ];
+            doCheck = true;
+            meta.mainProgram = "island";
+          };
       });
 
       devShells = forAllSystems (pkgs: {
