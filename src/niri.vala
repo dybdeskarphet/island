@@ -116,22 +116,20 @@ namespace Island {
                 warning ("NIRI_SOCKET is not set, so workspaces and titles stay empty");
                 return;
             }
+            var stream = new NiriStream (path);
+            stream.line.connect (handle_event);
+            stream.lost.connect (forget);
+            yield stream.follow ();
+        }
 
-            try {
-                var client = new SocketClient ();
-                var connection = yield client.connect_async (new UnixSocketAddress (path));
-                yield connection.output_stream.write_all_async (
-                    "\"EventStream\"\n".data, Priority.DEFAULT, null, null);
-
-                var input = new DataInputStream (connection.input_stream);
-                string? line;
-                while ((line = yield input.read_line_async ()) != null) {
-                    handle_event (line);
-                }
-                warning ("niri closed the event stream");
-            } catch (Error error) {
-                warning ("niri: %s", error.message);
-            }
+        // Showing nothing beats showing what has stopped being true.
+        private void forget () {
+            workspaces = new List<Workspace> ();
+            titles.remove_all ();
+            apps.remove_all ();
+            casts.remove_all ();
+            changed ();
+            casts_changed ();
         }
 
         // One line of the stream. Events we don't use are ignored.
