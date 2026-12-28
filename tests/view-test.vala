@@ -22,6 +22,16 @@ private void test_templates () {
     assert (shown.subtitle == "x ");
 }
 
+private void test_words_for_codes () {
+    var words = """{"subtitle": "{event} {name}", "words": {"event": {"joined": "Katıldı"}}}""";
+    var line = """{"event": "joined", "name": "joined"}""";
+
+    // Only the named field is put into words, and a code without one stays.
+    assert (view (words, line).subtitle == "Katıldı joined");
+    assert (view (words, """{"event": "left"}""").subtitle == "left ");
+    assert (view ("""{"exec": "x"}""", line, words).subtitle == "Katıldı joined");
+}
+
 private void test_order_of_precedence () {
     var module = """{"title": "mine", "states": {"on": {"title": "state"}},
         "popup": {}}""";
@@ -84,6 +94,7 @@ public int main (string[] args) {
     Test.init (ref args);
     Test.add_func ("/view/rows", test_rows);
     Test.add_func ("/view/templates", test_templates);
+    Test.add_func ("/view/words", test_words_for_codes);
     Test.add_func ("/view/precedence", test_order_of_precedence);
     Test.add_func ("/view/plain-command", test_plain_command_shows_its_text);
     Test.add_func ("/view/icons", test_icons_follow_the_value);

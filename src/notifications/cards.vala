@@ -50,7 +50,7 @@ namespace Island {
             var buttons = new Json.Array ();
             if (folds (chosen) && notification.has_action ("default")) {
                 var button = new Json.Object ();
-                button.set_string_member ("title", "Open");
+                button.set_string_member ("title", chosen.text ("open-title"));
                 button.set_string_member ("action", "open");
                 buttons.add_object_element (button);
             }

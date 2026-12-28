@@ -223,13 +223,13 @@ namespace Island {
                 now.insert (device.path, device.name);
                 names += device.name;
                 if (connected != null && !connected.contains (device.path)) {
-                    record (device.name, "Connected");
+                    record (device.name, "connected");
                 }
             }
             if (connected != null) {
                 connected.foreach ((path, name) => {
                     if (!now.contains (path)) {
-                        record (name, "Disconnected");
+                        record (name, "disconnected");
                     }
                 });
             }

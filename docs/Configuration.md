@@ -25,3 +25,33 @@ Both reload on save.
 | `hide-delay-ms` | `600` | How long before it hides again |
 | `close-delay-ms` | `500` | An open island closes this long after the pointer leaves. `0` turns it off |
 | `animation` | `{"stiffness": 300, "damping": 26}` | The spring |
+
+## Words and languages
+
+Every word the island shows comes from a module's settings, so any of them can be translated or
+renamed. The built-in ones are in [`data/presets.json`](https://github.com/dybdeskarphet/island/blob/main/data/presets.json).
+Give only what differs, however deep it is:
+
+```json
+"modules": {
+  "wifi": {
+    "title": "Kablosuz",
+    "states": { "off": { "subtitle": "Kapalı" } },
+    "popup": { "words": { "event": { "connected": "Bağlandı", "disconnected": "Koptu" } } }
+  },
+  "wifi-list": {
+    "sections": { "saved": "Ağlarım" },
+    "row": { "states": { "connecting": { "subtitle": "Bağlanıyor…" } } }
+  },
+  "notification": { "open-title": "Aç" }
+}
+```
+
+Lists, such as `buttons`, are replaced whole: to rename "Forget", give that state's button again
+with its `action`.
+
+`words` puts a name to a code a source or your own command reports: by the field's name, then the
+code. `{event}` of `wifi` and `bluetooth` is `connected` or `disconnected`.
+
+Sizes such as "1.2 GiB", and the names in the calendar and `date`, follow your system's language.
+Messages of the `island` command and the log are in English.

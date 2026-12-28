@@ -12,7 +12,6 @@ namespace Island {
     public class ProcessesProvider : PollProvider {
         // Processor use is a difference, so the first figures need two readings.
         private const int FIRST_MS = 500;
-        private const double BYTES_PER_GIB = 1024.0 * 1024 * 1024;
 
         private bool by_memory;
         private int rows;
@@ -203,8 +202,9 @@ namespace Island {
             state.set_string_member ("load",
                 load.length > 2 ? "%.2f".printf (double.parse (load[0])) : "");
             state.set_string_member ("used",
-                "%.1f GiB".printf ((memory - available * 1024) / BYTES_PER_GIB));
-            state.set_string_member ("total", "%.1f GiB".printf (memory / BYTES_PER_GIB));
+                format_size ((uint64) (memory - available * 1024), FormatSizeFlags.IEC_UNITS));
+            state.set_string_member ("total",
+                format_size ((uint64) memory, FormatSizeFlags.IEC_UNITS));
             state.set_array_member ("items", items);
             publish (state);
         }

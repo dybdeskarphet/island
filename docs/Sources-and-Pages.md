@@ -11,7 +11,7 @@ Instead of `exec`, a module can take live data from the program itself with `sou
 | `dnd` | `on` or `off` | `toggle` |
 | `wifi` | the network's name, `off`, `on`, `connected` or `wired`, a row each network | `toggle`, `scan`, rows connect |
 | `bluetooth` | names connected, `off`, `on` or `connected`, a row each device | `toggle`, `scan`, rows connect |
-| `battery` | percent, `charging`, `discharging` or `plugged`, and `{time}` left | |
+| `battery` | percent, `charging`, `discharging` or `plugged`, and what is left: `{time}` as `1:05`, `{hours}`, `{minutes}` | |
 | `cpu`, `gpu` | percent, `normal`, `warning` or `critical` | |
 | `processes` | `{busy}`, `{load}`, `{used}`, `{total}`, a row each program | |
 | `sensors` | a row each temperature | |

@@ -11,7 +11,11 @@
       "connected": {"icon": "󰤨", "class": "active"},
       "wired": {"icon": "󰈀", "title": "Ethernet", "class": "active"}
     },
-    "popup": {"title": "{network}", "subtitle": "{event}"}
+    "popup": {
+      "title": "{network}",
+      "subtitle": "{event}",
+      "words": {"event": {"connected": "Connected", "disconnected": "Disconnected"}}
+    }
   },
   "wifi-list": {
     "type": "list",
@@ -157,7 +161,8 @@
       "parts": ["text", "note"],
       "kinds": {
         "charge": {"title": "Charge", "note": "{value}%"},
-        "time": {"title": "Time left", "note": "{time}"},
+        "time": {"title": "Time left", "note": "{hours} h {minutes} min"},
+        "time-short": {"title": "Time left", "note": "{minutes} min"},
         "power": {"title": "Power draw", "note": "{watts} W"},
         "health": {"title": "Health", "note": "{value}%"},
         "cycles": {"title": "Charge cycles", "note": "{cycles}"}
@@ -179,7 +184,11 @@
       "on": {"icon": "󰂯", "subtitle": "On"},
       "connected": {"icon": "󰂱", "class": "active"}
     },
-    "popup": {"title": "{device}", "subtitle": "{event}"}
+    "popup": {
+      "title": "{device}",
+      "subtitle": "{event}",
+      "words": {"event": {"connected": "Connected", "disconnected": "Disconnected"}}
+    }
   },
   "bluetooth-list": {
     "type": "list",
@@ -375,7 +384,8 @@
     ],
     "note": "{app}",
     "buttons-position": "below",
-    "buttons-shown": "on-click"
+    "buttons-shown": "on-click",
+    "open-title": "Open"
   },
   "notifications": {
     "source": "notifications",

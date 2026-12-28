@@ -327,7 +327,7 @@ namespace Island {
         private void follow_network (string current) {
             if (network != null && network != current) {
                 event_network = current != "" ? current : network;
-                event = current != "" ? "Connected" : "Disconnected";
+                event = current != "" ? "connected" : "disconnected";
                 events++;
             }
             network = current;

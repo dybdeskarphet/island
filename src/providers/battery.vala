@@ -31,23 +31,18 @@ namespace Island {
             object.set_string_member ("state", state);
             // Popups appear when this changes: on plugging in or out, not for each percent.
             object.set_string_member ("key", state);
-            object.set_string_member ("time", duration (seconds));
+            int minutes = seconds > 0 ? (int) (seconds / 60) : 0;
+            // The words around the numbers are the config's.
+            object.set_string_member ("time",
+                seconds > 0 ? "%d:%02d".printf (minutes / 60, minutes % 60) : "");
+            object.set_int_member ("hours", minutes / 60);
+            object.set_int_member ("minutes", minutes % 60);
             var found = level.of (percent);
             if (state == "discharging" && found != Level.NORMAL) {
                 object.set_string_member ("class", found);
                 object.set_boolean_member ("alert", true);
             }
             return object;
-        }
-
-        private static string duration (int64 seconds) {
-            if (seconds <= 0) {
-                return "";
-            }
-            int minutes = (int) (seconds / 60);
-            return minutes < 60
-                ? "%d min".printf (minutes)
-                : "%d h %d min".printf (minutes / 60, minutes % 60);
         }
 
         private async void connect_to_service () {
@@ -88,10 +83,12 @@ namespace Island {
             var items = new Json.Array ();
             var charge = row (items, "charge", state.get_string_member ("state"));
             charge.set_int_member ("value", state.get_int_member ("value"));
-            var time = state.get_string_member ("time");
-            if (time != "") {
-                row (items, "time", state.get_string_member ("state"))
-                    .set_string_member ("time", time);
+            if (state.get_string_member ("time") != "") {
+                var hours = state.get_int_member ("hours");
+                var time = row (items, hours > 0 ? "time" : "time-short",
+                    state.get_string_member ("state"));
+                time.set_int_member ("hours", hours);
+                time.set_int_member ("minutes", state.get_int_member ("minutes"));
             }
             var rate = property ("EnergyRate");
             if (rate != null && rate.get_double () > 0.05) {

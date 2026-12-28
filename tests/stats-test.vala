@@ -46,7 +46,8 @@ private void test_battery () {
     assert (low.get_string_member ("state") == "discharging");
     assert (low.get_string_member ("class") == "critical");
     assert (low.get_boolean_member ("alert"));
-    assert (low.get_string_member ("time") == "1 h 5 min");
+    assert (low.get_string_member ("time") == "1:05");
+    assert (low.get_int_member ("hours") == 1 && low.get_int_member ("minutes") == 5);
 
     var plugged = Island.BatteryProvider.describe (12, 1, 0, level);
     assert (plugged.get_string_member ("key") == "charging");

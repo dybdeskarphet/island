@@ -110,7 +110,8 @@ namespace Island {
         }
 
         // Replaces {} with the output's text and {name} with what it printed under that name.
-        public static string fill (string template, Output? output) {
+        // "words" says what to show instead of a code, by the field's name and then the code.
+        public static string fill (string template, Output? output, Settings? words = null) {
             if (!("{" in template)) {
                 return template;
             }
@@ -125,7 +126,7 @@ namespace Island {
                 result.append (template[start : open]);
                 var name = template[open + 1 : close];
                 if (output != null) {
-                    result.append (value_of (name, output));
+                    result.append (value_of (name, output, words));
                 }
                 start = close + 1;
             }
@@ -133,25 +134,29 @@ namespace Island {
             return result.str;
         }
 
-        private static string value_of (string name, Output output) {
+        private static string value_of (string name, Output output, Settings? words) {
             if (name == "") {
                 return output.text;
             }
             if (name == "value" && output.has_value) {
                 return "%g".printf (Math.round (output.value));
             }
-            return output.field (name) ?? "";
+            var found = output.field (name) ?? "";
+            var table = words != null ? words.child_if_object (name) : null;
+            return table != null ? table.text (found, found) : found;
         }
 
         private static string pick (Settings module, Settings? overrides, Output? output,
             string key) {
+            var words = (overrides != null ? overrides.child_if_object ("words") : null)
+                ?? module.child_if_object ("words");
             if (overrides != null) {
                 var state = output != null ? output.state_of (overrides) : null;
                 if (state != null && state.has (key)) {
-                    return fill (state.text (key), output);
+                    return fill (state.text (key), output, words);
                 }
                 if (overrides.has (key)) {
-                    return fill (overrides.text (key), output);
+                    return fill (overrides.text (key), output, words);
                 }
             }
             var printed = output != null ? output.field (key) : null;
@@ -160,12 +165,12 @@ namespace Island {
             }
             var own = output != null ? output.state_of (module) : null;
             if (own != null && own.has (key)) {
-                return fill (own.text (key), output);
+                return fill (own.text (key), output, words);
             }
             if (key == "icon" && output != null && module.has ("icons")) {
                 return icon_for_value (module, output);
             }
-            return fill (module.text (key), output);
+            return fill (module.text (key), output, words);
         }
 
         // "icons" runs from empty to full, like waybar's format-icons.

@@ -1,8 +1,6 @@
 // How much of the memory is in use.
 namespace Island {
     public class MemoryProvider : PollProvider {
-        private const double KB_PER_GIB = 1024 * 1024;
-
         private Level level;
 
         public MemoryProvider (int interval, Level level) {
@@ -32,10 +30,14 @@ namespace Island {
             }
             uint64 used = total - available;
             var object = reading ((int) Math.round ((double) used / total * 100), level);
-            object.set_string_member ("used", "%.1f GiB".printf (used / KB_PER_GIB));
-            object.set_string_member ("free", "%.1f GiB".printf (available / KB_PER_GIB));
-            object.set_string_member ("total", "%.1f GiB".printf (total / KB_PER_GIB));
+            object.set_string_member ("used", size (used));
+            object.set_string_member ("free", size (available));
+            object.set_string_member ("total", size (total));
             publish (object);
+        }
+
+        private static string size (uint64 kilobytes) {
+            return format_size (kilobytes * 1024, FormatSizeFlags.IEC_UNITS);
         }
     }
 }
