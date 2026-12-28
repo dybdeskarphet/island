@@ -101,6 +101,8 @@ namespace Island {
             // Without this the commands' own process groups would outlive the island.
             Unix.signal_add (Posix.Signal.INT, quit_on_signal);
             Unix.signal_add (Posix.Signal.TERM, quit_on_signal);
+            // Sent when the terminal it was started from closes.
+            Unix.signal_add (Posix.Signal.HUP, quit_on_signal);
 
             inbox.arrived.connect (on_arrived);
             inbox.gone.connect (on_gone);
