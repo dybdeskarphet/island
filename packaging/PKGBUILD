@@ -1,0 +1,16 @@
+# Wraps what build.sh has already built and tested; not for building from source on its own.
+pkgname=island
+pkgver=$VERSION
+pkgrel=1
+pkgdesc="Dynamic Island style bar for niri"
+arch=(x86_64)
+url="https://github.com/dybdeskarphet/island"
+depends=(gtk4 gtk4-layer-shell wireplumber json-glib libsoup3 adwaita-icon-theme)
+optdepends=("glib-networking: album art from https addresses"
+    "ttf-nerd-fonts-symbols: the icons of the ready-made modules"
+    "iwd: the Wi-Fi module" "bluez: the Bluetooth module" "upower: the battery module")
+options=(!debug)
+
+package() {
+    cp -a "$STAGE/." "$pkgdir/"
+}

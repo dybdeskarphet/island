@@ -1,0 +1,70 @@
+# Builds the Arch, Debian and Fedora packages. A tag such as v0.1.0 also releases them; run by
+# hand it only builds, and leaves the packages with the run.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    name: ${{ matrix.distribution }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - distribution: arch
+            image: archlinux:latest
+          - distribution: debian
+            image: debian:trixie
+          - distribution: fedora
+            image: fedora:latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check that the tag and VERSION agree
+        if: github.ref_type == 'tag'
+        run: |
+          [ "v$(cat VERSION)" = "$GITHUB_REF_NAME" ] \
+            || { echo "tag $GITHUB_REF_NAME, but VERSION says $(cat VERSION)"; exit 1; }
+
+      - name: Build and test the package
+        run: >
+          docker run --rm -v "$PWD:/src:ro" -v "$PWD/dist:/out"
+          ${{ matrix.image }} /src/packaging/build.sh /out
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.distribution }}
+          path: dist/
+          if-no-files-found: error
+
+  release:
+    needs: package
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Publish the release with this version's part of the changelog
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          awk -v version="$(cat VERSION)" \
+            '/^## /{inside = $2 == version; next} inside' CHANGELOG.md > notes.md
+          [ -s notes.md ] || { echo "CHANGELOG.md says nothing about this version"; exit 1; }
+          (cd dist && sha256sum -- *) > SHA256SUMS
+          gh release create "$GITHUB_REF_NAME" dist/* SHA256SUMS \
+            --title "Island $(cat VERSION)" --notes-file notes.md --verify-tag
