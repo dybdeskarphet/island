@@ -37,7 +37,7 @@
           in
           pkgs.stdenv.mkDerivation {
             pname = "island";
-            version = "0.1.0";
+            version = pkgs.lib.trim (builtins.readFile ./VERSION);
             src = ./.;
 
             nativeBuildInputs = with pkgs; [
@@ -53,8 +53,6 @@
               gtk4
               gtk4-layer-shell
               wayland
-              # The blur protocol is generated from its description here.
-              wayland-protocols
               json-glib
               # The Astal libraries list these as their own dependencies.
               wireplumber
@@ -90,6 +88,7 @@
             wtype
             dbus
             libnotify
+            imagemagick # for the README's pictures
             pipewire
             wireplumber
             vala

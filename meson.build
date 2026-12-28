@@ -1,6 +1,9 @@
-project('island', ['vala', 'c'], version: '0.1.0', meson_version: '>= 1.5')
+project('island', ['vala', 'c'], version: files('VERSION'), meson_version: '>= 1.5')
 
 add_project_arguments('--fatal-warnings', language: 'vala')
+if dependency('gtk4').version().version_compare('>=4.20')
+  add_project_arguments('--define=GTK_4_20', language: 'vala')
+endif
 
 gnome = import('gnome')
 maths = meson.get_compiler('c').find_library('m', required: false)
@@ -23,9 +26,9 @@ dependencies = [
 ]
 
 # The blur protocol, which neither GTK nor gtk4-layer-shell lets a program use for itself.
+# Its description is copied from wayland-protocols 1.45, which not every distribution has yet.
 wayland_scanner = find_program('wayland-scanner')
-protocols = dependency('wayland-protocols', version: '>=1.45').get_variable('pkgdatadir')
-blur_protocol = protocols / 'staging/ext-background-effect/ext-background-effect-v1.xml'
+blur_protocol = files('protocols/ext-background-effect-v1.xml')
 blur_sources = files('src/background-effect.c') + [
   custom_target(
     input: blur_protocol,
@@ -55,10 +58,17 @@ sources = run_command('sh', '-c', list, 'sh', root, 'src', '*.vala',
 tests = run_command('sh', '-c', list, 'sh', root, 'tests', '*-test.vala',
   check: true).stdout().strip().split('\n')
 
+version = configure_file(
+  input: 'src/version.vala.in',
+  output: 'version.vala',
+  configuration: {'VERSION': meson.project_version()},
+)
+
 # Everything but the entry point, which the program and each test link.
 core = static_library(
   'island-core',
   files(sources, 'src/background-effect.vapi'),
+  version,
   blur_sources,
   include_directories: include_directories('src'),
   dependencies: dependencies,
@@ -73,6 +83,15 @@ executable(
   dependencies: dependencies,
   install: true,
 )
+
+# For distributions without the Home Manager module, which writes its own.
+service = configure_file(
+  input: 'data/island.service.in',
+  output: 'island.service',
+  configuration: {'BINDIR': get_option('prefix') / get_option('bindir')},
+)
+install_data(service, install_dir: get_option('prefix') / 'lib/systemd/user')
+install_subdir('examples', install_dir: get_option('datadir') / 'doc/island')
 
 foreach path : tests
   name = path.split('/')[-1].replace('-test.vala', '')

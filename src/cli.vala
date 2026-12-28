@@ -12,6 +12,7 @@ namespace Island {
   dismiss [--all|-a]       dismiss the latest notification, or all
   dnd [on|off|status]      do not disturb; without a word it switches
   quit                     stop the island
+  version                  show which release this is
   help                     show this
 """;
 

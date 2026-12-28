@@ -1,0 +1,12 @@
+[Unit]
+Description=Island bar
+PartOf=graphical-session.target
+After=graphical-session.target
+ConditionEnvironment=WAYLAND_DISPLAY
+
+[Service]
+ExecStart=@BINDIR@/island
+Restart=on-failure
+
+[Install]
+WantedBy=graphical-session.target

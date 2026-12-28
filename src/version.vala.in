@@ -1,0 +1,4 @@
+// Filled in by meson.build from the VERSION file.
+namespace Island {
+    public const string VERSION = "@VERSION@";
+}

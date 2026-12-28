@@ -48,7 +48,7 @@ namespace Island {
             out string version, out string spec_version) throws DBusError, IOError {
             name = "island";
             vendor = "island";
-            version = "0.1";
+            version = VERSION;
             spec_version = "1.2";
         }
     }

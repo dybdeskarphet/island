@@ -56,7 +56,12 @@ namespace Island {
         protected override void shown_changed () {
             // One that stays on the island was made on some earlier day.
             if (shown) {
+                // GTK renamed this, and each version has only one of the two without complaint.
+#if GTK_4_20
                 calendar.set_date (new DateTime.now_local ());
+#else
+                calendar.select_day (new DateTime.now_local ());
+#endif
                 if (day != null) {
                     on_day_changed ();
                 }

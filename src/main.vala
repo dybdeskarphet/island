@@ -334,6 +334,10 @@ namespace Island {
                 stdout.printf ("%s", Cli.USAGE);
                 return 0;
             }
+            if (args[1] == "version" || args[1] == "--version" || args[1] == "-v") {
+                stdout.printf ("island %s\n", VERSION);
+                return 0;
+            }
             if (!Cli.is_valid (args[1 : args.length])) {
                 stderr.printf ("%s", Cli.USAGE);
                 return 2;

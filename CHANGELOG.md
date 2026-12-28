@@ -1,0 +1,16 @@
+# Changelog
+
+Versions follow [Semantic Versioning](https://semver.org). Until 1.0, a new minor version may
+change what `config.json` or `style.css` take.
+
+## 0.1.0
+
+First release.
+
+- A pill at the top of the screen that opens into a grid of modules, with auto-hide and several
+  monitors.
+- Volume, brightness, microphone, media, Wi-Fi (iwd), Bluetooth, battery, system stats, tray and
+  calendar.
+- Notification daemon with history and do not disturb.
+- Your own tiles, sliders, lists and alerts from commands.
+- Packages for Arch, Debian 13 and Fedora, and a Nix flake with a Home Manager module.
