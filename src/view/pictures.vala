@@ -15,7 +15,8 @@ namespace Island {
         // large cover doesn't stay in memory at full size.
         public static Gdk.Texture? thumbnail (string path) {
             Posix.Stat file;
-            if (Posix.stat (path, out file) != 0) {
+            // Opening a pipe or a device could freeze the island, and senders choose the path.
+            if (Posix.stat (path, out file) != 0 || !Posix.S_ISREG (file.st_mode)) {
                 return null;
             }
             if (thumbnails == null) {

@@ -4,6 +4,7 @@ namespace Island {
         // Pictures sent as pixels are shrunk to this, so a history of them stays small.
         private const int PICTURE_SIZE = 96;
         private const int LARGEST_SENT = 4096;
+        private const int LONGEST_MS = 600000;
 
         public uint32 id;
         public string app;
@@ -106,7 +107,8 @@ namespace Island {
                 data.set_int_member ("value", value);
             }
             if (expire_timeout >= 0) {
-                data.set_int_member ("expire", expire_timeout);
+                // Senders may ask for days, which only means "stay for long".
+                data.set_int_member ("expire", int.min (expire_timeout, LONGEST_MS));
             }
             data.set_array_member ("buttons", buttons ());
             return data;

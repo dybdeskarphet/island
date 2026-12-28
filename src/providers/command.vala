@@ -3,6 +3,9 @@ namespace Island {
     public class Command : Provider {
         // Names the environment variables the island set for itself.
         public const string OWN_SETTINGS = "ISLAND_OWN_SETTINGS";
+        // How much output is read at once, and how soon it is read again.
+        private const int CHUNK = 64 * 1024;
+        private const int INTERVAL_MS = 100;
 
         private string line;
         // Seconds between runs. Zero runs once, or keeps reading a command that doesn't exit.
@@ -55,6 +58,34 @@ namespace Island {
             process = null;
         }
 
+        private async void show_lines (InputStream pipe, Cancellable cancellable)
+            throws Error {
+            var lines = new LineBuffer ();
+            while (true) {
+                var bytes = yield pipe.read_bytes_async (CHUNK, Priority.DEFAULT, cancellable);
+                if (bytes.get_size () == 0) {
+                    break;
+                }
+                var newest = lines.feed (bytes.get_data ());
+                if (newest != null) {
+                    show_line (newest);
+                    // Reading again at once would let a command that never stops take a whole
+                    // core. It waits on the full pipe meanwhile.
+                    Timeout.add (INTERVAL_MS, show_lines.callback);
+                    yield;
+                }
+            }
+            var rest = lines.finish ();
+            if (rest != null) {
+                show_line (rest);
+            }
+        }
+
+        private void show_line (string text) {
+            output = Output.parse (text);
+            updated ();
+        }
+
         // Runs something the user clicked. Returns when it has finished.
         // A list row's id arrives as $ISLAND_ID.
         public static async void act (string line, string? id = null) {
@@ -87,13 +118,7 @@ namespace Island {
                 launcher.set_child_setup (() => Posix.setsid ());
                 process = launcher.spawnv ({ "/bin/sh", "-c", line });
 
-                var reader = new DataInputStream (process.get_stdout_pipe ());
-                string? text;
-                while ((text = yield reader.read_line_utf8_async (
-                        Priority.DEFAULT, cancellable)) != null) {
-                    output = Output.parse (text);
-                    updated ();
-                }
+                yield show_lines (process.get_stdout_pipe (), cancellable);
                 yield process.wait_async (cancellable);
                 if (!process.get_successful ()) {
                     warning ("command failed: %s", line);

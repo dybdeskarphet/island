@@ -9,7 +9,7 @@ private void wait_ms (int milliseconds) {
 }
 
 private void test_runs_while_watched () {
-    var command = new Island.Command ("echo one; echo two", 0);
+    var command = new Island.Command ("echo one; sleep 0.3; echo two", 0);
     int updates = 0;
     command.updated.connect (() => updates++);
 
@@ -18,8 +18,18 @@ private void test_runs_while_watched () {
     assert (updates == 0);
 
     command.watch ();
-    wait_ms (300);
+    wait_ms (600);
     assert (updates == 2 && command.output.text == "two");
+    command.unwatch ();
+}
+
+private void test_flood_is_held_back () {
+    var command = new Island.Command ("yes", 0);
+    int updates = 0;
+    command.updated.connect (() => updates++);
+    command.watch ();
+    wait_ms (500);
+    assert (updates >= 2 && updates <= 7 && command.output.text == "y");
     command.unwatch ();
 }
 
@@ -47,6 +57,7 @@ private void test_stop_kills_the_group () {
 public int main (string[] args) {
     Test.init (ref args);
     Test.add_func ("/command/runs-while-watched", test_runs_while_watched);
+    Test.add_func ("/command/flood-is-held-back", test_flood_is_held_back);
     Test.add_func ("/command/stop-kills-the-group", test_stop_kills_the_group);
     return Test.run ();
 }

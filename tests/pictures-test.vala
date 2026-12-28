@@ -23,6 +23,9 @@ private void test_thumbnail () {
 
     assert (thumbnail.width == 96 && thumbnail.height == 96);
     assert (Island.Pictures.thumbnail ("/nowhere") == null);
+    // Neither is a regular file, so neither is opened.
+    assert (Island.Pictures.thumbnail ("/dev/zero") == null);
+    assert (Island.Pictures.thumbnail ("/") == null);
 }
 
 public int main (string[] args) {
