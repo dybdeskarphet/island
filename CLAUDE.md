@@ -27,7 +27,8 @@ Not used: AGS, Quickshell, libadwaita, any scripting runtime. Ask before adding 
 - Sliders are a thick pill with no handle.
 - Ready-made modules are written in `data/presets.json` with the same blocks users have, not as
   widgets in Vala. Live data comes from `source` providers in `src/providers/`.
-- The grid leaves no holes, like a phone's home screen: tiles pack in, then stretch into gaps.
+- The grid shows what the user wrote: tiles keep their size and order, and nothing moves or
+  stretches to fill a gap. Aligning them is the user's job.
 - The island's volume and brightness popups replace Avizo's. The user's niri keys run Avizo's
   `volumectl` and `lightctl`, so removing Avizo also means changing those binds.
 - Brightness is for the laptop screen only.
@@ -85,7 +86,7 @@ step with the code. `README.md` stays minimal.
 4. Everyday: volume, brightness, mic, media. Done.
 5. Notifications and do not disturb. Replaces mako. Done.
 6. The rest: network, Bluetooth, battery, system stats, tray, calendar, their alerts,
-   keybind actions, immersive mode. Replaces waybar.
+   keybind actions. Replaces waybar.
 7. Debugging and optimization.
 
 Finish and confirm a phase before starting the next.

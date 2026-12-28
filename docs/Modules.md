@@ -1,6 +1,9 @@
 The open island is a grid of square cells. Each module is a tile covering `"size": [columns, rows]`
-cells, and goes into the first free space. Where cells would stay empty, the tiles beside them
-stretch to fill them. Sliders only stretch along their length.
+cells. They are placed in the order of `expanded`, left to right and then down, and each keeps its
+size. Nothing is moved or stretched to fill a gap: if a row has two cells left and the next tile
+needs three, those two stay empty. Choose the order and the sizes so that your rows add up to
+`columns`. A hidden module, such as `media` with nothing playing, takes no cells, so the ones
+after it move up.
 
 Built in:
 

@@ -48,7 +48,6 @@ namespace Island {
             var places = arrange (out tiles);
             var rows = row_heights (tiles, places);
             spread (rows, tiles, places, height - extent (rows, 0, rows.length));
-            places = Layout.stretch (places, columns);
             int left = (width - span (columns)) / 2;
             for (int i = 0; i < tiles.length; i++) {
                 var place = places[i];
@@ -75,13 +74,7 @@ namespace Island {
                 var tile = child as Module;
                 if (tile != null && tile.visible) {
                     visible_tiles += tile;
-                    // A slim tile keeps its height, an upright slider its width.
-                    sizes += Placement () {
-                        width = tile.columns,
-                        height = tile.rows,
-                        fixed_width = tile.upright,
-                        fixed_height = tile.slim
-                    };
+                    sizes += Placement () { width = tile.columns, height = tile.rows };
                 }
             }
             tiles = visible_tiles;

@@ -20,8 +20,8 @@ namespace Island {
                     break;
                 case "slider":
                     block = new SliderModule (settings, rows > columns);
-                    block.upright = rows > columns;
-                    block.slim = !block.upright;
+                    // Lying down, it keeps its own height rather than a cell's.
+                    block.slim = rows <= columns;
                     break;
                 case "list":
                     block = new ListModule (settings);
