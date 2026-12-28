@@ -47,10 +47,16 @@ window.is-expanded .pill {
 
 /* One box for each module of the open island. */
 .tile {
-    padding: 4px;
+    /* The sides keep anything too long for a tile away from its edges. */
+    padding: 4px 8px;
     border-radius: 20px;
     background: alpha(@island_surface, 0.9);
     box-shadow: inset 0 0 0 1px @island_edge;
+}
+
+/* An icon beside its text is on a wide tile, which has room for more. */
+.tile > .content.horizontal {
+    padding: 0 6px;
 }
 
 .tile.clickable:hover {
@@ -149,10 +155,6 @@ window.is-expanded .pill {
 .buttons button {
     min-width: 30px;
     padding: 0 4px;
-}
-
-.tile.media {
-    padding: 4px 12px;
 }
 
 /* States, on sliders, tiles and popups alike. */
