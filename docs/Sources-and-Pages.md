@@ -20,11 +20,15 @@ Instead of `exec`, a module can take live data from the program itself with `sou
 | `temperature` | degrees Celsius, the same three | |
 
 `cpu`, `gpu`, `memory`, `temperature` and `disk` are read every few seconds, and only while shown
-or set to alert. The others send word of changes. Each takes:
+or set to alert. The others send word of changes, so nothing asks them.
+
+With the built-in settings, an island that is closed reads one thing: the temperature, for its
+alert. `"alert": false` on `temperature` ends that. The clock wakes once a minute, or once a
+second if its `format` shows seconds. Each takes:
 
 | Key | For | Meaning |
 |---|---|---|
-| `interval` | the polled ones | Seconds between readings |
+| `interval` | the polled ones | Seconds between readings. `temperature` 10; `cpu`, `gpu`, `processes` 3; `memory`, `sensors` 5; `disk`, `mounts` 60 |
 | `warning`, `critical` | those and `battery` | Where the levels start. For the battery, percent left |
 | `sensor` | `temperature` | Required: a driver's name as in `/sys/class/hwmon/*/name`, such as `k10temp` or `coretemp`, or a file in thousandths of a degree |
 | `path` | `disk`, `gpu` | The filesystem, or the file holding the card's percentage |

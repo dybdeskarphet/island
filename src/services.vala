@@ -102,7 +102,8 @@ namespace Island {
                 case "memory":
                     return new MemoryProvider (seconds (settings, 5), level (settings, 80, 92));
                 case "temperature":
-                    return new TemperatureProvider (seconds (settings, 5),
+                    // Its alert has it read all the time, the only such reading by default.
+                    return new TemperatureProvider (seconds (settings, 10),
                         level (settings, 85, 95), settings.text ("sensor"));
                 case "disk":
                     return new DiskProvider (seconds (settings, 60), level (settings, 85, 95),
