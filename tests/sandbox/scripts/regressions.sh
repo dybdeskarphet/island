@@ -53,6 +53,40 @@ write_config '{"modules": {"date": {"format": "%A %e %B %Y, and then some more w
 sleep 2; island toggle; sleep 1.5; shot long-date; island toggle; sleep 1
 check_log
 
+# While the pill moves, what is in it keeps its size. Squeezed into it, the open island showed a
+# scrollbar while opening, and the clock wrapped while closing. A slow spring holds both long
+# enough to see, and loud colours make them findable.
+cat > "$WORK/config/style.css" <<'CSS'
+scrollbar slider { background: #ff00ff; min-width: 6px; min-height: 6px; }
+.idle .clock label { color: #00ff00; }
+CSS
+write_config '{"idle": ["workspaces", "clock"], "expanded": ["clock", "date", "volume",
+"brightness"], "auto-hide": false, "close-delay-ms": 0,
+"animation": {"stiffness": 4, "damping": 3}}'
+# Leaves only one colour of a picture, in white.
+only(){ magick "$WORK/$1.png" -fuzz 30% -fill black +opaque "$2" -fill white -opaque "$2" "${@:3}"; }
+count(){ only "$1" "$2" -format '%[fx:round(mean*w*h)]' info:; }
+sleep 3; move 640 25; click
+for i in 1 2 3 4 5 6; do
+    move $((634 + i % 2 * 12)) 28
+    shot "opening$i"
+    [ "$(count "opening$i" '#ff00ff')" -lt 40 ] || fail "a scrollbar showed (opening$i.png)"
+done
+sleep 4; island toggle
+seen=0
+for i in $(seq 1 14); do
+    shot "closing$i"
+    [ "$(count "closing$i" '#00ff00')" -gt 20 ] || continue
+    seen=1
+    # One line of the pill's text is under 20 pixels tall, two are over 30.
+    tall=$(only "closing$i" '#00ff00' -trim -format '%h' info:)
+    [ "$tall" -lt 26 ] || fail "the clock wrapped, $tall pixels tall (closing$i.png)"
+done
+[ "$seen" = 1 ] || fail "the closing clock was never seen"
+# Emptied rather than removed: the looks below are the usual ones again.
+: > "$WORK/config/style.css"
+check_log
+
 # A config.json that could not be read at startup also lost the built-in modules.
 island quit; sleep 1
 echo '{ broken' > "$WORK/config/config.json"

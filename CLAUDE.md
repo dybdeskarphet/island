@@ -97,6 +97,8 @@ The docs are `docs/`, published as the GitHub wiki by `wiki.yml`. Keep them in s
 
 ## Traps found so far
 
+- `Gtk.Overlay` squeezes a child into its own size. The pill places its contents itself, or they
+  change their layout on every frame of the animation: labels wrap and scrollers show a bar.
 - A window that draws nothing is never mapped by GTK, so it gets no pointer events.
 - A lambda that captures a local or a parameter keeps its object alive. Connect long-lived
   objects with methods and fields, disconnect them in an explicit teardown, and stress test

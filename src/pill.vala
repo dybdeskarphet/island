@@ -65,6 +65,7 @@ namespace Island {
             widget.halign = Gtk.Align.CENTER;
             widget.valign = Gtk.Align.START;
             widget.add_css_class ("pill");
+            widget.get_child_position.connect (place);
         }
 
         // Put on the window, so style.css can treat each state differently.
@@ -162,6 +163,20 @@ namespace Island {
                 default:
                     return idle_content;
             }
+        }
+
+        // The contents keep their own size while the pill moves, and its edges cut off the rest.
+        // Left to the overlay they are squeezed into it, where a label wraps and the scroller
+        // thinks it has something to scroll.
+        private bool place (Gtk.Widget incoming, out Gdk.Rectangle area) {
+            int natural_width, natural_height;
+            natural_size (incoming, out natural_width, out natural_height);
+            // The open island hangs from the top, so a page doesn't slide as the pill grows.
+            int top = incoming.valign == Gtk.Align.START
+                ? 0 : (widget.get_height () - natural_height) / 2;
+            area = { (widget.get_width () - natural_width) / 2, top,
+                natural_width, natural_height };
+            return true;
         }
 
         private static void natural_size (Gtk.Widget widget, out int width, out int height) {
