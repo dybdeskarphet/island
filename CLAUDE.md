@@ -120,6 +120,7 @@ Finish and confirm a phase before starting the next.
 - CSS `backdrop-filter` makes GTK blur in software too, four times the animation CPU. The blur is
   requested directly instead, with GTK's own use of the protocol switched off.
 - PSS depends on what else maps the same libraries. Compare builds in one run, or use RSS.
+- A D-Bus object registered by a source outlives a config reload unless `stop ()` removes it.
 - `wtype` must talk to the nested niri. Through the outer sway its keys arrive wrong: Return
   came through as Escape.
 - The sandbox hides the user's theme, icons and pictures. Measure memory with their settings.

@@ -28,6 +28,8 @@ namespace Island {
         private DBusObjectManagerClient? manager = null;
         private DBusProxy? device = null;
         private DBusProxy? station = null;
+        private uint registration = 0;
+        private bool stopped = false;
 
         public bool present {
             get { return device != null; }
@@ -45,7 +47,11 @@ namespace Island {
             try {
                 manager = yield new DBusObjectManagerClient.for_bus (BusType.SYSTEM,
                     DBusObjectManagerClientFlags.DO_NOT_AUTO_START, NAME, "/", null);
-                manager.connection.register_object (AGENT_PATH, agent);
+                // A reload may have come while waiting.
+                if (stopped) {
+                    return;
+                }
+                registration = manager.connection.register_object (AGENT_PATH, agent);
             } catch (Error error) {
                 warning ("wifi: %s", error.message);
                 return;
@@ -57,6 +63,18 @@ namespace Island {
             manager.interface_proxy_properties_changed.connect (on_properties_changed);
             manager.notify["name-owner"].connect (on_owner_changed);
             on_owner_changed ();
+        }
+
+        // The agent's path must be free again for the island that follows a config reload.
+        public void stop () {
+            stopped = true;
+            if (registration == 0) {
+                return;
+            }
+            call.begin ("/net/connman/iwd", "net.connman.iwd.AgentManager", "UnregisterAgent",
+                new Variant ("(o)", AGENT_PATH));
+            manager.connection.unregister_object (registration);
+            registration = 0;
         }
 
         // The networks in range, strongest and most likely first, as iwd orders them.

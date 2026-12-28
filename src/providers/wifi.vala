@@ -26,6 +26,7 @@ namespace Island {
         private uint patience = 0;
         private uint subscription = 0;
         private DBusConnection? bus = null;
+        private bool stopped = false;
 
         public WifiProvider () {
             iwd.changed.connect (on_changed);
@@ -60,6 +61,8 @@ namespace Island {
 
         public override void stop () {
             answer (null);
+            stopped = true;
+            iwd.stop ();
             if (settle != 0) {
                 Source.remove (settle);
                 settle = 0;
@@ -99,6 +102,9 @@ namespace Island {
             cables = Wired.connected ();
             try {
                 bus = yield Bus.get (BusType.SYSTEM);
+                if (stopped) {
+                    return;
+                }
                 subscription = bus.signal_subscribe ("org.freedesktop.network1",
                     "org.freedesktop.DBus.Properties", "PropertiesChanged", null, null,
                     DBusSignalFlags.NONE, on_link_changed);
