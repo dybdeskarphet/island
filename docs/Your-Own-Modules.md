@@ -11,6 +11,7 @@ by the field of that name in its JSON.
   commands, or `"hidden": true`.
 - `icons` is a list from empty to full, picked by the value between `min` and `max`.
 - `parts` orders the card, by default `["icon", "bar", "text", "buttons"]`. Leave one out to drop it.
+  `meter` in place of `bar` puts the bar under the text instead of beside it.
 - `wrap` is how many lines the subtitle may take.
 - `buttons` is a list of small buttons. Each has an `icon` or `title`, may have `states`, and runs
   `on-click` or asks the source for `action`.

@@ -13,7 +13,7 @@ with it, and while the island is open popups appear under the tiles.
 | `enabled` | `true` | `false` leaves notifications to another daemon (from the next start) |
 | `title`, `subtitle`, `note` | `{summary}`, `{body}`, `{app}` | May also use `{time}`. The note sits at the end of the first line |
 | `icon` | a bell | Used when the notification brings no picture or app icon |
-| `parts`, `wrap` | icon, text, bar, buttons; `2` | As for popups |
+| `parts`, `wrap` | icon, text, meter, buttons; `2` | As for popups. `meter` is the progress bar, under the text |
 | `buttons-position` | `below` | `beside` puts the action buttons next to the text |
 | `buttons-shown` | `on-click` | A click unfolds the action buttons, with an Open button for the default action. Without any, a click dismisses. `always` shows them and a click runs the default action |
 | `duration-ms` | `5000` | How long popups stay when the application asks for no time |

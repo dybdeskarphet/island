@@ -1,10 +1,11 @@
 # A picture of each state the island can be in, for looking over changes to the style.
-start_island '{"modules":{"heat":{"exec":"echo {\\\"text\\\":\\\"92°C\\\",\\\"class\\\":\\\"critical\\\",\\\"alert\\\":true}"}}}'
+echo '{"text": "92°C", "class": "critical", "alert": true}' > "$WORK/heat"
+start_island "{\"modules\": {\"heat\": {\"alert\": true, \"exec\": \"cat $WORK/heat\"}}}"
 top="180,0 660x200"
 all="150,0 720x660"
 shot alert-popup "$top"
 sleep 5
-shot closed "$top"
+shot closed-with-alert "$top"
 wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.35; sleep 0.7; shot popup-volume "$top"; sleep 2
 wpctl set-mute @DEFAULT_AUDIO_SINK@ 1; sleep 0.7; shot popup-muted "$top"; sleep 2
 notify-send -a Mail -A default=Open -A reply=Reply -A later=Later \

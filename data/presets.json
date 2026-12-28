@@ -370,7 +370,7 @@
     "parts": [
       "icon",
       "text",
-      "bar",
+      "meter",
       "buttons"
     ],
     "note": "{app}",
@@ -413,6 +413,7 @@
       }
     ],
     "title": "Notifications",
+    "row": {"parts": ["icon", "text", "meter", "buttons"]},
     "buttons-position": "below"
   },
   "dnd": {
