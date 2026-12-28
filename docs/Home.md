@@ -1,14 +1,23 @@
-<img src="https://raw.githubusercontent.com/dybdeskarphet/island/main/assets/logo.png" width="335" alt="Island">
+<img src="https://github.com/dybdeskarphet/island/raw/main/assets/logo.png" width="335" alt="Island">
 
 A Dynamic Island style bar for niri: a small pill at the top of the screen that opens into a grid
-of modules.
+of modules. It is also a notification daemon. What it looks like is in the
+[preview](https://github.com/dybdeskarphet/island#readme).
 
-- [Installation](Installation): try it, or add it with Home Manager
+**Getting started**
+
+- [Installation](Installation): packages, Nix and what else you need
 - [Commands](Commands): the `island` command and keybinds
+
+**Making it yours**
+
 - [Configuration](Configuration): every setting of `config.json`
 - [Modules](Modules): what comes built in
 - [Your own modules](Your-Own-Modules): tiles, sliders and lists from your commands
-- [Sources and pages](Sources-and-Pages): live data, and the pages behind the tiles
+- [Popups and alerts](Popups-and-Alerts): be told when something is wrong
+- [Styling](Styling): colours, CSS and blur
+
+**Reference**
+
+- [Sources and pages](Sources-and-Pages): the live data built in, and the pages behind the tiles
 - [Notifications](Notifications)
-- [Popups and alerts](Popups-and-Alerts)
-- [Styling](Styling): CSS, blur and class names

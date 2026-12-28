@@ -69,6 +69,12 @@ Not used: AGS, Quickshell, libadwaita, any scripting runtime. Ask before adding 
 `meson.build` finds the sources and tests by itself, and `programs.island.settings` is freeform:
 keep it that way. `flake.nix` should only change with a dependency.
 
+## Releases
+
+Versions are SemVer, kept in `VERSION` alone. To release: change it, add a section to
+`CHANGELOG.md`, and push a `v<version>` tag, which makes the workflow build the Arch, Debian and
+Fedora packages with `packaging/build.sh` and publish them. Only when the user asks.
+
 ## Docs
 
 The docs are `docs/`, published as the GitHub wiki by `.github/workflows/wiki.yml`. Keep them in
