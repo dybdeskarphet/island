@@ -199,7 +199,8 @@ under the row. For example, to end a program from the processor page:
 ```
 
 Wi-Fi needs [iwd](https://iwd.wiki.kernel.org), not NetworkManager, and that you may talk to it
-(on NixOS, the `wheel` group). Right-click a saved network to forget it. Networks that need a
+(on NixOS, the `wheel` group). Right-click a saved network to forget it. A password field closes with its Cancel button,
+Escape, choosing another network or leaving the page. Networks that need a
 login name (802.1X) have to be set up with `iwctl` first.
 
 Pairing from the island works for what needs no code, such as headphones and mice. For a keyboard

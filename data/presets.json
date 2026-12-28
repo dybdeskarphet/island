@@ -59,7 +59,11 @@
         "enterprise": {"subtitle": "Set this one up with iwctl"},
         "connecting": {"subtitle": "Connecting…", "class": "busy"},
         "disconnecting": {"subtitle": "Disconnecting…", "class": "busy"},
-        "password": {"input": "Password", "secret": true},
+        "password": {
+          "input": "Password",
+          "secret": true,
+          "buttons": [{"title": "Cancel", "action": "cancel"}]
+        },
         "rejected": {"subtitle": "Couldn't connect", "class": "failed"},
         "failed": {
           "subtitle": "Couldn't connect",

@@ -6,6 +6,8 @@ namespace Island {
         public signal void dismissed ();
         public signal void button_picked (Settings button);
         public signal void entered (string text);
+        // Typing was given up with Escape.
+        public signal void cancelled ();
         // Its buttons were unfolded or folded away.
         public signal void folded (bool away);
 
@@ -74,9 +76,23 @@ namespace Island {
                 widget = entry;
             }
             widget.add_css_class ("field");
+            var keys = new Gtk.EventControllerKey ();
+            // Before the island, which takes Escape to mean the whole page.
+            keys.propagation_phase = Gtk.PropagationPhase.CAPTURE;
+            keys.key_pressed.connect (on_field_key);
+            widget.add_controller (keys);
             // Ready to type as soon as it appears.
             widget.map.connect (focus_field);
             return widget;
+        }
+
+        private bool on_field_key (Gtk.EventControllerKey keys, uint key, uint code,
+            Gdk.ModifierType held) {
+            if (key != Gdk.Key.Escape) {
+                return false;
+            }
+            cancelled ();
+            return true;
         }
 
         private void focus_field (Gtk.Widget widget) {

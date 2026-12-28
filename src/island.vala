@@ -230,9 +230,11 @@ namespace Island {
             focus_handler = niri.focus_moved.connect (collapse);
         }
 
-        // Someone typing a password may well have pushed the pointer out of the way.
+        // Someone typing a password may well have pushed the pointer out of the way. A field
+        // with nothing in it yet doesn't hold the island open.
         private void collapse_unless_typing () {
-            if (!(get_focus () is Gtk.Editable)) {
+            var field = get_focus () as Gtk.Editable;
+            if (field == null || field.text == "") {
                 collapse ();
             }
         }

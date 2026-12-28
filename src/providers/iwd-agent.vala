@@ -45,8 +45,8 @@ namespace Island {
             answer = password;
             var waiting = (owned) resume;
             resume = null;
-            // Resumed from the main loop, so that the answer is in place when the call returns.
-            Idle.add ((owned) waiting);
+            // At once, so that iwd hears it before anything that is asked of it next.
+            waiting ();
         }
     }
 }

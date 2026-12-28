@@ -16,6 +16,8 @@ namespace Island {
         // The row waiting for a password, kept unchanged so that typing isn't interrupted.
         private Json.Object? asking = null;
         private string asking_path = "";
+        // Networks whose question was closed, whose failing to connect is therefore no news.
+        private GenericSet<string> given_up = new GenericSet<string> (str_hash, str_equal);
         private string[] cables = {};
         private string? network = null;
         private string event_network = "";
@@ -47,6 +49,9 @@ namespace Island {
                     scan.begin ();
                 }
                 on_changed ();
+            } else if (action == "cancel" || action == "hidden") {
+                // Nobody can answer a question on a page that was left.
+                cancel_question ();
             } else if (action == "pick" || action == "forget") {
                 use.begin (id, action == "forget");
             }
@@ -144,15 +149,19 @@ namespace Island {
                 if (network.path != path) {
                     continue;
                 }
+                // iwd asks one thing at a time, so another network would wait behind an open
+                // question for ever. A second click on the row that asks only closes it.
+                bool asked = path == asking_path;
+                cancel_question ();
+                if (asked && !forget) {
+                    return;
+                }
                 try {
                     if (forget) {
                         if (network.saved != "") {
                             doing.remove (path);
                             yield iwd.forget (network.saved);
                         }
-                    } else if (path == asking_path) {
-                        // A second click on the row that asks closes the question.
-                        answer (null);
                     } else if (network.connected) {
                         note (path, "disconnecting");
                         yield iwd.disconnect_network ();
@@ -168,7 +177,8 @@ namespace Island {
                     }
                 } catch (Error error) {
                     // Giving up on a password is no failure.
-                    if ("Abort" in error.message || "Canceled" in error.message) {
+                    if (given_up.remove (path) || "Abort" in error.message
+                        || "Canceled" in error.message) {
                         doing.remove (path);
                     } else {
                         warning ("wifi: %s", error.message);
@@ -200,6 +210,15 @@ namespace Island {
             iwd.agent.finish (null);
         }
 
+        private void cancel_question () {
+            if (asking_path == "") {
+                return;
+            }
+            given_up.add (asking_path);
+            doing.remove (asking_path);
+            answer (null);
+        }
+
         private void answer (string? password) {
             if (patience != 0) {
                 Source.remove (patience);
@@ -213,12 +232,12 @@ namespace Island {
 
         private bool on_patience_over () {
             patience = 0;
-            answer (null);
+            cancel_question ();
             return Source.REMOVE;
         }
 
         private void on_password_withdrawn () {
-            answer (null);
+            cancel_question ();
         }
 
         private void note (string path, string status) {

@@ -191,6 +191,7 @@ namespace Island {
             row.dismissed.connect (on_dismissed);
             row.button_picked.connect (on_button);
             row.entered.connect (on_entered);
+            row.cancelled.connect (on_cancelled);
             row.folded.connect (on_folded);
             return row;
         }
@@ -230,6 +231,12 @@ namespace Island {
             }
         }
 
+        private void on_cancelled (ListRow row) {
+            if (source != null) {
+                source.run ("cancel", row.id);
+            }
+        }
+
         private void on_folded (ListRow row, bool away) {
             if (away) {
                 unfolded.remove (row.id);
@@ -242,6 +249,10 @@ namespace Island {
         protected override void shown_changed () {
             base.shown_changed ();
             tell_shown ();
+            // Only on leaving: the same source may have a list on another screen.
+            if (!shown && source != null) {
+                source.run ("hidden");
+            }
         }
 
         // Lets a source know its rows are on screen, so it can count them as read.
