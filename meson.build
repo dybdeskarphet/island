@@ -100,6 +100,7 @@ executable(
     'src/providers/bluetooth.vala',
     'src/providers/bluez.vala',
     'src/providers/cpu.vala',
+    'src/providers/day.vala',
     'src/providers/disk.vala',
     'src/providers/gpu.vala',
     'src/providers/iwd.vala',

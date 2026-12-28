@@ -25,8 +25,10 @@ namespace Island {
         // Nothing has arrived yet, so there is nothing to size a page by.
         private bool has_rows = false;
 
-        public ListModule (Settings settings) {
+        // A list that is part of another module is given its source here.
+        public ListModule (Settings settings, Provider? provider = null) {
             this.settings = settings;
+            source = provider;
             content.add_css_class ("list-content");
             content.hexpand = true;
 

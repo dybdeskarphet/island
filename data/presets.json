@@ -244,6 +244,7 @@
       }
     }
   },
+  "calendar": {"empty": "Nothing planned"},
   "mic-use": {
     "source": "mic-use",
     "title": "Mic use",

@@ -527,10 +527,42 @@ window.is-expanded .pill {
     color: @island_foreground;
 }
 
+.calendar calendar > header {
+    border: none;
+}
+
+/* A day that has something on it. */
+.calendar calendar > grid > label.day-number:checked {
+    background: transparent;
+    color: @island_accent;
+    font-weight: bold;
+}
+
+.calendar calendar > grid > label.day-number:checked:selected {
+    background: @island_accent;
+    color: @island_background;
+}
+
 .calendar calendar > grid > label:selected {
     border-radius: 10px;
     background: @island_accent;
     color: @island_background;
+}
+
+/* Today, without the theme's underline, and no ring round a clicked day. */
+.calendar calendar > grid > label.day-number.today {
+    border: none;
+    box-shadow: none;
+    background: @island_surface_hover;
+    border-radius: 10px;
+}
+
+.calendar calendar > grid > label.day-number.today:selected {
+    background: @island_accent;
+}
+
+.calendar calendar > grid > label:focus {
+    outline: none;
 }
 
 .warning,

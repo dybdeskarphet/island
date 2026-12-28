@@ -59,3 +59,21 @@ Any module takes these under `modules.<name>`:
   whatever `fill-pages` says
 - `format`: for `clock` and `date`, a time format such as `%H:%M`
 - `max-chars`: for `title`, the longest it may be in the closed pill
+
+## Calendar events
+
+Give `calendar` a command and it marks the days that have events and lists those of the day you
+pick. Nothing runs while the calendar is closed.
+
+```json
+"calendar": { "exec": "~/bin/events.sh", "empty": "Nothing planned" }
+```
+
+The command prints one line of JSON with a row for each event:
+
+```json
+{"items": [{"date": "2026-12-31", "title": "Dinner", "subtitle": "19:00"}]}
+```
+
+A row takes what any list row does, such as `icon` and `buttons`, and the module takes a list's
+`row`, `on-click` and `max-height`.

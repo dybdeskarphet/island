@@ -3,7 +3,7 @@ namespace Island {
     public class ModuleFactory : Object {
         public static Module? create (string name, Services services, string output) {
             var settings = services.config.modules.lookup (name);
-            var module = create_builtin (name, settings, services.niri, output);
+            var module = create_builtin (name, settings, services, output);
             if (module == null) {
                 if (settings == null) {
                     warning ("config: unknown module \"%s\"", name);
@@ -18,8 +18,9 @@ namespace Island {
             return module;
         }
 
-        private static Module? create_builtin (string name, Settings? settings, Niri niri,
+        private static Module? create_builtin (string name, Settings? settings, Services services,
             string output) {
+            var niri = services.niri;
             Module module;
             int columns = 2;
             int rows = 1;
@@ -45,7 +46,8 @@ namespace Island {
                     module.slim = true;
                     break;
                 case "calendar":
-                    module = new CalendarModule ();
+                    module = new CalendarModule (settings,
+                        settings != null ? services.source (name, settings) : null);
                     columns = Module.FULL_WIDTH;
                     module.slim = true;
                     break;

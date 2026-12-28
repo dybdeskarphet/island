@@ -1,8 +1,9 @@
 // The ready-made modules of data/presets.json, which the user's config can change.
 namespace Island {
     public class Presets {
-        // A user's module with its own "exec" or "source" is a new one, so the preset is dropped.
-        // Otherwise the user's keys are laid over the preset's, however deep.
+        // The user's keys are laid over the preset's, however deep. But a module with its own
+        // "exec" or "source" is a new one, and drops a preset that reads something else. A preset
+        // that reads nothing, as the calendar's, is only words and looks.
         public static void apply (HashTable<string, Settings> modules, string json) {
             var parser = new Json.Parser ();
             try {
@@ -17,7 +18,8 @@ namespace Island {
                 var preset = presets.child (name);
                 if (user == null) {
                     modules.insert (name, preset);
-                } else if (!user.has ("exec") && !user.has ("source")) {
+                } else if ((!preset.has ("source") && !preset.has ("exec"))
+                    || (!user.has ("exec") && !user.has ("source"))) {
                     modules.insert (name, preset.extended_by (user));
                 }
             }

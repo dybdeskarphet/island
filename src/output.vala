@@ -41,6 +41,13 @@ namespace Island {
             return result;
         }
 
+        // A copy with other rows.
+        public Output with_items (Settings[] rows) {
+            var result = restated (alert, classes, null);
+            result.items = rows;
+            return result;
+        }
+
         // What a module's "states" say about this output, if anything.
         public Settings? state_of (Settings settings) {
             var states = settings.child ("states");

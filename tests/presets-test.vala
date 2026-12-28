@@ -2,6 +2,7 @@
 private const string PRESETS = """{
     "volume": {"type": "slider", "source": "volume", "icon": "v"},
     "mic": {"source": "microphone", "action": "toggle"},
+    "days": {"empty": "Nothing planned"},
     "net": {"source": "wifi", "buttons": [{"title": "a"}, {"title": "b"}],
         "row": {"states": {"busy": {"subtitle": "Wait", "class": "busy"},
             "off": {"title": "Off"}}}}
@@ -21,6 +22,13 @@ private HashTable<string, Island.Settings> apply (string json) {
     }
     Island.Presets.apply (modules, PRESETS);
     return modules;
+}
+
+private void test_words_only_preset_stays () {
+    var days = apply ("{\"days\": {\"exec\": \"events\"}}").lookup ("days");
+
+    assert (days.text ("empty") == "Nothing planned");
+    assert (days.text ("exec") == "events");
 }
 
 private void test_adds_presets () {
@@ -64,5 +72,6 @@ public int main (string[] args) {
     Test.add_func ("/presets/user-keys-win", test_user_keys_win);
     Test.add_func ("/presets/one-word", test_one_word_deep_inside);
     Test.add_func ("/presets/own-command", test_own_command_replaces_preset);
+    Test.add_func ("/presets/words-only", test_words_only_preset_stays);
     return Test.run ();
 }
