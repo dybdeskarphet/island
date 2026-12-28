@@ -22,7 +22,7 @@ namespace Island {
         public static bool covers (Gtk.Widget area, double x, double y) {
             var widget = area.pick (x, y, Gtk.PickFlags.DEFAULT);
             while (widget != null && widget != area) {
-                if (widget is Gtk.Button) {
+                if (widget is Gtk.Button || widget is Gtk.Editable) {
                     return true;
                 }
                 widget = widget.parent;
@@ -53,18 +53,53 @@ namespace Island {
             show_output (output);
         }
 
-        // Icons can follow the state, like play and pause.
+        // Icon, title and class can follow the source's state, like play and pause. With
+        // "state-from" they follow another thing it reports instead.
         public void show_output (Output? next) {
             output = next;
             for (int i = 0; i < entries.length; i++) {
                 var content = widgets[i].child;
                 var icon = (Icon) content.get_first_child ();
                 var label = (Gtk.Label) content.get_last_child ();
-                var state = output != null ? output.state_of (entries[i]) : null;
+                var state = state_of (entries[i]);
                 icon.show_icon (state != null && state.has ("icon")
                     ? state.text ("icon") : entries[i].text ("icon"));
-                label.label = entries[i].text ("title");
+                label.label = state != null && state.has ("title")
+                    ? state.text ("title") : entries[i].text ("title");
                 label.visible = label.label != "";
+                restyle (widgets[i], entries[i], state);
+            }
+        }
+
+        private Settings? state_of (Settings entry) {
+            if (output == null) {
+                return null;
+            }
+            var from = entry.text ("state-from");
+            if (from == "") {
+                return output.state_of (entry);
+            }
+            var states = entry.child ("states");
+            var name = output.field (from);
+            return states != null && name != null ? states.child_if_object (name) : null;
+        }
+
+        private static void restyle (Gtk.Button button, Settings entry, Settings? state) {
+            var states = entry.child ("states");
+            if (states != null) {
+                foreach (unowned string name in states.keys ()) {
+                    var other = states.child_if_object (name);
+                    if (other != null) {
+                        foreach (unowned string css_class in other.classes ()) {
+                            button.remove_css_class (css_class);
+                        }
+                    }
+                }
+            }
+            if (state != null) {
+                foreach (unowned string css_class in state.classes ()) {
+                    button.add_css_class (css_class);
+                }
             }
         }
 

@@ -22,6 +22,9 @@ namespace Island {
         // A tile, button or list row was clicked.
         public virtual void run (string action, string id = "") {}
 
+        // Text was typed into a list row.
+        public virtual void enter (string id, string text) {}
+
         // Tells the modules about a new state, given the same way a command would print it.
         protected void publish (Json.Object state) {
             var node = new Json.Node (Json.NodeType.OBJECT);

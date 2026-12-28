@@ -86,6 +86,12 @@ namespace Island {
             yield call (adapter_path (), ADAPTER, on ? "StartDiscovery" : "StopDiscovery");
         }
 
+        // Unpairs it and drops it from the list.
+        public async void remove (string path) throws Error {
+            yield call (adapter_path (), ADAPTER, "RemoveDevice",
+                new Variant ("(o)", path));
+        }
+
         public async void connect_device (string path) throws Error {
             yield call (path, DEVICE, "Connect");
         }

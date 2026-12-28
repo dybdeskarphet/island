@@ -87,6 +87,7 @@ executable(
     'src/modules/clock.vala',
     'src/modules/custom.vala',
     'src/modules/list.vala',
+    'src/modules/row.vala',
     'src/modules/module.vala',
     'src/modules/slider.vala',
     'src/modules/title.vala',

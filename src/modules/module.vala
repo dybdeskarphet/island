@@ -148,7 +148,7 @@ namespace Island {
 
         protected void run_action (string line) {
             if (line != "") {
-                Command.act.begin (line, null, (source, result) => refresh ());
+                Command.act.begin (line, null, null, (source, result) => refresh ());
             }
         }
 

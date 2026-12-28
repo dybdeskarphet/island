@@ -64,19 +64,26 @@ namespace Island {
             title.hexpand = true;
             heading.add_css_class ("title-row");
             heading.append (title);
-            heading.append (note);
             text.append (heading);
             text.append (subtitle);
             text.valign = Gtk.Align.CENTER;
 
             foreach (unowned string part in parts) {
                 var widget = part_named (part);
-                if (widget == buttons && buttons_below) {
+                if (part == "meter") {
+                    // The bar under the text, across its whole width.
+                    bar.add_css_class ("meter");
+                    text.append (bar);
+                } else if (widget == buttons && buttons_below) {
                     buttons.halign = Gtk.Align.START;
                     text.append (buttons);
                 } else if (widget != null && widget.parent == null) {
                     append (widget);
                 }
+            }
+            // Unless "parts" gives it a place of its own, the note ends the first line.
+            if (note.parent == null) {
+                heading.append (note);
             }
         }
 
@@ -166,13 +173,17 @@ namespace Island {
                 case "icon":
                     return symbol;
                 case "bar":
+                case "meter":
                     return bar;
+                case "note":
+                    return note;
                 case "text":
                     return text;
                 case "buttons":
                     return buttons;
                 default:
-                    warning ("config: \"parts\" takes icon, bar, text and buttons, not \"%s\"",
+                    warning (
+                        "config: \"parts\" doesn't know \"%s\"",
                         part);
                     return null;
             }

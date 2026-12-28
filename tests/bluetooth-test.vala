@@ -19,18 +19,20 @@ private void test_rows () {
     devices.append (headset);
     devices.append (device ("Apple", false, false));
     var doing = new HashTable<string, string> (str_hash, str_equal);
-    doing.insert ("/dev/zebra", "Pairing…");
+    doing.insert ("/dev/zebra", "pairing");
 
     var rows = Island.BluetoothProvider.rows (devices, doing);
     assert (rows.get_length () == 4);
     var first = rows.get_object_element (0);
     assert (first.get_string_member ("title") == "Headset");
-    assert (first.get_string_member ("subtitle") == "Connected · 80%");
-    assert (first.get_string_member ("state") == "audio-headset");
+    assert (first.get_string_member ("note") == "80%");
+    assert (first.get_string_member ("kind") == "audio-headset");
+    assert (first.get_string_member ("state") == "connected");
+    assert (first.get_string_member ("section") == "connected");
     assert (first.get_boolean_member ("active"));
     assert (rows.get_object_element (1).get_string_member ("title") == "mouse");
     assert (rows.get_object_element (2).get_string_member ("title") == "Apple");
-    assert (rows.get_object_element (3).get_string_member ("subtitle") == "Pairing…");
+    assert (rows.get_object_element (3).get_string_member ("state") == "pairing");
 }
 
 public int main (string[] args) {

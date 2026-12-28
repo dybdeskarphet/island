@@ -63,8 +63,26 @@ private void test_states_become_classes () {
     assert (view ("""{"states": {"off": {"hidden": true}}}""", "off").hidden);
 }
 
+private void test_rows () {
+    var item = settings ("""{"id": "a", "kind": "mouse", "state": "saved", "title": "{x} Mouse",
+        "note": "80%"}""");
+    var row = settings ("""{"note": "{note} left", "kinds": {"default": {"icon": "?"},
+        "mouse": {"icon": "M"}}, "states": {"saved": {"subtitle": "Saved", "class": "old",
+        "buttons-shown": "on-right-click"}}}""");
+    var view = Island.View.of_row (item, row);
+    // A name is shown as it is, even if it looks like a template.
+    assert (view.title == "{x} Mouse");
+    assert (view.icon == "M");
+    assert (view.note == "80% left");
+    assert (view.subtitle == "Saved");
+    assert (view.buttons_shown == "on-right-click");
+    assert ("old" in view.classes);
+    assert (view.value < 0);
+}
+
 public int main (string[] args) {
     Test.init (ref args);
+    Test.add_func ("/view/rows", test_rows);
     Test.add_func ("/view/templates", test_templates);
     Test.add_func ("/view/precedence", test_order_of_precedence);
     Test.add_func ("/view/plain-command", test_plain_command_shows_its_text);

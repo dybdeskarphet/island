@@ -7,6 +7,8 @@
 @define-color island_warning #fdd663;
 @define-color island_surface #24242b;
 @define-color island_surface_hover #32323b;
+/* The island itself. Lower the number to see more of what is behind it. */
+@define-color island_panel alpha(@island_background, 0.94);
 /* The faint line around modules. */
 @define-color island_edge alpha(@island_foreground, 0.08);
 
@@ -15,10 +17,10 @@ window.island {
 }
 
 /* Slightly see-through, with what is behind it blurred where the compositor can (see "blur" in
-   config.json; keep its corner sizes in step with border-radius). A solid background should stay
-   at alpha 0.99, or niri leaves a hairline under the island at fractional scales. */
+   config.json; keep its corner sizes in step with border-radius). Keep island_panel at alpha
+   0.99 or less, or niri leaves a hairline under the island at fractional scales. */
 .pill {
-    background: alpha(@island_background, 0.78);
+    background: @island_panel;
     color: @island_foreground;
     border-radius: 18px;
 }
@@ -44,12 +46,12 @@ window.is-expanded .pill {
 .tile {
     padding: 4px;
     border-radius: 20px;
-    background: alpha(@island_surface, 0.65);
+    background: alpha(@island_surface, 0.9);
     box-shadow: inset 0 0 0 1px @island_edge;
 }
 
 .tile.clickable:hover {
-    background: alpha(@island_surface_hover, 0.75);
+    background: alpha(@island_surface_hover, 0.95);
 }
 
 .tile.clickable:active {
@@ -97,7 +99,7 @@ window.is-expanded .pill {
     min-height: 48px;
     min-width: 48px;
     border-radius: 24px;
-    background: alpha(@island_surface, 0.65);
+    background: alpha(@island_surface, 0.9);
     box-shadow: inset 0 0 0 1px @island_edge;
 }
 
@@ -193,17 +195,6 @@ window.is-expanded .pill {
     padding: 0 4px;
 }
 
-.list-header button {
-    background: alpha(@island_surface, 0.65);
-    border-radius: 12px;
-    padding: 2px 12px;
-    font-size: 11px;
-}
-
-.list-header button:hover {
-    background: @island_surface_hover;
-}
-
 /* The scrollbar of a long list. */
 .pill scrollbar,
 .pill scrollbar trough {
@@ -224,12 +215,12 @@ window.is-expanded .pill {
     min-height: 40px;
     padding: 8px 10px;
     border-radius: 16px;
-    background: alpha(@island_surface, 0.65);
+    background: alpha(@island_surface, 0.9);
     box-shadow: inset 0 0 0 1px @island_edge;
 }
 
 .entry:hover {
-    background: alpha(@island_surface_hover, 0.75);
+    background: alpha(@island_surface_hover, 0.95);
 }
 
 .entry.active {
@@ -320,6 +311,91 @@ window.is-expanded .pill {
     color: @island_foreground;
 }
 
+/* Rows that belong together share one box, divided by faint lines. */
+.section-title {
+    font-size: 11px;
+    font-weight: bold;
+    color: @island_muted;
+    padding: 4px 12px 0 12px;
+}
+
+.group {
+    border-radius: 16px;
+    background: alpha(@island_surface, 0.9);
+    box-shadow: inset 0 0 0 1px @island_edge;
+}
+
+.group .entry {
+    min-height: 34px;
+    padding: 7px 12px;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+}
+
+.group .entry + .entry {
+    border-top: 1px solid @island_edge;
+}
+
+.group .entry:hover {
+    background: alpha(@island_surface_hover, 0.95);
+}
+
+/* In a group, what is in use is marked by its icon, not by filling the row. */
+.group .entry.active {
+    color: @island_foreground;
+}
+
+.group .entry.active .symbol {
+    background: @island_accent;
+    color: @island_background;
+}
+
+.group .entry.active .subtitle {
+    color: @island_accent;
+}
+
+.group .entry .note {
+    font-size: 11px;
+}
+
+.entry.busy .subtitle {
+    color: @island_accent;
+}
+
+.entry.failed .subtitle {
+    color: @island_urgent;
+}
+
+/* A text field in a row, such as for a password. */
+.entry .field {
+    min-height: 32px;
+    margin-top: 8px;
+    padding: 0 10px;
+    border: none;
+    border-radius: 10px;
+    outline: none;
+    background: @island_background;
+    color: @island_foreground;
+    box-shadow: inset 0 0 0 1px @island_edge;
+}
+
+.entry .field:focus-within {
+    box-shadow: inset 0 0 0 1px @island_accent;
+}
+
+/* A bar under a row's text. */
+.pill-slider.card-bar.meter,
+.pill-slider.card-bar.meter .fill {
+    min-width: 6px;
+    min-height: 5px;
+    border-radius: 3px;
+}
+
+.pill-slider.card-bar.meter {
+    margin-top: 5px;
+}
+
 .placeholder {
     color: @island_muted;
     padding: 8px;
@@ -385,8 +461,39 @@ window.is-expanded .pill {
     box-shadow: none;
 }
 
+/* Buttons in a list's heading: round, unless they have something to say. */
+.pill .list-header button {
+    min-width: 16px;
+    min-height: 30px;
+    padding: 0 7px;
+    border-radius: 15px;
+    background: alpha(@island_surface, 0.9);
+    font-size: 11px;
+}
+
+.pill .list-header button box {
+    border-spacing: 5px;
+}
+
+.pill .list-header button .icon {
+    font-size: 15px;
+}
+
+.list-header .buttons {
+    border-spacing: 6px;
+}
+
+.pill .list-header button:hover {
+    background: @island_surface_hover;
+}
+
+.pill .list-header button.active {
+    background: @island_accent;
+    color: @island_background;
+}
+
 .pill button.back {
-    background: alpha(@island_surface, 0.65);
+    background: alpha(@island_surface, 0.9);
 }
 
 .pill button:hover {

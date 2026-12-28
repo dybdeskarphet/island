@@ -199,7 +199,7 @@ namespace Island {
             if (config.close_delay_ms > 0) {
                 // Empty desktop takes no focus, so leaving the island has to be enough.
                 auto_close = new Hover (this, config.close_delay_ms);
-                auto_close.gone.connect (collapse);
+                auto_close.gone.connect (collapse_unless_typing);
             }
 
             map.connect (() => {
@@ -228,6 +228,13 @@ namespace Island {
 
             // Covers one opened by a command, which never had focus to lose.
             focus_handler = niri.focus_moved.connect (collapse);
+        }
+
+        // Someone typing a password may well have pushed the pointer out of the way.
+        private void collapse_unless_typing () {
+            if (!(get_focus () is Gtk.Editable)) {
+                collapse ();
+            }
         }
 
         private void collapse () {

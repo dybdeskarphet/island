@@ -87,13 +87,16 @@ namespace Island {
         }
 
         // Runs something the user clicked. Returns when it has finished.
-        // A list row's id arrives as $ISLAND_ID.
-        public static async void act (string line, string? id = null) {
+        // A list row's id arrives as $ISLAND_ID, and what was typed into it as $ISLAND_INPUT.
+        public static async void act (string line, string? id = null, string? input = null) {
             try {
                 var launcher = new SubprocessLauncher (SubprocessFlags.NONE);
                 leave_own_settings_behind (launcher);
                 if (id != null) {
                     launcher.setenv ("ISLAND_ID", id, true);
+                }
+                if (input != null) {
+                    launcher.setenv ("ISLAND_INPUT", input, true);
                 }
                 var action = launcher.spawnv ({ "/bin/sh", "-c", line });
                 yield action.wait_async ();

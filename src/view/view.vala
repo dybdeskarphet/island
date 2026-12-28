@@ -16,6 +16,13 @@ namespace Island {
         public double value = -1;
         public bool hidden = false;
         public string[] classes = {};
+        // Of a list row: the placeholder of a text field under it, none if empty.
+        public string input = "";
+        // Whether what is typed there stays hidden.
+        public bool secret = false;
+        public Settings[] buttons = {};
+        // "on-click" or "on-right-click" keeps the buttons away until then.
+        public string buttons_shown = "";
 
         // "overrides" is a module's "popup" or "alert" settings, which win over everything.
         public static View of (Settings module, Settings? overrides, Output? output) {
@@ -38,32 +45,68 @@ namespace Island {
             return view;
         }
 
-        // A list row. It is data, so nothing in it is treated as a template.
-        public static View of_data (Settings item, Settings? module = null) {
+        // A list row. What a source reports is data, so nothing in it is treated as a template.
+        // The list's "row" settings are, and win: its "kinds" by the row's "kind", and its
+        // "states" by the row's "state".
+        public static View of_row (Settings item, Settings? row) {
             var view = new View ();
-            view.icon = item.text ("icon", row_icon (item, module));
+            view.icon = item.text ("icon");
             view.image = item.text ("image");
             view.title = item.text ("title");
             view.subtitle = item.text ("subtitle");
             view.note = item.text ("note");
             view.markup = item.boolean ("markup", false);
+            view.buttons = item.objects ("buttons");
+            view.buttons_shown = item.boolean ("fold-buttons", false) ? "on-click" : "";
+            if (item.has ("value")) {
+                view.value = item.number ("value", 0, 0, 100) / 100;
+            }
             string[] classes = item.classes ();
             if (item.boolean ("active", false)) {
                 classes += "active";
             }
             view.classes = classes;
+            if (row == null) {
+                return view;
+            }
+
+            var fields = Output.parse (item.to_text ());
+            view.lay_over (row, fields);
+            var kinds = row.child ("kinds");
+            if (kinds != null) {
+                view.lay_over (kinds.child_if_object (item.text ("kind"))
+                    ?? kinds.child_if_object ("default"), fields);
+            }
+            var states = row.child ("states");
+            if (states != null) {
+                view.lay_over (states.child_if_object (item.text ("state")), fields);
+            }
             return view;
         }
 
-        // A list's "states" give its rows an icon by their "state", and by "default" otherwise.
-        private static string row_icon (Settings item, Settings? module) {
-            var states = module != null ? module.child ("states") : null;
-            if (states == null) {
-                return "";
+        private void lay_over (Settings? layer, Output fields) {
+            if (layer == null) {
+                return;
             }
-            var state = states.child_if_object (item.text ("state"))
-                ?? states.child_if_object ("default");
-            return state != null ? state.text ("icon") : "";
+            icon = layer.has ("icon") ? fill (layer.text ("icon"), fields) : icon;
+            image = layer.has ("image") ? fill (layer.text ("image"), fields) : image;
+            title = layer.has ("title") ? fill (layer.text ("title"), fields) : title;
+            note = layer.has ("note") ? fill (layer.text ("note"), fields) : note;
+            if (layer.has ("subtitle")) {
+                subtitle = fill (layer.text ("subtitle"), fields);
+                markup = false;
+            }
+            input = layer.text ("input", input);
+            secret = layer.boolean ("secret", secret);
+            if (layer.has ("buttons")) {
+                buttons = layer.objects ("buttons");
+            }
+            buttons_shown = layer.text ("buttons-shown", buttons_shown);
+            string[] both = classes;
+            foreach (unowned string css_class in layer.classes ()) {
+                both += css_class;
+            }
+            classes = both;
         }
 
         // Replaces {} with the output's text and {name} with what it printed under that name.

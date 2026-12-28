@@ -6,8 +6,8 @@
     "subtitle": "{}",
     "opens": ["bluetooth-list"],
     "states": {
-      "off": {"icon": "󰂲"},
-      "on": {"icon": "󰂯"},
+      "off": {"icon": "󰂲", "subtitle": "Off"},
+      "on": {"icon": "󰂯", "subtitle": "On"},
       "connected": {"icon": "󰂱", "class": "active"}
     },
     "popup": {"title": "{device}", "subtitle": "{event}"}
@@ -17,21 +17,53 @@
     "source": "bluetooth",
     "title": "Bluetooth",
     "empty": "No devices",
+    "max-height": 440,
     "buttons": [
-      {"title": "Power", "action": "toggle"},
-      {"title": "Scan", "action": "scan"}
+      {
+        "icon": "󰑐",
+        "action": "scan",
+        "state-from": "scanning",
+        "states": {"true": {"title": "Searching…", "class": "active"}}
+      },
+      {
+        "icon": "󰐥",
+        "action": "toggle",
+        "states": {"on": {"class": "active"}, "connected": {"class": "active"}}
+      }
     ],
-    "states": {
-      "audio-headset": {"icon": "󰋎"},
-      "audio-headphones": {"icon": "󰋋"},
-      "audio-card": {"icon": "󰓃"},
-      "input-mouse": {"icon": "󰍽"},
-      "input-keyboard": {"icon": "󰌌"},
-      "input-gaming": {"icon": "󰊴"},
-      "phone": {"icon": "󰄜"},
-      "computer": {"icon": "󰌢"},
-      "off": {"icon": "󰂲"},
-      "default": {"icon": "󰂯"}
+    "sections": {"connected": "Connected", "saved": "My devices", "available": "Other devices"},
+    "row": {
+      "parts": ["icon", "text", "note", "buttons"],
+      "kinds": {
+        "audio-headset": {"icon": "󰋎"},
+        "audio-headphones": {"icon": "󰋋"},
+        "audio-card": {"icon": "󰓃"},
+        "input-mouse": {"icon": "󰍽"},
+        "input-keyboard": {"icon": "󰌌"},
+        "input-gaming": {"icon": "󰊴"},
+        "phone": {"icon": "󰄜"},
+        "computer": {"icon": "󰌢"},
+        "default": {"icon": "󰂯"}
+      },
+      "states": {
+        "off": {"icon": "󰂲", "title": "Bluetooth is off", "subtitle": "Click to turn it on"},
+        "connected": {
+          "buttons-shown": "on-right-click",
+          "buttons": [{"title": "Forget", "action": "forget"}]
+        },
+        "saved": {
+          "buttons-shown": "on-right-click",
+          "buttons": [{"title": "Forget", "action": "forget"}]
+        },
+        "connecting": {"subtitle": "Connecting…", "class": "busy"},
+        "disconnecting": {"subtitle": "Disconnecting…", "class": "busy"},
+        "pairing": {"subtitle": "Pairing…", "class": "busy"},
+        "failed": {
+          "subtitle": "Didn't work",
+          "class": "failed",
+          "buttons": [{"title": "Forget", "action": "forget"}]
+        }
+      }
     }
   },
   "battery": {

@@ -1,4 +1,5 @@
-// Bluetooth for modules: whether it is on, what is connected, and a row for each device.
+// Bluetooth for modules: whether it is on, what is connected, and a row for each device. Rows
+// carry codes; the words and icons for them are the list's to choose (see data/presets.json).
 namespace Island {
     public class BluetoothProvider : Provider {
         // Looking for devices costs power, so it stops by itself.
@@ -25,7 +26,9 @@ namespace Island {
         }
 
         public override void run (string action, string id = "") {
-            if (action == "toggle" || (action == "pick" && id == POWER_ROW)) {
+            if (action == "forget") {
+                forget.begin (id);
+            } else if (action == "toggle" || (action == "pick" && id == POWER_ROW)) {
                 toggle_power.begin ();
             } else if (action == "scan") {
                 set_scanning.begin (scan == 0);
@@ -48,7 +51,8 @@ namespace Island {
             }
         }
 
-        // Connected devices first, then paired ones, then what else was found.
+        // Connected devices first, then paired ones, then what else was found. A row's state is
+        // what is being done to it, or else "connected", "saved" or "new".
         public static Json.Array rows (List<BluetoothDevice> devices,
             HashTable<string, string> doing) {
             var sorted = new List<unowned BluetoothDevice> ();
@@ -60,16 +64,17 @@ namespace Island {
             }
             var items = new Json.Array ();
             foreach (unowned BluetoothDevice device in sorted) {
-                var status = doing.lookup (device.path);
-                if (status == null) {
-                    status = device.connected ? "Connected"
-                        : device.paired ? "Paired" : "Not paired";
-                    if (device.connected && device.battery >= 0) {
-                        status += " · %d%%".printf (device.battery);
-                    }
+                var section = device.connected ? "connected"
+                    : device.paired ? "saved" : "available";
+                var usual = device.connected ? "connected" : device.paired ? "saved" : "new";
+                var item = row (device.path, device.kind, doing.lookup (device.path) ?? usual);
+                item.set_string_member ("title", device.name);
+                item.set_string_member ("section", section);
+                item.set_boolean_member ("active", device.connected);
+                if (device.connected && device.battery >= 0) {
+                    item.set_string_member ("note", "%d%%".printf (device.battery));
                 }
-                items.add_object_element (
-                    row (device.path, device.name, status, device.kind, device.connected));
+                items.add_object_element (item);
             }
             return items;
         }
@@ -79,38 +84,45 @@ namespace Island {
             return rank != 0 ? rank : strcmp (a.name.casefold (), b.name.casefold ());
         }
 
-        private static Json.Object row (string id, string title, string subtitle, string state,
-            bool active) {
+        private static Json.Object row (string id, string kind, string state) {
             var item = new Json.Object ();
             item.set_string_member ("id", id);
-            item.set_string_member ("title", title);
-            item.set_string_member ("subtitle", subtitle);
+            item.set_string_member ("kind", kind);
             item.set_string_member ("state", state);
-            item.set_boolean_member ("active", active);
             return item;
+        }
+
+        private async void forget (string path) {
+            try {
+                yield bluez.remove (path);
+                doing.remove (path);
+            } catch (Error error) {
+                warning ("bluetooth: %s", error.message);
+            }
         }
 
         private async void use (BluetoothDevice device) {
             var path = device.path;
-            if (doing.lookup (path) != null && doing.lookup (path).has_suffix ("…")) {
+            var busy = doing.lookup (path);
+            if (busy != null && busy != "failed") {
                 return;
             }
             try {
                 if (device.connected) {
-                    note (path, "Disconnecting…");
+                    note (path, "disconnecting");
                     yield bluez.disconnect_device (path);
                 } else {
                     if (!device.paired) {
-                        note (path, "Pairing…");
+                        note (path, "pairing");
                         yield bluez.pair (path);
                     }
-                    note (path, "Connecting…");
+                    note (path, "connecting");
                     yield bluez.connect_device (path);
                 }
                 doing.remove (path);
             } catch (Error error) {
                 warning ("bluetooth: %s", error.message);
-                doing.insert (path, "Failed");
+                doing.insert (path, "failed");
             }
             on_changed ();
         }
@@ -166,8 +178,7 @@ namespace Island {
             }
             var devices = bluez.devices ();
             var names = follow_connections (devices);
-            var text = bluez.powered ? (names != "" ? names : "On") : "Off";
-            state.set_string_member ("text", text);
+            state.set_string_member ("text", bluez.powered ? names : "");
             state.set_string_member ("state",
                 !bluez.powered ? "off" : names != "" ? "connected" : "on");
             // Popups show when this changes, which is when a device comes or goes.
@@ -178,14 +189,11 @@ namespace Island {
             Json.Array items;
             if (bluez.powered) {
                 items = rows (devices, doing);
-                if (bluez.discovering) {
-                    items.add_object_element (row ("", "Looking for devices…", "", "", false));
-                }
             } else {
                 items = new Json.Array ();
-                items.add_object_element (
-                    row (POWER_ROW, "Bluetooth is off", "Click to turn it on", "off", false));
+                items.add_object_element (row (POWER_ROW, "", "off"));
             }
+            state.set_string_member ("scanning", bluez.discovering.to_string ());
             state.set_array_member ("items", items);
             publish (state);
             return Source.REMOVE;
