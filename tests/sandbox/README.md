@@ -1,0 +1,22 @@
+# The sandbox
+
+Runs the island where nobody sees it, so clicks, keys, pages and reloads can be tested without
+touching your session: a headless sway, a niri inside it, a virtual pointer, a private message bus
+and sound server, and fake UPower, BlueZ and iwd.
+
+```sh
+nix build
+nix develop .#sandbox -c tests/sandbox/run.sh tour     # a picture of every page
+nix develop .#sandbox -c tests/sandbox/run.sh reload   # leaks across config reloads
+```
+
+Each run prints the folder in `/tmp` that holds its pictures and logs, and fails if the island
+logged a warning.
+
+A test is a shell script that `session.sh` sources. It can call `start_island ['JSON']`,
+`island <command>`, `move X Y`, `click [right]`, `scroll N`, `key Name`, `text "words"`,
+`shot name ["X,Y WxH"]`, `memory` and `check_log`. `SCALE=1.25` scales the screen and `EXTRA`
+lays JSON over the example config.
+
+The island gets none of your theme, font settings or icons here, so measure memory against
+another build run the same way, not against your own session.

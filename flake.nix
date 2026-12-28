@@ -71,6 +71,25 @@
             nixfmt
           ];
         };
+        # For tests/sandbox: a compositor inside a compositor, and what drives it.
+        sandbox = pkgs.mkShell {
+          packages = with pkgs; [
+            niri
+            sway
+            grim
+            wtype
+            dbus
+            libnotify
+            pipewire
+            wireplumber
+            vala
+            pkg-config
+            (python3.withPackages (python: [ python.pywayland ]))
+          ];
+          buildInputs = [ pkgs.glib ];
+          WAYLAND_XML = "${pkgs.wayland-scanner}/share/wayland/wayland.xml";
+          WLR_PROTOCOLS = "${pkgs.wlr-protocols}/share/wlr-protocols";
+        };
       });
     };
 }

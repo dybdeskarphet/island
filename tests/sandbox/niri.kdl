@@ -1,0 +1,4 @@
+input { focus-follows-mouse; }
+hotkey-overlay { skip-at-startup; }
+prefer-no-csd
+animations { off; }
