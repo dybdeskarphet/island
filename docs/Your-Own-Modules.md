@@ -87,10 +87,24 @@ hover.
 `exec` runs in `/bin/sh`. Each line it prints updates the module. From a command
 that prints faster than ten times a second, only the newest line is shown.
 
-- With `interval` (seconds), it runs again after that long.
-- Without it, the command runs once, or keeps updating for as long as it keeps printing.
+- With `interval` (seconds), it runs again that long after it ends.
+- Without it, the command runs once, or keeps updating for as long as it keeps running.
 - It only runs while the module is on screen.
 - After a click or scroll command finishes, `exec` is run again.
+
+A command that stays running and prints only when something changes is the cheapest and the
+quickest: nothing is started over and over, and the module changes at once.
+
+```json
+"downloads": {
+  "exec": "inotifywait -mq -e create,delete --format . ~/Downloads | while read -r _; do ls ~/Downloads | wc -l; done",
+  "interval": 5
+}
+```
+
+Here `interval` only starts the command again if it ever ends. Such a command should print the
+current state when it starts, or the module stays empty until the first change. (`inotifywait` is
+in `inotify-tools`.)
 
 A line is plain text or JSON like waybar's:
 

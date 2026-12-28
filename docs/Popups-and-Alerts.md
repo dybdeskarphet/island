@@ -61,7 +61,7 @@ A command prints a number, or JSON with `"value"` or `"state"`.
   the limit doesn't alert again and again. By default 3% of the limit.
 
 A module with an alert is read all the time, at its `"interval"`. Every reading of an `exec`
-starts your command, so pick the longest interval you can live with: a small one cost 8 ms of CPU
+starts your command (one that [stays running](Your-Own-Modules#commands) avoids that), so pick the longest interval you can live with: a small one cost 8 ms of CPU
 a run here, which is 240 ms in 30 s at `1` and 40 ms at `5`. Nothing else in an idle island wakes
 on a timer but the clock.
 
