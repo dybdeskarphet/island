@@ -134,6 +134,8 @@ Finish and confirm a phase before starting the next.
   collapses and grows again, animating for as long as that repeats.
 - Rounded corners and lines drawn round boxes are costly to animate (cairo): measured with
   `tests/sandbox` scripts. `perf` isn't allowed here; callgrind works.
+- A library may poll behind its back: Astal's mpris asked each player for its position every
+  second (removed in `flake.nix`). Measure with `tests/sandbox` `polling` after adding one.
 - CSS class names are shared with GTK's theme and the island's own window states. `.empty` moved
   the whole island, and `.heading` made tiles bold. Search before naming a class.
 
