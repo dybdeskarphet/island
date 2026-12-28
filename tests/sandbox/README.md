@@ -10,6 +10,7 @@ nix develop .#sandbox -c tests/sandbox/run.sh tour     # a picture of every page
 nix develop .#sandbox -c tests/sandbox/run.sh reload   # leaks across config reloads
 nix develop .#sandbox -c tests/sandbox/run.sh regressions
 nix develop .#sandbox -c tests/sandbox/run.sh looks    # every state, for checking the style
+nix develop .#sandbox -c tests/sandbox/run.sh bench    # processor time and memory
 ```
 
 Each run prints the folder in `/tmp` that holds its pictures and logs, and fails if the island

@@ -129,6 +129,10 @@ Finish and confirm a phase before starting the next.
 - `wtype` must talk to the nested niri. Through the outer sway its keys arrive wrong: Return
   came through as Escape.
 - The sandbox hides the user's theme, icons and pictures. Measure memory with their settings.
+- A source that lists things may have no rows for a moment. A page sized to its content then
+  collapses and grows again, animating for as long as that repeats.
+- Rounded corners and the inset edges are about half the processor time of opening and closing
+  (cairo), measured with `tests/sandbox` scripts. `perf` isn't allowed here; callgrind works.
 - CSS class names are shared with GTK's theme and the island's own window states. `.empty` moved
   the whole island, and `.heading` made tiles bold. Search before naming a class.
 
@@ -136,9 +140,10 @@ Finish and confirm a phase before starting the next.
 Run on a private bus (`dbus-run-session`), or the test takes over the user's notifications.
 
 ### Testing interactions
-Clicks, keys and focus can be tested without touching the user's session: headless sway, a nested
-niri inside it with `focus-follows-mouse`, a virtual pointer, `grim`. Do this before handing over
-anything clickable. Screenshots alone missed a close bug.
+Clicks, keys and focus can be tested without touching the user's session, in `tests/sandbox/` (see
+its README): headless sway, a nested niri with `focus-follows-mouse`, a virtual pointer, fake
+services. Do this before handing over anything clickable. Screenshots alone missed a close bug.
+Add a check to `scripts/regressions.sh` for a bug that only showed there, and see it fail first.
 
 ### Performance
 - No polling when a signal or event stream exists.
