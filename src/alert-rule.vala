@@ -14,21 +14,22 @@ namespace Island {
         private string level = Level.CRITICAL;
         private bool matched = false;
 
-        // Null if the settings set no limit, which leaves the alert to the source.
+        // Null if the settings set no limit that can be read, which leaves the alert to the
+        // source. A limit that can't be read must not stand for one that everything passes.
         public static AlertRule? read (Settings options) {
-            if (!options.has ("above") && !options.has ("below") && !options.has ("is")) {
-                return null;
-            }
             var rule = new AlertRule ();
-            rule.has_above = options.has ("above");
-            rule.has_below = options.has ("below");
-            rule.above = options.number ("above", 0, -double.MAX, double.MAX);
-            rule.below = options.number ("below", 0, -double.MAX, double.MAX);
-            rule.margin = options.number ("margin", -1, 0, double.MAX);
+            rule.above = options.number ("above", double.NAN, -double.MAX, double.MAX);
+            rule.below = options.number ("below", double.NAN, -double.MAX, double.MAX);
+            rule.has_above = !rule.above.is_nan ();
+            rule.has_below = !rule.below.is_nan ();
             if (options.has ("is")) {
                 var one = options.printable ("is");
                 rule.states = one != "" ? new string[] { one } : options.strings ("is", {});
             }
+            if (!rule.has_above && !rule.has_below && rule.states.length == 0) {
+                return null;
+            }
+            rule.margin = options.number ("margin", -1, 0, double.MAX);
             var level = options.text ("level", Level.CRITICAL);
             if (level == Level.CRITICAL || level == Level.WARNING) {
                 rule.level = level;

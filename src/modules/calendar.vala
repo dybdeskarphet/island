@@ -54,6 +54,13 @@ namespace Island {
         }
 
         protected override void shown_changed () {
+            // One that stays on the island was made on some earlier day.
+            if (shown) {
+                calendar.set_date (new DateTime.now_local ());
+                if (day != null) {
+                    on_day_changed ();
+                }
+            }
             if (list != null) {
                 list.shown = shown;
             }

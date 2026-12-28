@@ -8,6 +8,8 @@ private void test_commands () {
     assert (Island.Cli.is_valid ({ "set", "brightness", "40" }));
     assert (Island.Cli.is_valid ({ "run", "media", "next" }));
     assert (!Island.Cli.is_valid ({ "set", "volume", "louder" }));
+    assert (!Island.Cli.is_valid ({ "set", "volume", "" }));
+    assert (!Island.Cli.is_valid ({ "set", "volume", "nan" }));
     assert (!Island.Cli.is_valid ({ "run", "volume" }));
     assert (!Island.Cli.is_valid ({ "open" }));
     assert (!Island.Cli.is_valid ({ "dnd", "maybe" }));

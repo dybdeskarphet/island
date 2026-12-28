@@ -73,7 +73,10 @@ namespace Island {
             double max = double.max (min, settings.number ("max", 100, -1000000, 1000000));
             bool relative = amount.has_prefix ("+") || amount.has_prefix ("-");
             double wanted = (relative ? output.value : 0) + double.parse (amount);
-            wanted = wanted.clamp (min, max);
+            // A value already past a limit, as a boosted volume, is never pulled back by a step
+            // that points away from it.
+            wanted = relative ? wanted.clamp (double.min (min, output.value),
+                double.max (max, output.value)) : wanted.clamp (min, max);
             if (wanted != output.value) {
                 found.set_value (wanted);
             } else if (popups != null) {

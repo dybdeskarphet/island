@@ -30,7 +30,7 @@ namespace Island {
             output = monitor.connector ?? "";
             pill = new Pill (config, config.auto_hide ? State.HIDDEN : State.IDLE);
             screen = monitor;
-            screen_handler = screen.notify["geometry"].connect (limit_height);
+            screen_handler = screen.notify["geometry"].connect (on_screen_changed);
             limit_height ();
 
             add_css_class ("island");
@@ -47,6 +47,11 @@ namespace Island {
             fit ();
             pill.snap ();
             contents.show_for (pill.state);
+        }
+
+        private void on_screen_changed () {
+            limit_height ();
+            fit ();
         }
 
         // An island taller than its screen scrolls instead.

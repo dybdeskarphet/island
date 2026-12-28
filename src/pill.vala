@@ -28,6 +28,8 @@ namespace Island {
         public Gtk.Box expanded_body { get; private set; }
 
         private Gtk.ScrolledWindow scroller = new Gtk.ScrolledWindow ();
+        // How tall the open island's insides may be.
+        private int room = -1;
         private int margin_top;
         private Spring width;
         private Spring height;
@@ -105,6 +107,7 @@ namespace Island {
             natural_size (activity_content, out natural_width, out natural_height);
             activity_width = int.max (natural_width, idle_width);
             activity_height = int.max (natural_height, idle_height);
+            limit_body ();
             natural_size (expanded_content, out natural_width, out natural_height);
             expanded_width = natural_width;
             expanded_height = natural_height;
@@ -113,11 +116,25 @@ namespace Island {
 
         // How tall the body may be before it scrolls, which depends on the screen.
         public void limit_height (int pixels) {
-            scroller.max_content_height = pixels;
+            room = pixels;
         }
 
         public void scroll_to_top () {
             scroller.vadjustment.value = 0;
+        }
+
+        // What sits under the body, such as a popup, takes its room from it.
+        private void limit_body () {
+            int left = room;
+            for (var child = scroller.get_next_sibling (); child != null;
+                child = child.get_next_sibling ()) {
+                if (child.visible) {
+                    int height;
+                    child.measure (Gtk.Orientation.VERTICAL, -1, null, out height, null, null);
+                    left -= height;
+                }
+            }
+            scroller.max_content_height = int.max (1, left);
         }
 
         // A running tick callback holds the pill, and the pill holds its widget.

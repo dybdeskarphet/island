@@ -73,5 +73,18 @@ public int main (string[] args) {
         assert (Island.AlertRule.read (settings) == null);
     });
 
+    Test.add_func ("/alert-rule/unreadable-limit-is-none", () => {
+        Test.expect_message (null, LogLevelFlags.LEVEL_WARNING, "*above*");
+        var parser = new Json.Parser ();
+        try {
+            parser.load_from_data ("{\"above\": \"80\"}");
+        } catch (Error error) {
+            assert_not_reached ();
+        }
+        var settings = new Island.Settings (parser.get_root ().get_object ());
+        assert (Island.AlertRule.read (settings) == null);
+        Test.assert_expected_messages ();
+    });
+
     return Test.run ();
 }

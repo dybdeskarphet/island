@@ -19,8 +19,9 @@ namespace Island {
         private Gtk.Box inside = new Gtk.Box (Gtk.Orientation.VERTICAL, 0);
         private Alert? shown = null;
         private Card? shown_card = null;
-        // One without a time limit comes back after whatever interrupted it.
-        private Alert? pinned = null;
+        // Those without a time limit, which come back after whatever interrupted them. The
+        // latest is last, and shown first.
+        private GenericArray<Alert> pinned = new GenericArray<Alert> ();
         private ulong handler = 0;
         private ulong retract_handler = 0;
         private ulong end_handler = 0;
@@ -96,7 +97,8 @@ namespace Island {
             }
             shown = alert;
             if (alert.duration_ms == 0 && (alert.provider != null || alert.lasting)) {
-                pinned = alert;
+                unpin (alert.name, alert.id);
+                pinned.add (alert);
             }
             start_timer ();
         }
@@ -138,9 +140,7 @@ namespace Island {
         }
 
         private void on_retracted (string name, string id) {
-            if (pinned != null && pinned.name == name && pinned.id == id) {
-                pinned = null;
-            }
+            unpin (name, id);
             if (shown != null && shown.name == name && shown.id == id) {
                 cancel ();
                 leave ();
@@ -148,9 +148,8 @@ namespace Island {
         }
 
         private void on_ended (string name) {
-            if (pinned != null && pinned.lasting && pinned.name == name) {
-                pinned = null;
-            }
+            // A condition has no id.
+            unpin (name, "");
             if (shown != null && shown.lasting && shown.name == name) {
                 cancel ();
                 leave ();
@@ -159,8 +158,10 @@ namespace Island {
 
         // The open island shows every condition at its top, so none has to come back after.
         public void seen () {
-            if (pinned != null && pinned.lasting) {
-                pinned = null;
+            for (int i = (int) pinned.length - 1; i >= 0; i--) {
+                if (pinned.get (i).lasting) {
+                    pinned.remove_index (i);
+                }
             }
         }
 
@@ -183,8 +184,8 @@ namespace Island {
                 changed ();
                 return;
             }
-            if (pinned != null) {
-                show (pinned);
+            if (pinned.length > 0) {
+                show (pinned.get (pinned.length - 1));
                 changed ();
             } else {
                 finished ();
@@ -227,10 +228,10 @@ namespace Island {
 
         // Brings back the popup that waits to be dealt with, if there is one.
         public bool resume () {
-            if (pinned == null) {
+            if (pinned.length == 0) {
                 return false;
             }
-            show (pinned);
+            show (pinned.get (pinned.length - 1));
             return true;
         }
 
@@ -262,15 +263,40 @@ namespace Island {
                 // Never wider than the grid under it.
                 banners.append (new Clamp (banner, grid_width));
             }
-            // A popup that stays up has to go on saying what is true.
             foreach (unowned Alert alert in active) {
-                if (shown != null && shown.lasting && shown.name == alert.name) {
-                    shown_card.update (alert.view);
-                }
+                refresh (alert);
             }
             icons.visible = active.length () > 0;
             banners.visible = active.length () > 0;
             changed ();
+        }
+
+        // A popup that stays up, or waits to come back, has to go on saying what is true.
+        private void refresh (Alert alert) {
+            for (int i = 0; i < pinned.length; i++) {
+                if (pinned.get (i).lasting && pinned.get (i).name == alert.name) {
+                    pinned.set (i, alert);
+                }
+            }
+            if (shown == null || !shown.lasting || shown.name != alert.name) {
+                return;
+            }
+            foreach (unowned string css_class in shown.view.classes) {
+                shown_card.remove_css_class (css_class);
+            }
+            foreach (unowned string css_class in alert.view.classes) {
+                shown_card.add_css_class (css_class);
+            }
+            shown = alert;
+            shown_card.update (alert.view);
+        }
+
+        private void unpin (string name, string id) {
+            for (int i = (int) pinned.length - 1; i >= 0; i--) {
+                if (pinned.get (i).name == name && pinned.get (i).id == id) {
+                    pinned.remove_index (i);
+                }
+            }
         }
 
         private static void clear (Gtk.Box box) {

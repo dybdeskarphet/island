@@ -25,8 +25,10 @@ namespace Island {
                 case "open":
                     return args.length == 2;
                 case "set":
-                    double amount;
-                    return args.length == 3 && double.try_parse (args[2], out amount);
+                    double amount = 0;
+                    // try_parse takes an empty word as zero, and "nan" as a number.
+                    return args.length == 3 && args[2] != ""
+                        && double.try_parse (args[2], out amount) && amount.is_finite ();
                 case "run":
                     return args.length == 3;
                 case "history":
