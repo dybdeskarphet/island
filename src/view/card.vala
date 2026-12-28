@@ -148,8 +148,9 @@ namespace Island {
                 image.set_from_paintable (picture);
                 return picture != null;
             }
-            if (name.has_prefix ("/")) {
-                var thumbnail = Pictures.thumbnail (name);
+            var file = name.has_prefix ("/") ? name : IconFiles.find (name);
+            if (file != null) {
+                var thumbnail = Pictures.thumbnail (file);
                 image.set_from_paintable (thumbnail);
                 return thumbnail != null;
             }

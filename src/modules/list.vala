@@ -4,6 +4,8 @@ namespace Island {
         private const int MAX_HEIGHT = 360;
 
         private Gtk.Box entries = new Gtk.Box (Gtk.Orientation.VERTICAL, 0);
+        private HashTable<string, Gtk.Widget> built =
+            new HashTable<string, Gtk.Widget> (str_hash, str_equal);
         private Gtk.Label empty = new Gtk.Label ("");
         private Gtk.Box content = new Gtk.Box (Gtk.Orientation.VERTICAL, 0);
         private Gtk.Box header = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 0);
@@ -63,11 +65,20 @@ namespace Island {
         }
 
         protected override void show_view (View view, Output output) {
+            // Rows that haven't changed are kept, so a long list costs little to update.
+            var previous = (owned) built;
+            built = new HashTable<string, Gtk.Widget> (str_hash, str_equal);
             while (entries.get_first_child () != null) {
                 entries.remove (entries.get_first_child ());
             }
             foreach (unowned Settings item in output.items) {
-                entries.append (row (item));
+                var key = item.to_text ();
+                Gtk.Widget entry = previous.lookup (key);
+                if (entry == null || entry.parent != null) {
+                    entry = row (item);
+                }
+                built.insert (key, entry);
+                entries.append (entry);
             }
             empty.visible = output.items.length == 0 && empty.label != "";
             entries.visible = output.items.length > 0;

@@ -13,6 +13,8 @@ namespace Island {
         public int popup_ms = 1500;
         // How wide a popup may grow before its text is cut off with an ellipsis.
         public int popup_width = 420;
+        // The theme symbols come from. A small one saves memory; "" takes the system's.
+        public string icon_theme = "Adwaita";
         // A name under /sys/class/backlight. Empty finds one.
         public string backlight = "";
         public int columns = 4;
@@ -80,6 +82,9 @@ namespace Island {
                         break;
                     case "popup-width":
                         popup_width = (int) file.number (key, popup_width, 100, 4000);
+                        break;
+                    case "icon-theme":
+                        icon_theme = file.text (key, icon_theme);
                         break;
                     case "backlight":
                         backlight = file.text (key, backlight);

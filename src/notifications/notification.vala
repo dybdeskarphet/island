@@ -24,6 +24,9 @@ namespace Island {
         public string picture = "";
         public DateTime time = new DateTime.now_local ();
         public bool closed = false;
+        // Its row in the list, kept because working it out again for every change adds up.
+        public Json.Object? row = null;
+        private string? known_image = null;
 
         public Notification (uint32 id, string app, string app_icon, string summary,
             string body) {
@@ -93,9 +96,11 @@ namespace Island {
             data.set_string_member ("state", urgency);
             // So style.css can tell applications apart.
             data.set_string_member ("class", css_name (app));
-            var image = image_of ();
-            if (image != "") {
-                data.set_string_member ("image", image);
+            if (known_image == null) {
+                known_image = image_of ();
+            }
+            if (known_image != "") {
+                data.set_string_member ("image", known_image);
             }
             if (value >= 0) {
                 data.set_int_member ("value", value);

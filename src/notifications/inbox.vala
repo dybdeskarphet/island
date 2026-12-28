@@ -7,6 +7,8 @@ namespace Island {
 
     public class Inbox : Object {
         private const string NAME = "org.freedesktop.Notifications";
+        // In a flood, lists and popups are updated at most this often.
+        private const int INTERVAL_MS = 100;
         // Reasons a notification closed, as the specification numbers them.
         private const uint EXPIRED = 1;
         private const uint DISMISSED = 2;
@@ -27,6 +29,11 @@ namespace Island {
         private uint latest = 0;
         private uint owner = 0;
         private bool is_quiet = false;
+        // Running while updates are being held back, with what has to be told afterwards.
+        private uint gate = 0;
+        private bool stale = false;
+        private Alert? waiting = null;
+        private Alert? waiting_critical = null;
 
         public Inbox (Niri niri) {
             this.niri = niri;
@@ -44,6 +51,9 @@ namespace Island {
 
         public void configure (Settings next) {
             options = next;
+            for (int i = 0; i < all.length; i++) {
+                all.get (i).row = null;
+            }
         }
 
         public bool dont_disturb {
@@ -51,7 +61,7 @@ namespace Island {
             set {
                 if (is_quiet != value) {
                     is_quiet = value;
-                    changed ();
+                    update ();
                 }
             }
         }
@@ -66,6 +76,10 @@ namespace Island {
             for (int i = all.length - 1; i >= 0; i--) {
                 var notification = all.get (i);
                 if (notification.closed) {
+                    continue;
+                }
+                if (notification.row != null) {
+                    result.add_object_element (notification.row);
                     continue;
                 }
                 var data = notification.describe ();
@@ -87,6 +101,7 @@ namespace Island {
                 }
                 classes.add_string_element ("notification");
                 data.set_array_member ("class", classes);
+                notification.row = data;
                 result.add_object_element (data);
             }
             return result;
@@ -116,7 +131,7 @@ namespace Island {
         public void mark_read () {
             if (unread.length > 0) {
                 unread.remove_all ();
-                changed ();
+                update ();
             }
         }
 
@@ -221,9 +236,49 @@ namespace Island {
                 }
             } else {
                 latest = notification.id;
-                arrived (popup_of (notification, data, chosen));
+                pop_up (popup_of (notification, data, chosen));
+            }
+            update ();
+        }
+
+        // The first one shows at once. Of those that follow closely only the newest is shown,
+        // and a critical one, which stays until dealt with, isn't lost to an ordinary one.
+        private void pop_up (Alert alert) {
+            if (gate == 0) {
+                arrived (alert);
+            } else if (alert.duration_ms == 0) {
+                waiting_critical = alert;
+            } else {
+                waiting = alert;
+            }
+        }
+
+        private void update () {
+            if (gate != 0) {
+                stale = true;
+                return;
             }
             changed ();
+            gate = Timeout.add (INTERVAL_MS, on_gate_open);
+        }
+
+        private bool on_gate_open () {
+            gate = 0;
+            var critical = waiting_critical;
+            var alert = waiting;
+            waiting_critical = null;
+            waiting = null;
+            if (critical != null && find (critical.id) != null) {
+                arrived (critical);
+            }
+            if (alert != null && find (alert.id) != null) {
+                arrived (alert);
+            }
+            if (stale || critical != null || alert != null) {
+                stale = false;
+                update ();
+            }
+            return Source.REMOVE;
         }
 
         private Alert popup_of (Notification notification, Json.Object data, Settings chosen) {
@@ -312,7 +367,7 @@ namespace Island {
             if (notification.transient) {
                 forget (notification);
             }
-            changed ();
+            update ();
         }
 
         // Closing from within Notify would arrive before the sender has the id.

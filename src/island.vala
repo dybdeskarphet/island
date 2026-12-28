@@ -1,6 +1,6 @@
 // The layer-shell window of one monitor: where it sits, its state and what input it takes.
 namespace Island {
-    public class IslandWindow : Gtk.ApplicationWindow {
+    public class IslandWindow : Gtk.Window {
         // Spare room around the biggest pill for the spring's overshoot.
         private const int OVERSHOOT = 30;
         // niri focuses a new on-demand surface, so keyboard interest waits until it is shown.
@@ -17,8 +17,7 @@ namespace Island {
         private Hover? auto_close = null;
         private ulong focus_handler = 0;
 
-        public IslandWindow (Gtk.Application application, Services services, Gdk.Monitor monitor) {
-            Object (application: application);
+        public IslandWindow (Services services, Gdk.Monitor monitor) {
             config = services.config;
             niri = services.niri;
             output = monitor.connector ?? "";

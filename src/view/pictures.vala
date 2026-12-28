@@ -7,16 +7,47 @@ namespace Island {
         private static uint serial = 0;
         // Twice the biggest size a card shows one at, for sharp screens.
         private const int THUMBNAIL = 96;
+        // Lists are rebuilt often, and decoding a screenshot takes tens of milliseconds.
+        private const int REMEMBERED = 64;
+        private static HashTable<string, Gdk.Texture>? thumbnails = null;
 
         // A picture file, shrunk and cut square, so that rounded corners fit any shape and a
         // large cover doesn't stay in memory at full size.
         public static Gdk.Texture? thumbnail (string path) {
-            int width, height;
-            if (Gdk.Pixbuf.get_file_info (path, out width, out height) == null
-                || width < 1 || height < 1) {
+            Posix.Stat file;
+            if (Posix.stat (path, out file) != 0) {
                 return null;
             }
-            double scale = double.min (1.0, (double) THUMBNAIL / int.min (width, height));
+            if (thumbnails == null) {
+                thumbnails = new HashTable<string, Gdk.Texture> (str_hash, str_equal);
+            }
+            // The size and time tell a rewritten file from the one remembered.
+            var key = "%s:%lld:%lld".printf (path, (int64) file.st_size, (int64) file.st_mtime);
+            var known = thumbnails.lookup (key);
+            if (known != null) {
+                return known;
+            }
+            var made = decode (path);
+            if (made != null) {
+                if (thumbnails.size () >= REMEMBERED) {
+                    thumbnails.remove_all ();
+                }
+                thumbnails.insert (key, made);
+            }
+            return made;
+        }
+
+        private static Gdk.Texture? decode (string path) {
+            int width, height;
+            var format = Gdk.Pixbuf.get_file_info (path, out width, out height);
+            if (format == null || width < 1 || height < 1) {
+                return null;
+            }
+            double scale = (double) THUMBNAIL / int.min (width, height);
+            // Only drawings can be enlarged without blurring.
+            if (!format.is_scalable ()) {
+                scale = double.min (1.0, scale);
+            }
             try {
                 return square (new Gdk.Pixbuf.from_file_at_scale (path,
                     int.max (1, (int) Math.round (width * scale)),

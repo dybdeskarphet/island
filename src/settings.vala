@@ -102,6 +102,13 @@ namespace Island {
             return node.get_node_type () == Json.NodeType.VALUE ? Json.to_string (node, false) : "";
         }
 
+        // All of it, to tell whether two are the same.
+        public string to_text () {
+            var node = new Json.Node (Json.NodeType.OBJECT);
+            node.set_object (object);
+            return Json.to_string (node, false);
+        }
+
         // The objects in a list. Anything else in it is skipped with a warning.
         public Settings[] objects (string key) {
             Settings[] result = {};

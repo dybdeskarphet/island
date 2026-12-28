@@ -5,7 +5,9 @@ namespace Island {
     private extern void add_style_provider (Gdk.Display display, Gtk.StyleProvider provider,
         uint priority);
 
-    public class Application : Gtk.Application {
+    // Not a Gtk.Application: that one loads the whole icon theme as it starts, which is over 10 MB
+    // for a large theme, and gives nothing the island uses.
+    public class Application : GLib.Application {
         public const string ID = "io.github.dybdeskarphet.island";
         // Several file or monitor events arrive together, so wait for them to settle.
         private const int RELOAD_DELAY_MS = 200;
@@ -23,6 +25,9 @@ namespace Island {
 
         public Application () {
             Object (application_id: ID, flags: ApplicationFlags.HANDLES_COMMAND_LINE);
+            // GtkApplication would otherwise load the whole icon theme at startup, to add a
+            // folder of icons the island doesn't have. That is over 10 MB for a large theme.
+            set_resource_base_path (null);
         }
 
         // Commands arrive here in the running island, whoever typed them.
@@ -68,6 +73,10 @@ namespace Island {
 
         protected override void startup () {
             base.startup ();
+            Gtk.init ();
+            // Which theme to look application icons up in, before another one replaces it.
+            IconFiles.theme = Gtk.Settings.get_default ().gtk_icon_theme_name;
+            use_icon_theme ();
             config_directory = Environment.get_variable ("ISLAND_CONFIG_DIR")
                 ?? Path.build_filename (Environment.get_user_config_dir (), "island");
             load_default_style ();
@@ -152,6 +161,17 @@ namespace Island {
             }
         }
 
+        // GTK indexes every icon of its theme, which costs about 8 MB for a large one. A small
+        // theme covers the symbols, and IconFiles finds application icons one at a time.
+        private void use_icon_theme () {
+            var settings = Gtk.Settings.get_default ();
+            if (config.icon_theme == "" || !IconFiles.installed (config.icon_theme)) {
+                settings.reset_property ("gtk-icon-theme-name");
+            } else {
+                settings.gtk_icon_theme_name = config.icon_theme;
+            }
+        }
+
         private void load_default_style () {
             var display = Gdk.Display.get_default ();
             var provider = new Gtk.CssProvider ();
@@ -201,6 +221,9 @@ namespace Island {
                 config = loaded;
             }
 
+            use_icon_theme ();
+            IconFiles.forget ();
+
             var style = Path.build_filename (config_directory, "style.css");
             if (FileUtils.test (style, FileTest.EXISTS)) {
                 user_style.load_from_path (style);
@@ -231,7 +254,7 @@ namespace Island {
                 if (config.monitors.length > 0 && !((screen.connector ?? "") in config.monitors)) {
                     continue;
                 }
-                var window = new IslandWindow (this, services, screen);
+                var window = new IslandWindow (services, screen);
                 window.present ();
                 windows.append (window);
             }
@@ -253,6 +276,14 @@ namespace Island {
             return false;
         }
     }
+
+    [CCode (cname = "mallopt", cheader_filename = "malloc.h")]
+    private extern int mallopt (int parameter, int value);
+    [CCode (cname = "M_MMAP_THRESHOLD", cheader_filename = "malloc.h")]
+    private extern const int M_MMAP_THRESHOLD;
+    [CCode (cname = "M_TRIM_THRESHOLD", cheader_filename = "malloc.h")]
+    private extern const int M_TRIM_THRESHOLD;
+    private const int LARGE_ALLOCATION = 128 * 1024;
 
     // Settings GTK only reads from the environment. One the user already set is left alone.
     private static void tune () {
@@ -286,6 +317,10 @@ namespace Island {
             }
         }
         tune ();
+        // Left alone, glibc raises these limits after the first big picture is freed, and from
+        // then on keeps such memory instead of returning it.
+        mallopt (M_MMAP_THRESHOLD, LARGE_ALLOCATION);
+        mallopt (M_TRIM_THRESHOLD, LARGE_ALLOCATION);
         return new Application ().run (args);
     }
 }
