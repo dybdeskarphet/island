@@ -3,6 +3,11 @@
 Versions follow [Semantic Versioning](https://semver.org). Until 1.0, a new minor version may
 change what `config.json` or `style.css` take.
 
+## 0.1.2
+
+- The time no longer breaks into two lines as the island closes.
+- No scrollbar flashes as the island opens.
+
 ## 0.1.1
 
 - `temperature` uses the processor's sensor unless told otherwise, so its alert works on a fresh
