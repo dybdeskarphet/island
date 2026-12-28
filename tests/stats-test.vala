@@ -54,8 +54,37 @@ private void test_battery () {
     assert (plugged.get_string_member ("time") == "");
 }
 
+private void test_processes () {
+    string command;
+    uint64 ticks;
+    assert (Island.ProcessesProvider.parse (
+        "42 (a) b) (c) S 1 1 1 0 -1 0 0 0 0 0 7 5 0 0 20 0 1 0 9 1000 250 0\n",
+        out command, out ticks));
+    assert (command == "a) b) (c");
+    assert (ticks == 12);
+    assert (!Island.ProcessesProvider.parse ("", out command, out ticks));
+    assert (Island.ProcessesProvider.own_pages ("900 250 200 1 0 90 0") == 50);
+    assert (Island.ProcessesProvider.own_pages ("") == 0);
+    assert (Island.ProcessesProvider.tidy ("/nix/store/x/bin/.island-wrapped") == "island");
+    assert (Island.ProcessesProvider.tidy ("/usr/lib/browser --type=tab") == "browser");
+}
+
+private void test_mounts () {
+    var folders = Island.MountsProvider.parse ("""/dev/sda1 / ext4 rw 0 0
+/dev/sda1 /nix/store ext4 ro 0 0
+tmpfs /run tmpfs rw 0 0
+/dev/loop3 /snap squashfs ro 0 0
+/dev/sdb1 /media/My\040Disk vfat rw 0 0
+""");
+    assert (folders.length == 2);
+    assert (folders[0] == "/");
+    assert (folders[1] == "/media/My Disk");
+}
+
 public int main (string[] args) {
     Test.init (ref args);
+    Test.add_func ("/stats/processes", test_processes);
+    Test.add_func ("/stats/mounts", test_mounts);
     Test.add_func ("/stats/cpu", test_cpu);
     Test.add_func ("/stats/memory", test_memory);
     Test.add_func ("/stats/level", test_level);

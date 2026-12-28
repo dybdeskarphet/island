@@ -189,6 +189,11 @@ window.is-expanded .pill {
     min-height: 30px;
 }
 
+.list-subtitle {
+    font-size: 11px;
+    color: @island_muted;
+}
+
 .list-title {
     font-size: 13px;
     font-weight: bold;

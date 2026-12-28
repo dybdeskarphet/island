@@ -1,4 +1,97 @@
 {
+  "cpu-list": {
+    "type": "list",
+    "source": "processes",
+    "sort": "cpu",
+    "title": "Processor",
+    "subtitle": "{busy}% · load {load}",
+    "max-height": 440,
+    "sections": {"processes": "Using the most"},
+    "row": {
+      "parts": ["icon", "text", "note"],
+      "image": "{title}",
+      "icon": "󰣆",
+      "states": {"many": {"subtitle": "{count} processes"}}
+    }
+  },
+  "memory-list": {
+    "type": "list",
+    "source": "processes",
+    "sort": "memory",
+    "title": "Memory",
+    "subtitle": "{used} of {total}",
+    "max-height": 440,
+    "sections": {"processes": "Using the most"},
+    "row": {
+      "parts": ["icon", "text", "note"],
+      "image": "{title}",
+      "icon": "󰣆",
+      "states": {"many": {"subtitle": "{count} processes"}}
+    }
+  },
+  "gpu-list": {
+    "type": "list",
+    "source": "gpu",
+    "title": "Graphics",
+    "max-height": 440,
+    "row": {
+      "parts": ["text", "note"],
+      "kinds": {
+        "busy": {"title": "Usage", "note": "{value}%"},
+        "vram": {"title": "Video memory", "note": "{used} of {total}"},
+        "temperature": {"title": "Temperature", "note": "{value}°C"},
+        "power": {"title": "Power", "note": "{watts} W"},
+        "clock": {"title": "Clock", "note": "{mhz} MHz"}
+      }
+    }
+  },
+  "sensor-list": {
+    "type": "list",
+    "source": "sensors",
+    "title": "Temperatures",
+    "max-height": 440,
+    "row": {
+      "parts": ["text", "note"],
+      "note": "{value}°C",
+      "kinds": {
+        "k10temp": {"title": "Processor"},
+        "coretemp": {"title": "Processor"},
+        "amdgpu": {"title": "Graphics"},
+        "nvme": {"title": "Drive"},
+        "acpitz": {"title": "Mainboard"}
+      }
+    }
+  },
+  "disk-list": {
+    "type": "list",
+    "source": "mounts",
+    "title": "Disks",
+    "max-height": 440,
+    "row": {
+      "parts": ["text", "note", "meter"],
+      "note": "{value}%",
+      "subtitle": "{free} free of {total}"
+    }
+  },
+  "battery-list": {
+    "type": "list",
+    "source": "battery",
+    "title": "Battery",
+    "row": {
+      "parts": ["text", "note"],
+      "kinds": {
+        "charge": {"title": "Charge", "note": "{value}%"},
+        "time": {"title": "Time left", "note": "{time}"},
+        "power": {"title": "Power draw", "note": "{watts} W"},
+        "health": {"title": "Health", "note": "{value}%"},
+        "cycles": {"title": "Charge cycles", "note": "{cycles}"}
+      },
+      "states": {
+        "charging": {"subtitle": "Charging"},
+        "plugged": {"subtitle": "Plugged in"}
+      }
+    }
+  },
   "bluetooth": {
     "source": "bluetooth",
     "size": [2, 1],
@@ -68,6 +161,7 @@
   },
   "battery": {
     "source": "battery",
+    "opens": ["battery-list"],
     "size": [1, 1],
     "title": "{value}%",
     "icons": ["󰂎", "󰁺", "󰁻", "󰁼", "󰁽", "󰁾",
@@ -76,17 +170,18 @@
     "popup": {"title": "{value}%", "value": "{value}"},
     "alert": {"title": "Battery low", "subtitle": "{value}% left"}
   },
-  "cpu": {"source": "cpu", "size": [1, 1], "icon": "󰻠", "title": "{value}%"},
-  "gpu": {"source": "gpu", "size": [1, 1], "icon": "󰢮", "title": "{value}%"},
-  "memory": {"source": "memory", "size": [1, 1], "icon": "󰍛", "title": "{value}%"},
+  "cpu": {"source": "cpu", "opens": ["cpu-list"], "size": [1, 1], "icon": "󰻠", "title": "{value}%"},
+  "gpu": {"source": "gpu", "opens": ["gpu-list"], "size": [1, 1], "icon": "󰢮", "title": "{value}%"},
+  "memory": {"source": "memory", "opens": ["memory-list"], "size": [1, 1], "icon": "󰍛", "title": "{value}%"},
   "temperature": {
     "source": "temperature",
+    "opens": ["sensor-list"],
     "size": [1, 1],
     "icon": "󰔏",
     "title": "{value}°C",
     "alert": {"title": "Running hot", "subtitle": "{value}°C"}
   },
-  "disk": {"source": "disk", "size": [1, 1], "icon": "󰋊", "title": "{value}%"},
+  "disk": {"source": "disk", "opens": ["disk-list"], "size": [1, 1], "icon": "󰋊", "title": "{value}%"},
   "volume": {
     "type": "slider",
     "source": "volume",

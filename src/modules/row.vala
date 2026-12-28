@@ -37,6 +37,8 @@ namespace Island {
             }
 
             var line = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 0);
+            // So that a short row still has its content in the middle.
+            line.vexpand = true;
             line.append (card);
             if (item.boolean ("dismissible", false)) {
                 var dismiss = new Gtk.Button.with_label (list.text ("dismiss-label", "×"));

@@ -68,10 +68,11 @@ Ready-made from the same blocks as your own, in [`data/presets.json`](data/prese
 | Module | Default size | |
 |---|---|---|
 | `bluetooth` | 2×1 | What is connected. A click opens the devices: connect, pair, scan, power |
-| `battery` | 1×1 | Popup on plugging in or out, alert when low |
-| `cpu`, `gpu`, `memory` | 1×1 | How busy each is. `gpu` needs a driver that says, such as amdgpu |
-| `temperature` | 1×1 | The processor's, with an alert when hot |
-| `disk` | 1×1 | How full `/` is |
+| `battery` | 1×1 | Popup on plugging in or out, alert when low. A click shows its health and use |
+| `cpu`, `memory` | 1×1 | How busy each is. A click lists what uses the most |
+| `gpu` | 1×1 | With video memory, power and clock on its page. Needs a driver that says, such as amdgpu |
+| `temperature` | 1×1 | The processor's, with an alert when hot. A click shows every sensor |
+| `disk` | 1×1 | How full `/` is. A click shows every disk |
 | `volume` | full width | Slider for the default speaker |
 | `brightness` | full width | Slider for the laptop screen |
 | `microphone` | 1×1 | A click mutes or unmutes |
@@ -153,6 +154,9 @@ Instead of `exec`, a module can take live data from the program itself with `sou
 | `bluetooth` | names connected, `off`, `on` or `connected`, a row each device | `toggle`, `scan`, rows connect |
 | `battery` | percent, `charging`, `discharging` or `plugged`, and `{time}` left | |
 | `cpu`, `gpu` | percent, `normal`, `warning` or `critical` | |
+| `processes` | `{busy}`, `{load}`, `{used}`, `{total}`, a row each program | |
+| `sensors` | a row each temperature | |
+| `mounts` | a row each filesystem | |
 | `memory`, `disk` | the same, and `{used}`, `{free}`, `{total}` | |
 | `temperature` | degrees Celsius, the same three | |
 
@@ -170,8 +174,27 @@ or set to alert. The others send word of changes. Each takes:
 "home": { "source": "disk", "path": "/home", "size": [1, 1], "title": "{value}%" }
 ```
 
-A list's `states` pick the icon of a row by its `state`, with `default` for the rest. That is how
-`bluetooth-list` tells headphones from a mouse.
+The pages behind the built-in tiles are lists, `cpu-list` and so on in
+[`data/presets.json`](data/presets.json). Change one, or point a tile's `opens` at your own.
+`opens: []` leaves a tile with no page. A list takes:
+
+| Key | Meaning |
+|---|---|
+| `title`, `subtitle` | The heading. `subtitle` may use what the source reports, as in `"{used} of {total}"` |
+| `buttons` | In the heading. Each may have `states`; `state-from` picks which reported value chooses one |
+| `sections` | A heading for each `section` the rows name |
+| `row` | Settings of every row: `parts`, `icon`, `image`, `title`, `subtitle`, `note`, and |
+| `row.kinds` | the same by the row's `kind`, with `default` for the rest |
+| `row.states` | the same by the row's `state`, and `buttons`, `class`, `buttons-shown`, `input`, `secret` |
+| `on-click`, `on-input` | Commands, with `$ISLAND_ID` and `$ISLAND_INPUT` |
+
+`parts` is any of `icon`, `text`, `note`, `bar`, `meter` (a bar under the text) and `buttons`.
+`buttons-shown` is `on-click` or `on-right-click`. `input` is the placeholder of a text field
+under the row. For example, to end a program from the processor page:
+
+```json
+"cpu-list": { "on-click": "kill $ISLAND_ID", "rows": 12 }
+```
 
 Pairing from the island works for what needs no code, such as headphones and mice. For a keyboard
 that asks for one, use `bluetoothctl` once.

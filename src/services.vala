@@ -2,7 +2,9 @@
 namespace Island {
     public class Services : Object {
         // Settings a built-in source is made from.
-        private const string[] OPTIONS = { "interval", "warning", "critical", "path", "sensor" };
+        private const string[] OPTIONS = {
+            "interval", "warning", "critical", "path", "sensor", "sort", "rows"
+        };
 
         public Config config { get; private set; }
         public Niri niri { get; private set; }
@@ -83,6 +85,13 @@ namespace Island {
                     return new DndProvider (inbox);
                 case "cpu":
                     return new CpuProvider (seconds (settings, 3), level (settings, 80, 95));
+                case "processes":
+                    return new ProcessesProvider (seconds (settings, 3),
+                        settings.text ("sort", "cpu"), (int) settings.number ("rows", 8, 1, 50));
+                case "sensors":
+                    return new SensorsProvider (seconds (settings, 5));
+                case "mounts":
+                    return new MountsProvider (seconds (settings, 60));
                 case "bluetooth":
                     return new BluetoothProvider ();
                 case "gpu":

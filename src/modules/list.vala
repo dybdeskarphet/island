@@ -14,6 +14,7 @@ namespace Island {
         private HashTable<string, Gtk.Label> headings =
             new HashTable<string, Gtk.Label> (str_hash, str_equal);
         private Buttons header_buttons = new Buttons ();
+        private Gtk.Label remark = new Gtk.Label ("");
         private Gtk.Label empty = new Gtk.Label ("");
         private Gtk.Box content = new Gtk.Box (Gtk.Orientation.VERTICAL, 0);
         private Gtk.Box header = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 0);
@@ -30,11 +31,16 @@ namespace Island {
             heading.add_css_class ("list-title");
             heading.ellipsize = Pango.EllipsizeMode.END;
             heading.xalign = 0;
-            heading.hexpand = true;
+            remark.add_css_class ("list-subtitle");
+            remark.ellipsize = Pango.EllipsizeMode.END;
+            remark.xalign = 1;
+            remark.hexpand = true;
             header_buttons.set_entries (settings.objects ("buttons"));
             header_buttons.picked.connect (on_header_button);
             header.add_css_class ("list-header");
             header.append (heading);
+            // A word on the whole list, such as how much of something is in use.
+            header.append (remark);
             header.append (header_buttons);
             header.visible = heading.label != "" || header_buttons.visible;
             content.append (header);
@@ -75,6 +81,7 @@ namespace Island {
 
         protected override void show_view (View view, Output output) {
             header_buttons.show_output (output);
+            remark.label = View.fill (settings.text ("subtitle"), output);
 
             // Rows that haven't changed are kept, so a long list costs little to update.
             var previous = (owned) built;
