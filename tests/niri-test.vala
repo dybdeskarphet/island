@@ -65,11 +65,32 @@ private void test_focus () {
     assert (moves == 2);
 }
 
+private void test_casts () {
+    var niri = new Island.Niri ();
+    int changes = 0;
+    niri.casts_changed.connect (() => changes++);
+    niri.handle_event ("{\"CastsChanged\": {\"casts\": [{\"stream_id\": 1, \"pid\": 42,"
+        + " \"target\": {\"Output\": {\"name\": \"DP-1\"}}}]}}");
+    assert (niri.cast_processes ().length == 1);
+    assert (niri.cast_processes ()[0] == 42);
+    // One that has not picked what to show yet shows nothing.
+    niri.handle_event ("{\"CastStartedOrChanged\": {\"cast\": {\"stream_id\": 2,"
+        + " \"pid\": null, \"target\": {\"Nothing\": {}}}}}");
+    assert (niri.cast_processes ().length == 1);
+    niri.handle_event ("{\"CastStartedOrChanged\": {\"cast\": {\"stream_id\": 2,"
+        + " \"pid\": null, \"target\": {\"Window\": {\"id\": 7}}}}}");
+    assert (niri.cast_processes ().length == 2);
+    niri.handle_event ("{\"CastStopped\": {\"stream_id\": 1}}");
+    assert (niri.cast_processes ().length == 1);
+    assert (changes == 4);
+}
+
 public int main (string[] args) {
     Test.init (ref args);
     Test.add_func ("/niri/state", test_state);
     Test.add_func ("/niri/updates", test_updates);
     Test.add_func ("/niri/focus", test_focus);
     Test.add_func ("/niri/ignored-events", test_ignored_events);
+    Test.add_func ("/niri/casts", test_casts);
     return Test.run ();
 }

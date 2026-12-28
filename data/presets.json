@@ -244,6 +244,32 @@
       }
     }
   },
+  "mic-use": {
+    "source": "mic-use",
+    "title": "Mic use",
+    "states": {
+      "off": {"icon": "󰍭", "subtitle": "Nobody listening"},
+      "on": {"icon": "󰍬", "subtitle": "{app}"}
+    },
+    "alert": {
+      "title": "Microphone in use",
+      "class": "warning",
+      "show-when-hidden": true
+    }
+  },
+  "screen-share": {
+    "source": "screen-share",
+    "title": "Screen share",
+    "states": {
+      "off": {"icon": "󰍹", "subtitle": "Not shared"},
+      "on": {"icon": "󱒃", "subtitle": "{app}"}
+    },
+    "alert": {
+      "title": "Screen is being shared",
+      "class": "warning",
+      "show-when-hidden": true
+    }
+  },
   "battery": {
     "source": "battery",
     "opens": ["battery-list"],

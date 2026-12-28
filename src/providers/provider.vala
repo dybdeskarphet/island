@@ -37,6 +37,18 @@ namespace Island {
             }
         }
 
+        // Something private that programs are using, such as the microphone.
+        protected void publish_use (int count, string[] apps) {
+            var object = new Json.Object ();
+            object.set_string_member ("text", count.to_string ());
+            object.set_int_member ("value", count);
+            object.set_string_member ("state", count > 0 ? "on" : "off");
+            object.set_string_member ("app", string.joinv (", ", apps));
+            object.set_boolean_member ("active", count > 0);
+            object.set_boolean_member ("alert", count > 0);
+            publish (object);
+        }
+
         // There is nothing to show, such as on a machine without the hardware.
         protected void publish_missing () {
             var object = new Json.Object ();

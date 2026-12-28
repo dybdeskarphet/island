@@ -15,8 +15,13 @@ namespace Island {
         public signal void changed ();
         // The user's focus went to a window or another workspace.
         public signal void focus_moved ();
+        // A screen share started, changed or stopped.
+        public signal void casts_changed ();
 
         private List<Workspace> workspaces = new List<Workspace> ();
+        // Screen shares by stream, with the asking process, or zero where niri doesn't know it.
+        private HashTable<int64?, int64?> casts =
+            new HashTable<int64?, int64?> (int64_hash, int64_equal);
         private HashTable<int64?, string> titles =
             new HashTable<int64?, string> (int64_hash, int64_equal);
         private HashTable<int64?, string> apps =
@@ -40,6 +45,13 @@ namespace Island {
                 }
             }
             return "";
+        }
+
+        // One entry for each screen share that shows something.
+        public int64[] cast_processes () {
+            int64[] result = {};
+            casts.foreach ((stream, process) => result += process);
+            return result;
         }
 
         // False until niri has told us about the monitor.
@@ -193,8 +205,33 @@ namespace Island {
                     titles.remove (event.get_int_member ("id"));
                     apps.remove (event.get_int_member ("id"));
                     return true;
+                case "CastsChanged":
+                    casts.remove_all ();
+                    foreach (var node in event.get_array_member ("casts").get_elements ()) {
+                        store_cast (node.get_object ());
+                    }
+                    casts_changed ();
+                    return false;
+                case "CastStartedOrChanged":
+                    store_cast (event.get_object_member ("cast"));
+                    casts_changed ();
+                    return false;
+                case "CastStopped":
+                    casts.remove (event.get_int_member ("stream_id"));
+                    casts_changed ();
+                    return false;
                 default:
                     return false;
+            }
+        }
+
+        private void store_cast (Json.Object cast) {
+            var stream = cast.get_int_member ("stream_id");
+            // A share that may pick its target later shows nothing until it has.
+            if (cast.get_object_member ("target").has_member ("Nothing")) {
+                casts.remove (stream);
+            } else {
+                casts.insert (stream, id_member (cast, "pid"));
             }
         }
 

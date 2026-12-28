@@ -74,6 +74,10 @@ namespace Island {
                     return new VolumeProvider (true);
                 case "outputs":
                     return new OutputsProvider ();
+                case "mic-use":
+                    return new MicUseProvider ();
+                case "screen-share":
+                    return new ScreenShareProvider (niri);
                 case "brightness":
                     return new BrightnessProvider (config.backlight);
                 case "media":

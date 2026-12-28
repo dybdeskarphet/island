@@ -14,8 +14,8 @@ what is on it, on top of the module's own settings:
 ## Alerts
 
 Add `alert` to a module that has `exec` or `source`. It then runs all the time, even if it isn't
-in `idle` or `expanded`. `battery` and `temperature` come with it; `"alert": false` turns that
-off. When it prints `"alert": true`, the text pops up in the pill and an icon
+in `idle` or `expanded`. `battery`, `temperature`, `mic-use` and `screen-share` come with it;
+`"alert": false` turns that off. When it prints `"alert": true`, the text pops up in the pill and an icon
 stays until it prints something without it. While the island is open, the text has its own box
 at the top instead.
 

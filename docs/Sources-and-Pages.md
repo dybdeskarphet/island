@@ -4,6 +4,8 @@ Instead of `exec`, a module can take live data from the program itself with `sou
 |---|---|---|
 | `volume` | percent, `on` or `muted` | `toggle` |
 | `microphone` | percent, `live` or `muted` | `toggle` |
+| `mic-use` | how many programs are listening, `on` or `off`, and `{app}` | |
+| `screen-share` | how many shares, `on` or `off`, and `{app}` where niri knows it | |
 | `outputs` | the speaker's name, and a row for each speaker | rows pick a speaker |
 | `brightness` | percent | |
 | `media` | title, artist, cover, `playing` or `paused` | `play-pause`, `next`, `previous` |
@@ -25,6 +27,11 @@ or set to alert. The others send word of changes, so nothing asks them.
 With the built-in settings, an island that is closed reads one thing: the temperature, for its
 alert. `"alert": false` on `temperature` ends that. The clock wakes once a minute, or once a
 second if its `format` shows seconds. Each takes:
+
+`mic-use` and `screen-share` come from WirePlumber's and niri's events, so they cost nothing
+while nobody uses either. Recording what is played, as visualisers and volume meters do, is not
+listening. A screen recorder that never asks for only the changed parts of the screen, such as a
+screenshot tool, is not a share to niri.
 
 | Key | For | Meaning |
 |---|---|---|
