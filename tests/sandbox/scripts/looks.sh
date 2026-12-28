@@ -23,6 +23,8 @@ island open notification-list; sleep 1.5; shot list-empty "$all"; island toggle
 island dnd on; sleep 1.5; shot closed-dnd "$top"; island dnd off
 island open wifi-list; sleep 1.5; move 640 442; click; sleep 1; text "secret"; shot wifi-password "$all"
 key Return; sleep 1.5; shot wifi-rejected "$all"; island toggle
-island open bluetooth-list; sleep 1.5; move 705 40; click; sleep 1; shot bluetooth-scanning "$all"
+island open bluetooth-list; sleep 1.5; move 780 98; click; sleep 1; shot bluetooth-scanning "$all"
+# The last of "My devices", to see it move up to "Connected".
+move 640 344; click; sleep 1.5; shot bluetooth-connected "$all"
 island toggle
 echo "done"
