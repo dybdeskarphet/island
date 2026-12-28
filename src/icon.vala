@@ -1,7 +1,7 @@
 // An icon given in the config: a symbol from a font, or a name from the icon theme.
 namespace Island {
     public class Icon : Gtk.Box {
-        private Gtk.Label glyph = new Gtk.Label ("");
+        private Glyph glyph = new Glyph ();
         private Gtk.Image image = new Gtk.Image ();
 
         construct {
@@ -20,7 +20,7 @@ namespace Island {
 
         public void show_icon (string icon) {
             bool themed = icon.has_suffix ("-symbolic");
-            glyph.label = themed ? "" : icon;
+            glyph.text = themed ? "" : icon;
             image.icon_name = themed ? icon : null;
             glyph.visible = !themed;
             image.visible = themed;

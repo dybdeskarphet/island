@@ -39,6 +39,7 @@ executable(
     'src/config.vala',
     'src/contents.vala',
     'src/hover.vala',
+    'src/glyph.vala',
     'src/icon.vala',
     'src/input-region.vala',
     'src/layout.vala',

@@ -97,9 +97,10 @@ namespace Island {
             var heights = new int[count];
             for (int i = 0; i < tiles.length; i++) {
                 var place = places[i];
+                // As tall as it would like to be, which for a list is its rows.
                 int needed;
-                tiles[i].measure (Gtk.Orientation.VERTICAL, span (place.width), out needed,
-                    null, null, null);
+                tiles[i].measure (Gtk.Orientation.VERTICAL, span (place.width), null,
+                    out needed, null, null);
                 if (!tiles[i].slim || place.height > 1) {
                     needed = int.max (needed, span (place.height));
                 }

@@ -151,6 +151,11 @@ window.is-expanded .pill {
     background: @island_warning;
 }
 
+/* Keeps a popup's picture off the pill's edges. */
+.popup {
+    padding: 6px 0;
+}
+
 .popup.muted {
     color: @island_muted;
 }
@@ -186,6 +191,21 @@ window.is-expanded .pill {
 }
 
 .list-header button:hover {
+    background: @island_surface_hover;
+}
+
+/* The scrollbar of a long list. */
+.pill scrollbar,
+.pill scrollbar trough {
+    background: none;
+    border: none;
+}
+
+.pill scrollbar slider {
+    min-width: 4px;
+    margin: 0 0 0 4px;
+    border: none;
+    border-radius: 2px;
     background: @island_surface_hover;
 }
 

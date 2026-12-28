@@ -3,6 +3,7 @@ namespace Island {
     public class ListModule : CustomModule {
         private const int MAX_HEIGHT = 360;
 
+        private Gtk.ScrolledWindow scroller = new Gtk.ScrolledWindow ();
         private Gtk.Box entries = new Gtk.Box (Gtk.Orientation.VERTICAL, 0);
         private HashTable<string, Gtk.Widget> built =
             new HashTable<string, Gtk.Widget> (str_hash, str_equal);
@@ -39,8 +40,10 @@ namespace Island {
             empty.visible = false;
             content.append (empty);
 
-            // Long lists scroll instead of pushing the island off the screen.
-            var scroller = new Gtk.ScrolledWindow ();
+            // Long lists scroll instead of pushing the island off the screen. They still use all
+            // the room a page has, and their scrollbar sits beside the rows, not over them.
+            scroller.vexpand = true;
+            scroller.overlay_scrolling = false;
             scroller.hscrollbar_policy = Gtk.PolicyType.NEVER;
             scroller.propagate_natural_height = true;
             scroller.max_content_height =
@@ -81,7 +84,7 @@ namespace Island {
                 entries.append (entry);
             }
             empty.visible = output.items.length == 0 && empty.label != "";
-            entries.visible = output.items.length > 0;
+            scroller.visible = output.items.length > 0;
             tell_shown ();
         }
 

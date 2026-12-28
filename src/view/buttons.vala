@@ -39,6 +39,8 @@ namespace Island {
             foreach (unowned Settings entry in entries) {
                 var button = new Gtk.Button ();
                 var content = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 0);
+                // Buttons are often wider than what is on them.
+                content.halign = Gtk.Align.CENTER;
                 content.append (new Icon ());
                 content.append (new Gtk.Label (""));
                 button.child = content;
