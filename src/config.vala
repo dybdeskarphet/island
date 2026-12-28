@@ -9,7 +9,7 @@ namespace Island {
             "notifications", "dnd", "title"
         };
         // Modules whose changes show briefly in the pill.
-        public string[] popups = { "volume", "brightness", "microphone", "media" };
+        public string[] popups = { "volume", "brightness", "microphone", "media", "battery" };
         public int popup_ms = 1500;
         // How wide a popup may grow before its text is cut off with an ellipsis.
         public int popup_width = 420;

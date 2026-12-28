@@ -37,7 +37,7 @@ in
         Written to {file}`$XDG_CONFIG_HOME/island/config.json`. Settings and their defaults:
         margin-top (6), idle ([ "workspaces" "clock" ]), expanded (module names placed into a
         grid, [ "clock" "date" "media" "volume" "brightness" "microphone" "output" "title" ]),
-        popups ([ "volume" "brightness" "microphone" "media" ]), popup-ms (1500), popup-width (420), icon-theme (Adwaita), blur (true), blur-corner (18), blur-corner-open (24), modules.notification (the daemon), backlight (first
+        popups ([ "volume" "brightness" "microphone" "media" "battery" ]), popup-ms (1500), popup-width (420), icon-theme (Adwaita), blur (true), blur-corner (18), blur-corner-open (24), modules.notification (the daemon), backlight (first
         found), columns (4), cell-size (76), gap (8), modules (settings of built-in modules and
         definitions of your own, see README.md),
         monitors ([ ], meaning all), auto-hide (false), show-when-empty (true: with auto-hide,

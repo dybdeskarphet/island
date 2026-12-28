@@ -1,4 +1,25 @@
 {
+  "battery": {
+    "source": "battery",
+    "size": [1, 1],
+    "title": "{value}%",
+    "icons": ["󰂎", "󰁺", "󰁻", "󰁼", "󰁽", "󰁾",
+      "󰁿", "󰂀", "󰂁", "󰂂", "󰁹"],
+    "states": {"charging": {"icon": "󰂄"}},
+    "popup": {"title": "{value}%", "value": "{value}"},
+    "alert": {"title": "Battery low", "subtitle": "{value}% left"}
+  },
+  "cpu": {"source": "cpu", "size": [1, 1], "icon": "󰻠", "title": "{value}%"},
+  "gpu": {"source": "gpu", "size": [1, 1], "icon": "󰢮", "title": "{value}%"},
+  "memory": {"source": "memory", "size": [1, 1], "icon": "󰍛", "title": "{value}%"},
+  "temperature": {
+    "source": "temperature",
+    "size": [1, 1],
+    "icon": "󰔏",
+    "title": "{value}°C",
+    "alert": {"title": "Running hot", "subtitle": "{value}°C"}
+  },
+  "disk": {"source": "disk", "size": [1, 1], "icon": "󰋊", "title": "{value}%"},
   "volume": {
     "type": "slider",
     "source": "volume",

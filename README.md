@@ -30,7 +30,7 @@ Both reload on save.
 | `idle` | `["workspaces", "clock", "unread", "quiet"]` | Modules in the closed pill |
 | `expanded` | `["clock", "date", "media", "volume", "brightness", "microphone", "output", "notifications", "dnd", "title"]` | Modules of the open island, placed into a grid in this order |
 | `columns`, `cell-size`, `gap` | `4`, `76`, `8` | The grid: how many cells across, their side and the space between |
-| `popups` | `["volume", "brightness", "microphone", "media"]` | Modules that show briefly in the pill when they change. `[]` turns that off |
+| `popups` | `["volume", "brightness", "microphone", "media", "battery"]` | Modules that show briefly in the pill when they change. `[]` turns that off |
 | `popup-ms` | `1500` | How long those popups stay |
 | `popup-width` | `420` | How wide a popup may grow before its text ends in `…` |
 | `icon-theme` | `"Adwaita"` | Theme of `-symbolic` icons, or the system's if it isn't installed. `""` takes the system's, which costs about 8 MB with a large one. Application icons always come from the system's |
@@ -67,6 +67,10 @@ Ready-made from the same blocks as your own, in [`data/presets.json`](data/prese
 
 | Module | Default size | |
 |---|---|---|
+| `battery` | 1×1 | Popup on plugging in or out, alert when low |
+| `cpu`, `gpu`, `memory` | 1×1 | How busy each is. `gpu` needs a driver that says, such as amdgpu |
+| `temperature` | 1×1 | The processor's, with an alert when hot |
+| `disk` | 1×1 | How full `/` is |
 | `volume` | full width | Slider for the default speaker |
 | `brightness` | full width | Slider for the laptop screen |
 | `microphone` | 1×1 | A click mutes or unmutes |
@@ -134,8 +138,7 @@ symbol your fonts have, or an icon theme name ending in `-symbolic`.
 
 ### Sources
 
-Instead of `exec`, a module can take live data from the program itself with `source`. Nothing is
-polled.
+Instead of `exec`, a module can take live data from the program itself with `source`.
 
 | `source` | Value or state | `action` |
 |---|---|---|
@@ -146,6 +149,24 @@ polled.
 | `media` | title, artist, cover, `playing` or `paused` | `play-pause`, `next`, `previous` |
 | `notifications` | `{count}`, `unread`, `read` or `none`, and a row each | rows open theirs, `clear` |
 | `dnd` | `on` or `off` | `toggle` |
+| `battery` | percent, `charging`, `discharging` or `plugged`, and `{time}` left | |
+| `cpu`, `gpu` | percent, `normal`, `warning` or `critical` | |
+| `memory`, `disk` | the same, and `{used}`, `{free}`, `{total}` | |
+| `temperature` | degrees Celsius, the same three | |
+
+`cpu`, `gpu`, `memory`, `temperature` and `disk` are read every few seconds, and only while shown
+or set to alert. The others send word of changes. Each takes:
+
+| Key | For | Meaning |
+|---|---|---|
+| `interval` | the polled ones | Seconds between readings |
+| `warning`, `critical` | those and `battery` | Where the levels start. For the battery, percent left |
+| `sensor` | `temperature` | A name under `/sys/class/hwmon`, or a file in thousandths of a degree |
+| `path` | `disk`, `gpu` | The filesystem, or the file holding the card's percentage |
+
+```json
+"home": { "source": "disk", "path": "/home", "size": [1, 1], "title": "{value}%" }
+```
 
 A slider with a `source` sets it when dragged, unless it has `on-change`.
 
@@ -268,8 +289,9 @@ what is on it, on top of the module's own settings:
 
 ### Alerts
 
-Add `alert` to a module of your own that has `exec`. It then runs all the time, even if it isn't
-in `idle` or `expanded`. When it prints `"alert": true`, the text pops up in the pill and an icon
+Add `alert` to a module that has `exec` or `source`. It then runs all the time, even if it isn't
+in `idle` or `expanded`. `battery` and `temperature` come with it; `"alert": false` turns that
+off. When it prints `"alert": true`, the text pops up in the pill and an icon
 stays until it prints something without it. While the island is open, the text has its own box
 at the top instead.
 

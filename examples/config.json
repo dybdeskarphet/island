@@ -17,6 +17,12 @@
     "notifications",
     "dnd",
     "test-alert",
+    "cpu",
+    "gpu",
+    "memory",
+    "temperature",
+    "disk",
+    "battery",
     "title"
   ],
   "modules": {

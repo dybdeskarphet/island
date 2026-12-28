@@ -1,6 +1,9 @@
 // What all islands share: the config, niri, the user's commands and the current alerts.
 namespace Island {
     public class Services : Object {
+        // Settings a built-in source is made from.
+        private const string[] OPTIONS = { "interval", "warning", "critical", "path", "sensor" };
+
         public Config config { get; private set; }
         public Niri niri { get; private set; }
         public Alerts alerts { get; private set; default = new Alerts (); }
@@ -32,6 +35,12 @@ namespace Island {
                 // Modules that filter players differently need their own.
                 id += " %s / %s".printf (string.joinv (",", settings.strings ("allow", {})),
                     string.joinv (",", settings.strings ("deny", {})));
+            }
+            // As do modules that look at another disk or sensor, or alert at other levels.
+            foreach (unowned string option in OPTIONS) {
+                if (settings.has (option)) {
+                    id += " %s=%s".printf (option, settings.printable (option));
+                }
             }
             var found = sources.lookup (id);
             if (found == null) {
@@ -72,16 +81,43 @@ namespace Island {
                     return new NotificationsProvider (inbox);
                 case "dnd":
                     return new DndProvider (inbox);
+                case "cpu":
+                    return new CpuProvider (seconds (settings, 3), level (settings, 80, 95));
+                case "gpu":
+                    return new GpuProvider (seconds (settings, 3), level (settings, 90, 98),
+                        settings.text ("path"));
+                case "memory":
+                    return new MemoryProvider (seconds (settings, 5), level (settings, 80, 92));
+                case "temperature":
+                    return new TemperatureProvider (seconds (settings, 5),
+                        level (settings, 85, 95), settings.text ("sensor"));
+                case "disk":
+                    return new DiskProvider (seconds (settings, 60), level (settings, 85, 95),
+                        settings.text ("path", "/"));
+                case "battery":
+                    return new BatteryProvider (new Level (
+                        settings.number ("warning", 30, 0, 100),
+                        settings.number ("critical", 15, 0, 100), true));
                 default:
                     warning ("config: unknown source \"%s\"", name);
                     return null;
             }
         }
 
+        private static int seconds (Settings settings, int fallback) {
+            return (int) settings.number ("interval", fallback, 1, 86400);
+        }
+
+        private static Level level (Settings settings, double warning_at, double critical_at) {
+            return new Level (settings.number ("warning", warning_at, 0, 1000),
+                settings.number ("critical", critical_at, 0, 1000));
+        }
+
         // Modules that may alert have to run even when no island shows them.
         public void start_alerting () {
             config.modules.foreach ((name, settings) => {
-                if (!settings.has ("alert") || !settings.has ("exec")) {
+                if (!settings.has ("alert")
+                    || (!settings.has ("exec") && !settings.has ("source"))) {
                     return;
                 }
                 var options = settings.child_if_object ("alert");
@@ -89,6 +125,9 @@ namespace Island {
                     return;
                 }
                 var found = source (name, settings);
+                if (found == null) {
+                    return;
+                }
                 handlers += found.updated.connect (
                     () => alerts.update (name, settings, options, found.output));
                 alerting += found;
