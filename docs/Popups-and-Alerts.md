@@ -60,7 +60,10 @@ A command prints a number, or JSON with `"value"` or `"state"`.
 - `"margin"`: how far back past the limit the value must go to end the alert, so one hovering at
   the limit doesn't alert again and again. By default 3% of the limit.
 
-A module with an alert is read all the time, at its `"interval"`.
+A module with an alert is read all the time, at its `"interval"`. Every reading of an `exec`
+starts your command, so pick the longest interval you can live with: a small one cost 8 ms of CPU
+a run here, which is 240 ms in 30 s at `1` and 40 ms at `5`. Nothing else in an idle island wakes
+on a timer but the clock.
 
 ### Looks and behaviour
 

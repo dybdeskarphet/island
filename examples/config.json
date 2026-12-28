@@ -55,7 +55,7 @@
     },
     "heat": {
       "exec": "test -e \"$XDG_RUNTIME_DIR/island-hot\" && echo '{\"text\": \"CPU 92°C (fake)\", \"class\": \"critical\", \"alert\": true}' || echo",
-      "interval": 1,
+      "interval": 5,
       "alert": {
         "icon": "󰔏"
       }
