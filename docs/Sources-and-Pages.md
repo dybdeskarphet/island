@@ -38,7 +38,7 @@ A slider with a `source` sets it when dragged, unless it has `on-change`.
 |---|---|---|
 | `interval` | the measured ones | Seconds between readings: `temperature` 10; `cpu`, `gpu`, `processes` 3; `memory`, `sensors` 5; `disk`, `mounts` 60 |
 | `warning`, `critical` | those and `battery` | Where the levels start. For the battery, percent left |
-| `sensor` | `temperature` | Required: a driver's name as in `/sys/class/hwmon/*/name`, such as `k10temp` or `coretemp`, or a file in thousandths of a degree. Until it is set, the log lists what was found |
+| `sensor` | `temperature` | The processor's by default (`k10temp`, `coretemp`, `zenpower` or `cpu_thermal`). Else a driver's name as in `/sys/class/hwmon/*/name`, or a file in thousandths of a degree. When there is no such sensor, the log lists what was found |
 | `path` | `disk`, `gpu` | The filesystem, or the file holding the card's percentage |
 
 ## When things are read
@@ -46,9 +46,9 @@ A slider with a `source` sets it when dragged, unless it has `on-change`.
 `cpu`, `gpu`, `memory`, `temperature` and `disk` are read every few seconds, and only while shown
 or set to alert. Every other source is told of changes and asks nothing.
 
-So with the built-in settings, a closed island reads one thing: the temperature, for its alert
-(`"alert": false` on `temperature` ends that). The clock wakes once a minute, or once a second if
-its `format` shows seconds, and only while it can be seen.
+So with the built-in settings, a closed island reads at most one thing: the temperature, for its
+alert (`"alert": false` on `temperature` ends that). The clock wakes once a minute, or once a second
+if its `format` shows seconds, and only while it can be seen.
 
 `mic-use` and `screen-share` come from WirePlumber's and niri's events. Recording what is played,
 as visualisers and volume meters do, is not listening. A screen recorder that never asks for only

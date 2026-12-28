@@ -3,6 +3,11 @@
 Versions follow [Semantic Versioning](https://semver.org). Until 1.0, a new minor version may
 change what `config.json` or `style.css` take.
 
+## Unreleased
+
+- `temperature` uses the processor's sensor unless told otherwise, so its alert works on a fresh
+  install, which no longer logs a warning.
+
 ## 0.1.0
 
 First release.

@@ -20,6 +20,46 @@ private void test_memory () {
     assert (!Island.MemoryProvider.parse ("nothing", out total, out available));
 }
 
+private void add_sensor (string sensors, string entry, string name) {
+    var folder = Path.build_filename (sensors, entry);
+    DirUtils.create (folder, 0700);
+    try {
+        FileUtils.set_contents (Path.build_filename (folder, "name"), name + "\n");
+        FileUtils.set_contents (Path.build_filename (folder, "temp1_input"), "41000\n");
+    } catch (FileError error) {
+        assert_not_reached ();
+    }
+}
+
+private void test_sensor () {
+    string sensors;
+    try {
+        sensors = DirUtils.make_tmp ("island-hwmon-XXXXXX");
+    } catch (FileError error) {
+        assert_not_reached ();
+    }
+    string names;
+    // Nothing to guess from, as in a virtual machine.
+    assert (Island.TemperatureProvider.find (sensors, "", out names) == "");
+    assert (names == "");
+    add_sensor (sensors, "hwmon0", "nvme");
+    assert (Island.TemperatureProvider.find (sensors, "", out names) == "");
+    assert (names == "nvme");
+    add_sensor (sensors, "hwmon1", "coretemp");
+    var processor = Path.build_filename (sensors, "hwmon1", "temp1_input");
+    assert (Island.TemperatureProvider.find (sensors, "", out names) == processor);
+    var drive = Path.build_filename (sensors, "hwmon0", "temp1_input");
+    assert (Island.TemperatureProvider.find (sensors, "nvme", out names) == drive);
+    assert (Island.TemperatureProvider.find (sensors, "k10temp", out names) == "");
+    foreach (unowned string entry in new string[] { "hwmon0", "hwmon1" }) {
+        var folder = Path.build_filename (sensors, entry);
+        FileUtils.remove (Path.build_filename (folder, "name"));
+        FileUtils.remove (Path.build_filename (folder, "temp1_input"));
+        DirUtils.remove (folder);
+    }
+    DirUtils.remove (sensors);
+}
+
 private void test_level () {
     var rising = new Island.Level (80, 90);
     assert (rising.of (79) == "normal");
@@ -88,6 +128,7 @@ public int main (string[] args) {
     Test.add_func ("/stats/mounts", test_mounts);
     Test.add_func ("/stats/cpu", test_cpu);
     Test.add_func ("/stats/memory", test_memory);
+    Test.add_func ("/stats/sensor", test_sensor);
     Test.add_func ("/stats/level", test_level);
     Test.add_func ("/stats/battery", test_battery);
     return Test.run ();

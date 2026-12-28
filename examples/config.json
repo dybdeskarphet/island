@@ -31,7 +31,6 @@
   ],
   "modules": {
     "bluetooth": {"size": [4, 1]},
-    "temperature": {"sensor": "k10temp"},
     "niri-mode": {
       "exec": "cat \"$XDG_RUNTIME_DIR/island-niri-mode\" 2>/dev/null || echo normal",
       "states": {
