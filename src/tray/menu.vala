@@ -24,6 +24,11 @@ namespace Island {
         private string path = "";
         private uint subscription = 0;
         private uint pending = 0;
+        // Grows each time the menu is left, so that a late answer is known to be for another.
+        // Applications often share a path, which can't tell them apart.
+        private uint generation = 0;
+        // Which icon's menu this is.
+        private string key = "";
         // The submenus gone into, outermost first.
         private int[] parents = {};
         private string[] names = {};
@@ -39,10 +44,10 @@ namespace Island {
             bus_name = item.bus_name;
             path = item.menu_path;
             app = item.title;
+            key = item.key;
             subscription = bus.signal_subscribe (bus_name, INTERFACE, null, path, null,
                 DBusSignalFlags.NONE, on_signal);
-            changed ();
-            load.begin ();
+            load.begin (true);
         }
 
         // Called once nobody looks. The bus outlives this, so the subscription has to be removed
@@ -57,23 +62,35 @@ namespace Island {
                 pending = 0;
             }
             loaded = false;
+            generation++;
             parents = {};
             names = {};
             entries = new List<TrayEntry> ();
+            key = "";
             path = "";
+            changed ();
+        }
+
+        // The icon is gone, and its menu with it.
+        public void forget (string gone) {
+            if (gone == key) {
+                close ();
+                loaded = true;
+                changed ();
+            }
         }
 
         public void enter (TrayEntry entry) {
             parents += entry.id;
             names += entry.label;
-            load.begin ();
+            load.begin (true);
         }
 
         public void back () {
             if (parents.length > 0) {
                 parents.resize (parents.length - 1);
                 names.resize (names.length - 1);
-                load.begin ();
+                load.begin (true);
             }
         }
 
@@ -98,22 +115,25 @@ namespace Island {
             if (pending == 0) {
                 pending = Idle.add (() => {
                     pending = 0;
-                    load.begin ();
+                    load.begin (false);
                     return Source.REMOVE;
                 });
             }
         }
 
-        private async void load () {
-            var shown = path;
-            if (shown == "") {
+        // "asked" is true when the user asked to see this level, rather than it having changed.
+        private async void load (bool asked) {
+            if (path == "") {
                 return;
             }
+            var wanted_by = generation;
             int parent = parents.length > 0 ? parents[parents.length - 1] : 0;
-            // Some applications only fill a menu in once told that it is about to show.
-            yield send ("AboutToShow", new Variant ("(i)", parent));
-            // Another menu, or none, may have been asked for meanwhile.
-            if (shown != path) {
+            if (asked) {
+                // Some applications only fill a menu in once told that it is about to show. Telling
+                // them on every change too would have some change it again, without end.
+                yield send ("AboutToShow", new Variant ("(i)", parent));
+            }
+            if (wanted_by != generation) {
                 return;
             }
             try {
@@ -122,21 +142,29 @@ namespace Island {
                 var reply = yield bus.call (bus_name, path, INTERFACE, "GetLayout",
                     new Variant ("(ii^as)", parent, 1, wanted),
                     new VariantType ("(u(ia{sv}av))"), DBusCallFlags.NONE, -1);
-                // Another menu may have been asked for meanwhile.
-                if (shown == path) {
-                    read (reply.get_child_value (1).get_child_value (2));
-                    loaded = true;
-                    changed ();
+                if (wanted_by != generation) {
+                    return;
                 }
+                read (reply.get_child_value (1).get_child_value (2));
             } catch (Error error) {
                 warning ("tray menu: %s", error.message);
+                if (wanted_by != generation) {
+                    return;
+                }
+                entries = new List<TrayEntry> ();
             }
+            loaded = true;
+            changed ();
         }
 
         private void read (Variant children) {
             entries = new List<TrayEntry> ();
             for (size_t i = 0; i < children.n_children (); i++) {
                 var node = children.get_child_value (i).get_variant ();
+                // The reply's type only says that each child is something.
+                if (!node.is_of_type (new VariantType ("(ia{sv}av)"))) {
+                    continue;
+                }
                 var values = node.get_child_value (1);
                 if (!flag (values, "visible")) {
                     continue;

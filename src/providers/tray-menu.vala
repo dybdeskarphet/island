@@ -6,6 +6,7 @@ namespace Island {
         private TrayMenu menu;
         private ulong handler = 0;
         private int watchers = 0;
+        private uint leaving = 0;
 
         public TrayMenuProvider (Tray tray) {
             menu = tray.menu;
@@ -20,16 +21,27 @@ namespace Island {
                 menu.disconnect (handler);
                 handler = 0;
             }
+            if (leaving != 0) {
+                Source.remove (leaving);
+                leaving = 0;
+            }
         }
 
         public override void watch () {
             watchers++;
         }
 
-        // Once no list shows it, the menu is left.
+        // Once no list shows it, the menu is left. Not at once: a page being swapped for another
+        // hides the old list before showing the new one.
         public override void unwatch () {
-            if (--watchers == 0) {
-                menu.close ();
+            if (--watchers == 0 && leaving == 0) {
+                leaving = Idle.add (() => {
+                    leaving = 0;
+                    if (watchers == 0) {
+                        menu.close ();
+                    }
+                    return Source.REMOVE;
+                });
             }
         }
 

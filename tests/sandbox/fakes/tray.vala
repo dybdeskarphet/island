@@ -77,6 +77,8 @@ public class Menu : Object {
             children += entry (4, "More", null, null, true);
             children += entry (5, "Greyed out", null, null, false, false);
             children += entry (6, "Quit", null, null);
+            // Not a menu entry at all, which the reply's type allows.
+            children += new Variant.string ("nonsense");
         } else {
             children += entry (41, "Deeper thing", null, null);
         }
@@ -126,7 +128,7 @@ int main () {
         Bus.watch_name_on_connection (bus, "org.kde.StatusNotifierWatcher",
             BusNameWatcherFlags.NONE, () => {
                 foreach (unowned string path in new string[] {
-                    "/StatusNotifierItem", "/Second" }) {
+                    "/StatusNotifierItem", "/Second", "not a name", "//" }) {
                     bus.call.begin ("org.kde.StatusNotifierWatcher", "/StatusNotifierWatcher",
                         "org.kde.StatusNotifierWatcher", "RegisterStatusNotifierItem",
                         new Variant ("(s)", path), null, DBusCallFlags.NONE, -1, null);

@@ -35,6 +35,9 @@ namespace Island {
             var name = service.has_prefix ("/") ? (string) sender : service;
             var path = service.has_prefix ("/") ? service : "/StatusNotifierItem";
             var item = name + path;
+            if (!TrayItem.is_address (item)) {
+                throw new DBusError.INVALID_ARGS ("not a bus name or object path: %s", service);
+            }
             if (items.find_with_equal_func (item, str_equal)) {
                 return;
             }

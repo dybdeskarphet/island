@@ -6,6 +6,8 @@ namespace Island {
         private const string APPINDICATOR = "/org/ayatana/NotificationItem/";
         // Of the sizes an application sends, the smallest that stays sharp.
         private const int SHARP = 48;
+        // No icon is larger, and it keeps a made-up size from overflowing.
+        private const int LARGEST = 1024;
 
         public signal void changed ();
 
@@ -39,6 +41,13 @@ namespace Island {
             read.begin ();
         }
 
+        // True for "name/path" as the list of items writes it, or a name alone.
+        public static bool is_address (string key) {
+            int slash = key.index_of_char ('/');
+            return DBus.is_name (slash < 0 ? key : key.substring (0, slash))
+                && (slash < 0 || Variant.is_object_path (key.substring (slash)));
+        }
+
         // The bus outlives this, so the subscription has to be removed by hand.
         public void close () {
             if (subscription != 0) {
@@ -56,8 +65,9 @@ namespace Island {
             try {
                 yield call ("Activate", new Variant ("(ii)", 0, 0));
             } catch (Error error) {
-                // It has no click of its own, so its menu is what a click means from now on.
-                if (menu_path != "") {
+                // It has no click of its own, so its menu is what a click means from now on. A
+                // busy application that didn't answer in time is not that.
+                if (error is DBusError.UNKNOWN_METHOD && menu_path != "") {
                     menu_only = true;
                     changed ();
                 }
@@ -136,29 +146,41 @@ namespace Island {
                 prefix = "";
                 name = text (values, "IconName");
             }
-            if (name != "") {
-                show_name (name, text (values, "IconThemePath"));
+            var sizes = values.lookup_value (prefix + "IconPixmap", new VariantType ("a(iiay)"));
+            var folder = text (values, "IconThemePath");
+            // A name that leads nowhere would leave the button blank beside perfectly good pixels.
+            if (name != "" && (sizes == null || sizes.n_children () == 0
+                || file_of (name, folder) != null)) {
+                show_name (name, folder);
             } else {
-                show_pixels (values.lookup_value (prefix + "IconPixmap",
-                    new VariantType ("a(iiay)")));
+                show_pixels (sizes);
             }
         }
 
-        // Some applications keep their icons in a folder of their own.
-        private void show_name (string name, string folder) {
-            var next = name;
-            if (folder != "" && !("/" in name)) {
-                string[] roots = { folder, Path.build_filename (folder, "hicolor") };
-                foreach (unowned string root in roots) {
-                    foreach (unowned string type in new string[] { ".svg", ".png" }) {
-                        var file = Path.build_filename (root, name + type);
-                        if (FileUtils.test (file, FileTest.EXISTS)) {
-                            next = file;
-                        }
+        // Some applications keep their icons in a folder of their own, flat or laid out as a theme.
+        private static string? file_of (string name, string folder) {
+            if ("/" in name) {
+                return FileUtils.test (name, FileTest.EXISTS) ? name : null;
+            }
+            if (folder != "") {
+                foreach (unowned string type in new string[] { ".svg", ".png" }) {
+                    var file = Path.build_filename (folder, name + type);
+                    if (FileUtils.test (file, FileTest.EXISTS)) {
+                        return file;
                     }
                 }
+                var found = IconFiles.search_theme (name, Path.build_filename (folder, "hicolor"))
+                    ?? IconFiles.search_theme (name, folder);
+                if (found != null) {
+                    return found;
+                }
             }
-            replace_picture (next, null);
+            return IconFiles.find (name);
+        }
+
+        // A name the theme may still know goes to the card as it is.
+        private void show_name (string name, string folder) {
+            replace_picture (file_of (name, folder) ?? name, null);
         }
 
         // Pixels come as ARGB bytes, in several sizes.
@@ -176,7 +198,8 @@ namespace Island {
                 }
             }
             var data = best != null ? best.get_data_as_bytes () : null;
-            if (data == null || width < 1 || height < 1 || data.get_size () < width * height * 4) {
+            if (data == null || width < 1 || height < 1 || width > LARGEST || height > LARGEST
+                || data.get_size () < (size_t) width * height * 4) {
                 replace_picture ("", null);
                 return;
             }

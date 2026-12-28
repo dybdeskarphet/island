@@ -84,7 +84,8 @@ namespace Island {
         }
 
         private void add (string key) {
-            if (find (key) != null) {
+            // The list may be another program's, so nothing in it is taken on trust.
+            if (find (key) != null || !TrayItem.is_address (key)) {
                 return;
             }
             var item = new TrayItem (bus, key);
@@ -100,6 +101,7 @@ namespace Island {
             item.changed.disconnect (forward);
             item.close ();
             items.remove (item);
+            menu.forget (key);
             changed ();
         }
 

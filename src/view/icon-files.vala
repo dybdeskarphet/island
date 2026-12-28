@@ -110,7 +110,7 @@ namespace Island {
         }
 
         // Themes name their folders "64x64/apps", "64/apps" or "apps/64".
-        private static string? search_theme (string name, string root) {
+        public static string? search_theme (string name, string root) {
             foreach (unowned string size in SIZES) {
                 foreach (unowned string kind in KINDS) {
                     var found = search_folder (name, root, "%sx%s/%s".printf (size, size, kind))
