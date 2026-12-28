@@ -1,0 +1,9 @@
+/* A light look, for the README's pictures. */
+@define-color island_background #f6f4ef;
+@define-color island_foreground #1c1b1a;
+@define-color island_muted #6b665f;
+@define-color island_accent #3a6ea5;
+@define-color island_urgent #c0392b;
+@define-color island_warning #8a5d00;
+@define-color island_surface #e4e0d8;
+@define-color island_surface_hover #d5d0c6;
