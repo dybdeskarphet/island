@@ -16,11 +16,14 @@ namespace Island {
 
         public string app { get; private set; default = ""; }
         public List<TrayEntry> entries;
+        // False until the application has said what is in the level being shown.
+        public bool loaded { get; private set; default = false; }
 
         private DBusConnection? bus = null;
         private string bus_name = "";
         private string path = "";
         private uint subscription = 0;
+        private uint pending = 0;
         // The submenus gone into, outermost first.
         private int[] parents = {};
         private string[] names = {};
@@ -38,15 +41,22 @@ namespace Island {
             app = item.title;
             subscription = bus.signal_subscribe (bus_name, INTERFACE, null, path, null,
                 DBusSignalFlags.NONE, on_signal);
+            changed ();
             load.begin ();
         }
 
-        // The bus outlives this, so the subscription has to be removed by hand.
+        // Called once nobody looks. The bus outlives this, so the subscription has to be removed
+        // by hand, and an application that keeps changing its menu is no longer read.
         public void close () {
             if (subscription != 0) {
                 bus.signal_unsubscribe (subscription);
                 subscription = 0;
             }
+            if (pending != 0) {
+                Source.remove (pending);
+                pending = 0;
+            }
+            loaded = false;
             parents = {};
             names = {};
             entries = new List<TrayEntry> ();
@@ -83,15 +93,29 @@ namespace Island {
             }
         }
 
+        // Several changes often arrive together, and one reading answers them all.
         private void on_signal () {
-            load.begin ();
+            if (pending == 0) {
+                pending = Idle.add (() => {
+                    pending = 0;
+                    load.begin ();
+                    return Source.REMOVE;
+                });
+            }
         }
 
         private async void load () {
-            int parent = parents.length > 0 ? parents[parents.length - 1] : 0;
             var shown = path;
+            if (shown == "") {
+                return;
+            }
+            int parent = parents.length > 0 ? parents[parents.length - 1] : 0;
             // Some applications only fill a menu in once told that it is about to show.
             yield send ("AboutToShow", new Variant ("(i)", parent));
+            // Another menu, or none, may have been asked for meanwhile.
+            if (shown != path) {
+                return;
+            }
             try {
                 string[] wanted = { "label", "enabled", "visible", "type", "toggle-type",
                     "toggle-state", "children-display" };
@@ -101,6 +125,7 @@ namespace Island {
                 // Another menu may have been asked for meanwhile.
                 if (shown == path) {
                     read (reply.get_child_value (1).get_child_value (2));
+                    loaded = true;
                     changed ();
                 }
             } catch (Error error) {

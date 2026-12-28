@@ -37,6 +37,12 @@ namespace Island {
             }
         }
 
+        // What was last said no longer holds, and there is nothing new to say yet.
+        protected void withdraw () {
+            output = null;
+            published = "";
+        }
+
         // Something private that programs are using, such as the microphone.
         protected void publish_use (int count, string[] apps) {
             var object = new Json.Object ();

@@ -5,6 +5,7 @@ namespace Island {
 
         private TrayMenu menu;
         private ulong handler = 0;
+        private int watchers = 0;
 
         public TrayMenuProvider (Tray tray) {
             menu = tray.menu;
@@ -18,6 +19,17 @@ namespace Island {
             if (handler != 0) {
                 menu.disconnect (handler);
                 handler = 0;
+            }
+        }
+
+        public override void watch () {
+            watchers++;
+        }
+
+        // Once no list shows it, the menu is left.
+        public override void unwatch () {
+            if (--watchers == 0) {
+                menu.close ();
             }
         }
 
@@ -43,6 +55,11 @@ namespace Island {
         }
 
         private void read () {
+            // A page made now waits, rather than showing the last menu or none.
+            if (!menu.loaded) {
+                withdraw ();
+                return;
+            }
             var rows = new Json.Array ();
             if (menu.parent_name != "") {
                 add (rows, BACK, menu.parent_name, BACK, 0);
