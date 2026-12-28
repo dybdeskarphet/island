@@ -1,4 +1,5 @@
-project('island', ['vala', 'c'], version: files('VERSION'), meson_version: '>= 1.5')
+project('island', ['vala', 'c'], version: files('VERSION'),
+  license: 'GPL-3.0-or-later', meson_version: '>= 1.5')
 
 add_project_arguments('--fatal-warnings', language: 'vala')
 if dependency('gtk4').version().version_compare('>=4.20')
@@ -92,6 +93,7 @@ service = configure_file(
 )
 install_data(service, install_dir: get_option('prefix') / 'lib/systemd/user')
 install_subdir('examples', install_dir: get_option('datadir') / 'doc/island')
+install_data('LICENSE', install_dir: get_option('datadir') / 'licenses/island')
 
 foreach path : tests
   name = path.split('/')[-1].replace('-test.vala', '')

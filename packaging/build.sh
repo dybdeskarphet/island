@@ -61,7 +61,7 @@ build_library(){
 build_library wireplumber
 build_library mpris -Dcli=false
 
-cp -r "$src"/{VERSION,meson.build,vala-lint.conf,src,data,protocols,tests,examples} "$work/island/"
+cp -r "$src"/{VERSION,LICENSE,meson.build,vala-lint.conf,src,data,protocols,tests,examples} "$work/island/"
 export PKG_CONFIG_PATH=$astal/lib/pkgconfig
 # One of its headers isn't where its own pkg-config file points.
 export CFLAGS="-I$astal/include ${CFLAGS:-}"
@@ -72,6 +72,8 @@ meson compile -C "$work/build"
 meson test -C "$work/build" --print-errorlogs
 DESTDIR=$stage meson install -C "$work/build"
 strip "$stage/usr/bin/island"
+# Of the libraries linked into it, which are LGPL.
+cp "$work/source/LICENSE" "$stage/usr/share/licenses/island/LICENSE.astal"
 
 describe="Dynamic Island style bar for niri"
 url=https://github.com/dybdeskarphet/island
@@ -92,6 +94,8 @@ case $ID in
         needs=$(cd "$work/deps" && dpkg-shlibdeps -O "$stage/usr/bin/island" \
             | sed -n 's/^shlibs:Depends=//p')
         arch=$(dpkg --print-architecture)
+        # Where Debian looks for it.
+        cat "$stage/usr/share/licenses/island/LICENSE" > "$stage/usr/share/doc/island/copyright"
         mkdir "$stage/DEBIAN"
         cat > "$stage/DEBIAN/control" <<END
 Package: island

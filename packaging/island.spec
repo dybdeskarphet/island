@@ -4,7 +4,7 @@ Name:     island
 Version:  %{version}
 Release:  1%{?dist}
 Summary:  Dynamic Island style bar for niri
-License:  LicenseRef-Unspecified
+License:  GPL-3.0-or-later AND LGPL-2.1-only
 URL:      https://github.com/dybdeskarphet/island
 Requires: wireplumber adwaita-icon-theme
 Recommends: glib-networking
@@ -20,3 +20,4 @@ cp -a %{stage}/. %{buildroot}/
 /usr/bin/island
 /usr/lib/systemd/user/island.service
 /usr/share/doc/island
+%license /usr/share/licenses/island

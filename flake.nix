@@ -66,7 +66,10 @@
 
             nativeCheckInputs = [ pkgs.vala-lint ];
             doCheck = true;
-            meta.mainProgram = "island";
+            meta = {
+              license = pkgs.lib.licenses.gpl3Plus;
+              mainProgram = "island";
+            };
           };
       });
 

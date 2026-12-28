@@ -86,3 +86,5 @@ Packages for Arch, Debian and Fedora are on the
 </table>
 
 </details>
+
+Licensed under the [GPL-3.0-or-later](LICENSE).

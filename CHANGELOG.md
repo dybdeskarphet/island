@@ -14,3 +14,4 @@ First release.
 - Notification daemon with history and do not disturb.
 - Your own tiles, sliders, lists and alerts from commands.
 - Packages for Arch, Debian 13 and Fedora, and a Nix flake with a Home Manager module.
+- Licensed under the GPL, version 3 or later.
