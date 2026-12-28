@@ -81,8 +81,7 @@ Modules don't reference each other. They report to the island through signals.
 ## Nix
 
 - Format with `nixfmt`.
-- Fold markers (`{{{` / `}}}`) only for files with several sections, as in `~/code/nix`.
-- Colours in the user's setup come from `colors` and `colorHelpers`.
+- Fold markers (`{{{` / `}}}`) only for files with several sections.
 
 ## Git
 
