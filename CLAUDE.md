@@ -96,7 +96,7 @@ step with the code. `README.md` stays minimal.
 5. Notifications and do not disturb. Replaces mako. Done.
 6. The rest: network, Bluetooth, battery, system stats, tray, calendar, their alerts,
    keybind actions. Replaces waybar. Done.
-7. Debugging and optimization.
+7. Debugging and optimization. Built; the user has yet to confirm it.
 
 Finish and confirm a phase before starting the next.
 
