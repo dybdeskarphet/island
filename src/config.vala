@@ -26,6 +26,11 @@ namespace Island {
         public bool auto_hide = false;
         // With auto-hide, stay out on a monitor that shows no window.
         public bool show_when_empty = true;
+        // Blur what is behind the island, and how round that shape is when closed and when open.
+        // The corners should match the pill's border-radius in style.css.
+        public bool blur = true;
+        public int blur_corner = 18;
+        public int blur_corner_open = 24;
         // Zero means as wide as the idle pill.
         public int hotspot_width = 0;
         public int hotspot_height = 2;
@@ -103,6 +108,15 @@ namespace Island {
                         break;
                     case "auto-hide":
                         auto_hide = file.boolean (key, auto_hide);
+                        break;
+                    case "blur":
+                        blur = file.boolean (key, blur);
+                        break;
+                    case "blur-corner":
+                        blur_corner = (int) file.number (key, blur_corner, 0, 500);
+                        break;
+                    case "blur-corner-open":
+                        blur_corner_open = (int) file.number (key, blur_corner_open, 0, 500);
                         break;
                     case "show-when-empty":
                         show_when_empty = file.boolean (key, show_when_empty);

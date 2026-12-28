@@ -22,7 +22,26 @@ dependencies = [
   dependency('gtk4'),
   dependency('astal-wireplumber-0.1'),
   dependency('astal-mpris-0.1'),
+  dependency('gtk4-wayland'),
+  dependency('wayland-client'),
 ] + core_dependencies
+
+# The blur protocol, which neither GTK nor gtk4-layer-shell lets a program use for itself.
+wayland_scanner = find_program('wayland-scanner')
+protocols = dependency('wayland-protocols', version: '>=1.45').get_variable('pkgdatadir')
+blur_protocol = protocols / 'staging/ext-background-effect/ext-background-effect-v1.xml'
+blur_sources = files('src/background-effect.c') + [
+  custom_target(
+    input: blur_protocol,
+    output: 'ext-background-effect-v1-client-protocol.h',
+    command: [wayland_scanner, 'client-header', '@INPUT@', '@OUTPUT@'],
+  ),
+  custom_target(
+    input: blur_protocol,
+    output: 'ext-background-effect-v1-protocol.c',
+    command: [wayland_scanner, 'private-code', '@INPUT@', '@OUTPUT@'],
+  ),
+]
 
 resources = gnome.compile_resources(
   'resources',
@@ -34,6 +53,7 @@ executable(
   'island',
   files(
     'src/activity.vala',
+    'src/background-effect.vapi',
     'src/alerts.vala',
     'src/cli.vala',
     'src/config.vala',
@@ -86,6 +106,8 @@ executable(
     'src/modules/workspaces.vala',
   ),
   resources,
+  blur_sources,
+  include_directories: include_directories('src'),
   dependencies: dependencies,
   install: true,
 )

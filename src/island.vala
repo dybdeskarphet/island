@@ -17,6 +17,8 @@ namespace Island {
         private Hover? auto_close = null;
         private ulong focus_handler = 0;
 
+        private Blur? blur = null;
+
         public IslandWindow (Services services, Gdk.Monitor monitor) {
             config = services.config;
             niri = services.niri;
@@ -60,6 +62,8 @@ namespace Island {
 
         // Cuts every tie to longer-lived objects, then destroys the window.
         public void teardown () {
+            // Before its window goes.
+            blur = null;
             niri.disconnect (focus_handler);
             activity.close ();
             if (auto_hide != null) {
@@ -199,6 +203,9 @@ namespace Island {
             }
 
             map.connect (() => {
+                if (config.blur) {
+                    blur = Blur.open (get_surface ());
+                }
                 get_surface ().layout.connect_after (() => update_input_region ());
                 Timeout.add (FOCUS_DELAY_MS, () => {
                     if (get_mapped ()) {
@@ -267,6 +274,18 @@ namespace Island {
             if (surface != null) {
                 InputRegion.apply (surface, get_width (), pill, config);
             }
+            update_blur ();
+        }
+
+        // The blur follows the pill as it is drawn, not the area that takes clicks.
+        private void update_blur () {
+            if (blur == null) {
+                return;
+            }
+            int width = pill.current_width;
+            blur.cover ((get_width () - width) / 2, pill.widget.margin_top, width,
+                pill.current_height,
+                pill.state == State.EXPANDED ? config.blur_corner_open : config.blur_corner);
         }
     }
 }

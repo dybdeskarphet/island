@@ -37,10 +37,14 @@
             vala
             glib
             wrapGAppsHook4
+            wayland-scanner
           ];
           buildInputs = with pkgs; [
             gtk4
             gtk4-layer-shell
+            wayland
+            # The blur protocol is generated from its description here.
+            wayland-protocols
             json-glib
             # The Astal libraries list these as their own dependencies.
             wireplumber

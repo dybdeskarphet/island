@@ -6,7 +6,7 @@ A Dynamic Island style bar for niri on NixOS. Coding style is in @STYLE.md.
 
 Vala, GTK4, gtk4-layer-shell, niri IPC (workspaces and window titles), Astal libraries from
 phase 3 (from the upstream flake), JSON config with json-glib, Meson, Nix flake with a Home
-Manager module.
+Manager module. One C file (`src/background-effect.c`) asks the compositor for blur.
 
 Not used: AGS, Quickshell, libadwaita, any scripting runtime. Ask before adding a dependency.
 
@@ -38,6 +38,8 @@ Not used: AGS, Quickshell, libadwaita, any scripting runtime. Ask before adding 
 - A click on a notification unfolds its buttons (Open for the default action); with none it
   dismisses.
 - Album art and pictures are rounded everywhere.
+- The island and its modules are slightly translucent with a faint edge, blurred by the
+  compositor behind.
 - Tiles, popups, alerts, list rows and notifications are one card (`src/view/`). Don't give any of
   them a layout or field of its own.
 - Commands behind clicks are the user's to choose; examples shouldn't assume any.
@@ -109,6 +111,9 @@ Finish and confirm a phase before starting the next.
   `IconFiles` for application icons.
 - glibc stops returning large freed blocks after the first one, unless the thresholds are fixed
   (`mallopt` in `main.vala`). Without that, a few screenshots held over 100 MB.
+- CSS `backdrop-filter` makes GTK blur in software too, four times the animation CPU. The blur is
+  requested directly instead, with GTK's own use of the protocol switched off.
+- PSS depends on what else maps the same libraries. Compare builds in one run, or use RSS.
 - The sandbox hides the user's theme, icons and pictures. Measure memory with their settings.
 - CSS class names are shared with GTK's theme and the island's own window states. `.empty` moved
   the whole island, and `.heading` made tiles bold. Search before naming a class.

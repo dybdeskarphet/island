@@ -297,6 +297,16 @@ namespace Island {
                 own += names[i];
             }
         }
+        // Leaves the blur protocol to the island (see blur.vala). Both asking for it on one window
+        // is a protocol error, so this is added to whatever the user set.
+        var disabled = Environment.get_variable ("GDK_WAYLAND_DISABLE");
+        const string BLUR = "ext_background_effect_manager_v1";
+        if (disabled == null) {
+            Environment.set_variable ("GDK_WAYLAND_DISABLE", BLUR, true);
+            own += "GDK_WAYLAND_DISABLE";
+        } else {
+            Environment.set_variable ("GDK_WAYLAND_DISABLE", disabled + "," + BLUR, true);
+        }
         Environment.set_variable (Command.OWN_SETTINGS, string.joinv (" ", own), true);
     }
 

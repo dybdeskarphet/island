@@ -8,10 +8,6 @@ namespace Island {
     }
 
     public class Pill : Object {
-        // Not quite opaque, so that GTK declares no opaque region. At a fractional scale niri
-        // rounds that region a pixel too far, which shows as a black line under the island.
-        private const double NEARLY_OPAQUE = 254.0 / 255;
-
         // Emitted when an animation has come to rest.
         public signal void settled ();
 
@@ -190,9 +186,7 @@ namespace Island {
 
             // 0 when hidden, 1 from the idle size upwards.
             double shown = (height.value / idle_height).clamp (0, 1);
-            // Only once it is still, because the blending costs something on every frame.
-            bool still = width.at_rest && height.at_rest;
-            widget.opacity = still ? shown * NEARLY_OPAQUE : shown;
+            widget.opacity = shown;
             widget.margin_top = (int) Math.round (margin_top * shown);
 
             double remaining = Math.fabs (width.target - width.value)
