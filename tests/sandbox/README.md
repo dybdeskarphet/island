@@ -16,7 +16,7 @@ logged a warning.
 
 A test is a shell script that `session.sh` sources. It can call `start_island ['JSON']`,
 `island <command>`, `move X Y`, `click [right]`, `scroll N`, `key Name`, `text "words"`,
-`shot name ["X,Y WxH"]`, `memory` and `check_log`. `SCALE` sets the screen scale (1.25, which the
+`shot name ["X,Y WxH"]`, `covered X Y`, `memory` and `check_log`. `SCALE` sets the screen scale (1.25, which the
 clicking scripts count on) and `EXTRA`
 lays JSON over the example config.
 

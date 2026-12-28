@@ -81,6 +81,10 @@ key(){ wtype -s 300 -k "$1"; sleep 0.3; }
 text(){ wtype -s 300 "$1"; sleep 0.3; }
 # shot NAME ["X,Y WxH" in niri's coordinates]
 shot(){ grim ${2:+-g "$2"} "$WORK/$1.png"; }
+# True if something of the island's is drawn there, in niri's coordinates: it isn't the colour of
+# the bare desktop, which a corner shows.
+pixel(){ grim -g "$1,$2 1x1" -t ppm - | tail -c 3 | od -An -tu1; }
+covered(){ [ "$(pixel "$1" "$2")" != "$(pixel 5 600)" ]; }
 memory(){ awk '/^Pss:/{p=$2} /^Rss:/{r=$2} END{printf "PSS %d kB, RSS %d kB", p, r}' \
     "/proc/$island_pid/smaps_rollup"; }
 # Fails the test if the island complained about anything.

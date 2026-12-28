@@ -28,6 +28,16 @@ island history | grep -q "$(printf '\033')" && fail "history passes escapes on"
 island dismiss --all
 sleep 6
 
+# The pointer's leaving, noticed just before a reopening, closed the island that had just opened.
+island toggle; sleep 1
+move 640 150; sleep 0.5
+island toggle; sleep 0.3
+# A short page, which doesn't reach the pointer: coming back under it would hide the fault.
+island dismiss --all
+island open notification-list; sleep 1.5
+covered 512 50 || fail "the reopened island closed by itself"
+island toggle; sleep 1
+
 # A popup that stays until dealt with was lost by opening and closing the island.
 notify-send -u critical "Still here" "after the island was open"
 sleep 1.5

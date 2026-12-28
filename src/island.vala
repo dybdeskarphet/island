@@ -285,6 +285,10 @@ namespace Island {
                 GtkLayerShell.set_keyboard_mode (this, GtkLayerShell.KeyboardMode.NONE);
                 activity.clear_inside ();
             }
+            // A pointer that left before this has nothing to say about the island that opens now.
+            if (next == State.EXPANDED && auto_close != null) {
+                auto_close.cancel ();
+            }
             remove_css_class (pill.state_class);
             pill.change_state (next);
             add_css_class (pill.state_class);
