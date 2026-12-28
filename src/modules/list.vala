@@ -21,6 +21,10 @@ namespace Island {
         // Rows the user has unfolded, which a rebuild of the list keeps open.
         private GenericSet<string> unfolded = new GenericSet<string> (str_hash, str_equal);
 
+        private bool on_fitted_page = false;
+        // Nothing has arrived yet, so there is nothing to size a page by.
+        private bool has_rows = false;
+
         public ListModule (Settings settings) {
             this.settings = settings;
             content.add_css_class ("list-content");
@@ -65,6 +69,19 @@ namespace Island {
             scroller.child = entries;
             content.append (scroller);
             append (content);
+        }
+
+        public override bool hugs {
+            get { return on_fitted_page && has_rows; }
+        }
+
+        public override bool ready {
+            get { return has_rows; }
+        }
+
+        public override void fit_page (int room) {
+            on_fitted_page = true;
+            scroller.max_content_height = int.max (scroller.max_content_height, room);
         }
 
         public override Gtk.Widget? take_header () {
@@ -123,8 +140,22 @@ namespace Island {
             put_in_order (entries, top);
 
             empty.visible = output.items.length == 0 && empty.label != "";
-            scroller.visible = output.items.length > 0;
+            has_rows = true;
+            if (settings.boolean ("keep-height", false)) {
+                keep_height ();
+            }
+            // One that keeps its height holds its place while there are no rows at all.
+            scroller.visible = output.items.length > 0
+                || (scroller.min_content_height > 0 && empty.label == "");
             tell_shown ();
+        }
+
+        // For rows that come and go by themselves, which would have the island bobbing.
+        private void keep_height () {
+            int natural;
+            entries.measure (Gtk.Orientation.VERTICAL, -1, null, out natural, null, null);
+            scroller.min_content_height = int.max (scroller.min_content_height,
+                int.min (natural, scroller.max_content_height));
         }
 
         private static void drop_others (Gtk.Box box, Gtk.Widget[]? wanted) {

@@ -111,6 +111,19 @@ namespace Island {
 
         protected virtual void shown_changed () {}
 
+        // On a page that fits its content: room is the most height a long module should take.
+        public virtual void fit_page (int room) {}
+
+        // False until there is something to size a page by.
+        public virtual bool ready {
+            get { return true; }
+        }
+
+        // Takes only the height it needs, instead of whole grid cells.
+        public virtual bool hugs {
+            get { return false; }
+        }
+
         // A part the module wants next to a page's back button, instead of inside itself.
         public virtual Gtk.Widget? take_header () {
             return null;

@@ -15,6 +15,7 @@ namespace Island {
         private Activity activity;
         private Hover? auto_hide = null;
         private Hover? auto_close = null;
+        private int surface_height = 0;
         private ulong focus_handler = 0;
 
         private Blur? blur = null;
@@ -153,15 +154,22 @@ namespace Island {
 
         // Sizes the pill to its content, and the surface to the biggest pill.
         private void fit () {
+            int before = pill.expanded_height;
             pill.measure ();
+            bool open = pill.state == State.EXPANDED;
+            if (open && pill.expanded_height < before && auto_close != null) {
+                auto_close.excuse ();
+            }
             if (!config.auto_hide) {
                 GtkLayerShell.set_exclusive_zone (this, config.margin_top + pill.idle_height);
             }
             int widest = int.max (pill.expanded_width, pill.activity_width);
-            set_default_size (
-                int.max (widest, pill.idle_width) + OVERSHOOT,
-                config.margin_top + int.max (pill.expanded_height, pill.activity_height)
-                    + OVERSHOOT);
+            int tallest = int.max (pill.expanded_height, pill.activity_height);
+            // While open the surface only grows, or it would be resized on every frame of a
+            // shrinking page. The input region and the blur still follow the pill.
+            surface_height = open ? int.max (surface_height, tallest) : tallest;
+            set_default_size (int.max (widest, pill.idle_width) + OVERSHOOT,
+                config.margin_top + surface_height + OVERSHOOT);
         }
 
         private void connect_input () {

@@ -23,6 +23,11 @@ namespace Island {
         private Gtk.Box page_header = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 0);
         private Module[] home_tiles = {};
         private Module[] page_tiles = {};
+        private Gtk.Box top = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 0);
+        // The height of the first page, which no other page needs to outgrow.
+        private int home_height = 0;
+        // The page fits its content, but some of that has yet to arrive.
+        private bool waiting = false;
         private bool is_shown = false;
         private Page? current = null;
         // The pages that led to the current one, oldest first.
@@ -40,7 +45,6 @@ namespace Island {
             back_button.clicked.connect (on_back_clicked);
             page_grid.vexpand = true;
             page.add_css_class ("page");
-            var top = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 0);
             top.add_css_class ("page-header");
             top.append (back_button);
             page_header.hexpand = true;
@@ -99,12 +103,13 @@ namespace Island {
         }
 
         public void open (string[] names) {
-            // Never smaller than what it replaces, so the pointer stays on the island.
             int height;
             Gtk.Widget leaving = current == null ? (Gtk.Widget) home : page;
             leaving.measure (Gtk.Orientation.VERTICAL, -1, null, out height, null, null);
             if (current != null) {
                 history.add (current);
+            } else {
+                home_height = height;
             }
             show_page (new Page (names, height));
         }
@@ -129,7 +134,6 @@ namespace Island {
             current = next;
             page_grid.clear ();
             clear_header ();
-            page.set_size_request (-1, next.height);
             home.visible = false;
             page.visible = true;
             page_tiles = fill (page_grid, next.names);
@@ -140,8 +144,43 @@ namespace Island {
                     page_header.append (header);
                 }
             }
+            size_page (next);
             update_shown ();
             changed ();
+        }
+
+        // A page fits its content, unless something on it asks for the whole height.
+        private void size_page (Page next) {
+            bool fill = false;
+            foreach (unowned string name in next.names) {
+                var settings = services.config.modules.lookup (name);
+                fill = fill || (settings != null
+                    ? settings.boolean ("fill", services.config.fill_pages)
+                    : services.config.fill_pages);
+            }
+            waiting = !fill;
+            if (fill) {
+                page.set_size_request (-1, int.max (next.height, home_height));
+                return;
+            }
+            int header;
+            top.measure (Gtk.Orientation.VERTICAL, -1, null, out header, null, null);
+            foreach (unowned Module module in page_tiles) {
+                module.fit_page (home_height - header);
+            }
+            hold_until_ready ();
+        }
+
+        // Stays as tall as what it replaced until then, so the island doesn't dip and rise.
+        private void hold_until_ready () {
+            foreach (unowned Module module in page_tiles) {
+                if (!module.ready) {
+                    page.set_size_request (-1, current.height);
+                    return;
+                }
+            }
+            waiting = false;
+            page.set_size_request (-1, -1);
         }
 
         private void clear_header () {
@@ -184,6 +223,9 @@ namespace Island {
         }
 
         private void forward () {
+            if (waiting && current != null) {
+                hold_until_ready ();
+            }
             changed ();
         }
     }

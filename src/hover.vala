@@ -1,6 +1,8 @@
 // Tells when the pointer is on the island, and when it has been gone for a while.
 namespace Island {
     public class Hover : Object {
+        private const int CATCH_UP_MS = 3000;
+
         public signal void entered ();
         // The pointer has stayed away for the whole delay.
         public signal void gone ();
@@ -31,6 +33,8 @@ namespace Island {
         private int delay_ms;
         private uint timer = 0;
         private bool pointer_inside = false;
+        // The island is moving out from under the pointer, which is not the pointer leaving.
+        private bool excused = false;
 
         public Hover (Gtk.Widget surface, int delay_ms) {
             this.surface = surface;
@@ -40,6 +44,7 @@ namespace Island {
             var motion = new Gtk.EventControllerMotion ();
             motion.enter.connect (() => {
                 pointer_inside = true;
+                excused = false;
                 cancel ();
                 entered ();
             });
@@ -48,6 +53,11 @@ namespace Island {
                 schedule ();
             });
             surface.add_controller (motion);
+        }
+
+        // Gives the pointer time to catch up with an island that is about to shrink.
+        public void excuse () {
+            excused = true;
         }
 
         // Keeps the island out while its monitor shows no window.
@@ -80,7 +90,8 @@ namespace Island {
             if (pointer_inside || pinned) {
                 return;
             }
-            timer = Timeout.add (delay_ms, () => {
+            int delay = excused ? int.max (delay_ms, CATCH_UP_MS) : delay_ms;
+            timer = Timeout.add (delay, () => {
                 timer = 0;
                 gone ();
                 return Source.REMOVE;

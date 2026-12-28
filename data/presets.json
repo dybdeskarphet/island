@@ -75,6 +75,7 @@
   },
   "cpu-list": {
     "type": "list",
+    "keep-height": true,
     "source": "processes",
     "sort": "cpu",
     "title": "Processor",
@@ -90,6 +91,7 @@
   },
   "memory-list": {
     "type": "list",
+    "keep-height": true,
     "source": "processes",
     "sort": "memory",
     "title": "Memory",

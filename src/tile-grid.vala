@@ -101,7 +101,7 @@ namespace Island {
                 int needed;
                 tiles[i].measure (Gtk.Orientation.VERTICAL, span (place.width), null,
                     out needed, null, null);
-                if (!tiles[i].slim || place.height > 1) {
+                if (!tiles[i].hugs && (!tiles[i].slim || place.height > 1)) {
                     needed = int.max (needed, span (place.height));
                 }
                 int share = (needed - (place.height - 1) * gap + place.height - 1) / place.height;

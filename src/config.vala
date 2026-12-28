@@ -39,6 +39,8 @@ namespace Island {
         public int hide_delay_ms = 600;
         // An open island closes once the pointer has been away this long. Zero turns that off.
         public int close_delay_ms = 500;
+        // Pages keep the grid's height instead of fitting their content.
+        public bool fill_pages = false;
         public double stiffness = 300;
         public double damping = 26;
         // Settings of built-in modules and definitions of the user's own, by name.
@@ -134,6 +136,9 @@ namespace Island {
                         break;
                     case "close-delay-ms":
                         close_delay_ms = (int) file.number (key, close_delay_ms, 0, 60000);
+                        break;
+                    case "fill-pages":
+                        fill_pages = file.boolean (key, fill_pages);
                         break;
                     case "animation":
                         read_animation (file.child (key));

@@ -39,6 +39,8 @@ namespace Island {
             idle_content = content_box (Gtk.Orientation.HORIZONTAL, "idle");
             activity_content = content_box (Gtk.Orientation.HORIZONTAL, "activity");
             expanded_content = content_box (Gtk.Orientation.VERTICAL, "expanded");
+            // A page that is shorter or taller than the last must not slide while the pill moves.
+            expanded_content.valign = Gtk.Align.START;
             fade = new Crossfade ({ idle_content, activity_content, expanded_content });
 
             // Overlay children don't affect the pill's size, so only the springs decide it.
