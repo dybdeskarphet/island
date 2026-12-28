@@ -18,10 +18,18 @@ namespace Island {
         public uint32 receive (string app_name, uint32 replaces_id, string app_icon,
             string summary, string body, string[] actions, HashTable<string, Variant> hints,
             int32 expire_timeout) throws DBusError, IOError {
-            var id = replaces_id != 0 ? replaces_id : last_id + 1;
-            last_id = uint32.max (last_id, id);
+            var id = replaces_id;
+            if (id == 0) {
+                // Zero means "none" to applications.
+                id = last_id == uint32.MAX ? 1 : last_id + 1;
+                last_id = id;
+            } else if (id < int32.MAX) {
+                // One from before a restart must not be given out again. A made-up huge one is
+                // not allowed to use up the numbers.
+                last_id = uint32.max (last_id, id);
+            }
             var notification = new Notification (id, app_name, app_icon, summary, body);
-            notification.actions = actions;
+            notification.keep_actions (actions);
             notification.expire_timeout = expire_timeout;
             notification.read_hints (hints);
             received (notification);

@@ -9,6 +9,9 @@ namespace Island {
         // The system's icon theme.
         public static string theme = "hicolor";
 
+        // Senders name icons, so the names remembered have to end somewhere.
+        private const int REMEMBERED = 256;
+
         // What was found before, where "" stands for nothing.
         private static HashTable<string, string>? known = null;
 
@@ -23,6 +26,9 @@ namespace Island {
             var path = known.lookup (name);
             if (path == null) {
                 path = search (name, theme, data_folders ()) ?? "";
+                if (known.size () >= REMEMBERED) {
+                    known.remove_all ();
+                }
                 known.insert (name, path);
             }
             return path != "" ? path : null;

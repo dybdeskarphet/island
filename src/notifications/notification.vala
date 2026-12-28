@@ -5,6 +5,11 @@ namespace Island {
         private const int PICTURE_SIZE = 96;
         private const int LARGEST_SENT = 4096;
         private const int LONGEST_MS = 600000;
+        // Senders choose how much they send, and all of it is laid out and remembered.
+        private const int LONGEST_NAME = 100;
+        private const int LONGEST_SUMMARY = 300;
+        private const int LONGEST_BODY = 4000;
+        private const int MOST_ACTIONS = 8;
 
         public uint32 id;
         public string app;
@@ -25,6 +30,8 @@ namespace Island {
         public string picture = "";
         public DateTime time = new DateTime.now_local ();
         public bool closed = false;
+        // The timer that will close a transient one.
+        public uint expiry = 0;
         // Its row in the list, kept because working it out again for every change adds up.
         public Json.Object? row = null;
         private string? known_image = null;
@@ -32,10 +39,32 @@ namespace Island {
         public Notification (uint32 id, string app, string app_icon, string summary,
             string body) {
             this.id = id;
-            this.app = app;
+            this.app = one_line (app, LONGEST_NAME);
             this.app_icon = app_icon;
-            this.summary = summary;
-            this.body = body;
+            this.summary = cut (summary, LONGEST_SUMMARY);
+            this.body = cut (body, LONGEST_BODY);
+        }
+
+        // Pairs of a key, which goes back to the sender as it is, and a label.
+        public void keep_actions (string[] sent) {
+            string[] kept = {};
+            for (int i = 0; i + 1 < sent.length && i < 2 * MOST_ACTIONS; i += 2) {
+                kept += sent[i];
+                kept += one_line (sent[i + 1], LONGEST_NAME);
+            }
+            actions = kept;
+        }
+
+        private static string cut (string text, int longest) {
+            // A character takes a byte at least, so a short text needs no counting.
+            if (text.length <= longest || text.char_count () <= longest) {
+                return text;
+            }
+            return text.substring (0, text.index_of_nth_char (longest)) + "…";
+        }
+
+        private static string one_line (string text, int longest) {
+            return cut (text.replace ("\n", " ").replace ("\r", " "), longest);
         }
 
         // Hints come from any program, so each is used only if it has the right type.
@@ -96,7 +125,7 @@ namespace Island {
             // The urgency is the state, so "states" and CSS classes work as for any module.
             data.set_string_member ("state", urgency);
             // So style.css can tell applications apart.
-            data.set_string_member ("class", css_name (app));
+            data.set_string_member ("class", "app-" + css_name (app));
             if (known_image == null) {
                 known_image = image_of ();
             }

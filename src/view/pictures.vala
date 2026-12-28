@@ -8,7 +8,8 @@ namespace Island {
         // Twice the biggest size a card shows one at, for sharp screens.
         private const int THUMBNAIL = 96;
         // Decoding takes four bytes a pixel, and senders choose the file.
-        private const int64 MOST_PIXELS = 50000000;
+        // Sixteen million takes a screenshot of two large screens, in 64 MB while it is shrunk.
+        private const int64 MOST_PIXELS = 16000000;
         // Lists are rebuilt often, and decoding a screenshot takes tens of milliseconds.
         private const int REMEMBERED = 64;
         private static HashTable<string, Gdk.Texture>? thumbnails = null;

@@ -183,6 +183,7 @@ namespace Island {
 
         private void on_received (Notification notification) {
             var previous = find_any (notification.id);
+            bool replaced = previous != null && !previous.closed;
             if (previous != null) {
                 forget (previous);
             }
@@ -191,6 +192,10 @@ namespace Island {
             if (chosen.boolean ("ignore", false)) {
                 notification.forget_picture ();
                 close_later (notification, DISMISSED);
+                if (replaced) {
+                    gone (notification.id.to_string ());
+                    update ();
+                }
                 return;
             }
             all.add (notification);
@@ -200,6 +205,10 @@ namespace Island {
             bool silent = is_quiet && !(notification.urgency == "critical"
                 && options.boolean ("critical-while-dnd", true));
             if (silent || !chosen.boolean ("popup", true)) {
+                // What it replaces may still be on the island, saying what is no longer so.
+                if (replaced) {
+                    gone (notification.id.to_string ());
+                }
                 // A transient notification is never history, so unshown means gone.
                 if (notification.transient) {
                     close_later (notification, EXPIRED);
@@ -307,15 +316,19 @@ namespace Island {
 
         // Only that one: whatever has replaced it since has its own time.
         private void close_after (Notification notification, int ms, uint reason) {
-            Timeout.add (ms, () => {
-                if (find_any (notification.id) == notification) {
-                    close (notification, reason);
-                }
+            notification.expiry = Timeout.add (ms, () => {
+                notification.expiry = 0;
+                close (notification, reason);
                 return Source.REMOVE;
             });
         }
 
         private void forget (Notification notification) {
+            // The timer would otherwise keep the whole notification until it ran out.
+            if (notification.expiry != 0) {
+                Source.remove (notification.expiry);
+                notification.expiry = 0;
+            }
             notification.forget_picture ();
             unread.remove (notification.id);
             all.remove (notification);

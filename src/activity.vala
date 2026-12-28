@@ -96,8 +96,9 @@ namespace Island {
                 popup.append (clamp);
             }
             shown = alert;
+            // Whatever this takes the place of is not to come back after it.
+            unpin (alert.name, alert.id);
             if (alert.duration_ms == 0 && (alert.provider != null || alert.lasting)) {
-                unpin (alert.name, alert.id);
                 pinned.add (alert);
             }
             start_timer ();
@@ -110,6 +111,10 @@ namespace Island {
         }
 
         private void on_popup_clicked (Gtk.GestureClick click, int presses, double x, double y) {
+            // It may have been withdrawn while the button was held.
+            if (shown == null) {
+                return;
+            }
             var secondary = click.get_current_button () == Gdk.BUTTON_SECONDARY;
             if (secondary) {
                 act ("dismiss");

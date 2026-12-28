@@ -25,6 +25,7 @@ The island has no borders of its own. `.pill, .tile { box-shadow: inset 0 0 0 1p
 | `.image`, `.buttons button` | A tile's picture and buttons |
 | `.module`, `.<name>`, `.<type>`, your `class` | Modules |
 | `.warning`, `.critical`, a state's name, or any `class` a command prints | Command state |
+| `.app-<name>` | A notification, by its application: `.app-firefox`, `.app-notify-send` |
 | `.alerts`, `.alert-icon` | Alert icons in the closed pill |
 | `.popup`, `.popup.<name>` | A popup |
 | `.entry`, `.entry.active`, `.dismiss` | A list row and its × |
