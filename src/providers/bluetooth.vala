@@ -19,6 +19,7 @@ namespace Island {
         private int events = 0;
         private uint settle = 0;
         private uint scan = 0;
+        private bool stopped = false;
 
         public BluetoothProvider () {
             bluez.changed.connect (on_changed);
@@ -42,6 +43,7 @@ namespace Island {
         }
 
         public override void stop () {
+            stopped = true;
             if (settle != 0) {
                 Source.remove (settle);
                 settle = 0;
@@ -159,11 +161,23 @@ namespace Island {
 
         private void note (string path, string status) {
             doing.insert (path, status);
-            on_changed ();
+            show_now ();
+        }
+
+        // What the user did shows at once. The wait is for the service's bursts of changes.
+        private void show_now () {
+            if (stopped) {
+                return;
+            }
+            if (settle != 0) {
+                Source.remove (settle);
+                settle = 0;
+            }
+            read ();
         }
 
         private void on_changed () {
-            if (settle == 0) {
+            if (settle == 0 && !stopped) {
                 settle = Timeout.add (SETTLE_MS, read);
             }
         }
