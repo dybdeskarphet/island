@@ -3,10 +3,12 @@
 Versions follow [Semantic Versioning](https://semver.org). Until 1.0, a new minor version may
 change what `config.json` or `style.css` take.
 
-## Unreleased
+## 0.1.1
 
 - `temperature` uses the processor's sensor unless told otherwise, so its alert works on a fresh
   install, which no longer logs a warning.
+- `nix run` can download the island from the project's Cachix cache instead of compiling it.
+- Release packages are signed by the workflow that built them.
 
 ## 0.1.0
 
