@@ -3,13 +3,14 @@ namespace Island {
     public class Services : Object {
         // Settings a built-in source is made from.
         private const string[] OPTIONS = {
-            "interval", "warning", "critical", "path", "sensor", "sort", "rows"
+            "interval", "warning", "critical", "path", "sensor", "sort", "rows", "show-passive"
         };
 
         public Config config { get; private set; }
         public Niri niri { get; private set; }
         public Alerts alerts { get; private set; default = new Alerts (); }
         private Inbox inbox;
+        private Tray tray;
 
         // Commands by module name, and the built-in sources by their own.
         private HashTable<string, Provider> sources =
@@ -19,8 +20,9 @@ namespace Island {
         private Provider[] alerting = {};
         private ulong[] handlers = {};
 
-        public Services (Config config, Niri niri, Inbox inbox) {
+        public Services (Config config, Niri niri, Inbox inbox, Tray tray) {
             this.inbox = inbox;
+            this.tray = tray;
             this.config = config;
             this.niri = niri;
         }
@@ -114,6 +116,10 @@ namespace Island {
                     return new VolumeProvider (true);
                 case "outputs":
                     return new OutputsProvider ();
+                case "tray":
+                    return new TrayProvider (tray, settings.boolean ("show-passive", false));
+                case "tray-menu":
+                    return new TrayMenuProvider (tray);
                 case "mic-use":
                     return new MicUseProvider ();
                 case "screen-share":

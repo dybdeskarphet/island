@@ -16,6 +16,7 @@ namespace Island {
         public signal void changed ();
         // Another page, or the first one again, is being shown.
         public signal void turned ();
+        public signal void close_requested ();
 
         private Services services;
         private string output;
@@ -209,8 +210,9 @@ namespace Island {
                     continue;
                 }
                 module.add_css_class ("tile");
+                module.open_requested.connect (open);
+                module.close_requested.connect (forward_close);
                 if (module.opens.length > 0) {
-                    module.open_requested.connect (open);
                     module.make_opener ();
                 }
                 module.content_changed.connect (forward);
@@ -227,6 +229,10 @@ namespace Island {
             foreach (unowned Module module in page_tiles) {
                 module.shown = is_shown;
             }
+        }
+
+        private void forward_close () {
+            close_requested ();
         }
 
         private void forward () {

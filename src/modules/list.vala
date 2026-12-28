@@ -48,7 +48,8 @@ namespace Island {
             // A word on the whole list, such as how much of something is in use.
             header.append (remark);
             header.append (header_buttons);
-            header.visible = heading.label != "" || header_buttons.visible;
+            header.visible = heading.label != "" || header_buttons.visible
+                || settings.text ("subtitle") != "";
             content.append (header);
 
             empty.add_css_class ("placeholder");
@@ -237,6 +238,9 @@ namespace Island {
                 Command.act.begin (line, row.id, null, (object, result) => refresh ());
             } else if (source != null) {
                 source.run ("pick", row.id);
+            }
+            if (row.closes) {
+                close_requested ();
             }
         }
 

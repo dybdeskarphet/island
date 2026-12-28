@@ -10,6 +10,8 @@ Instead of `exec`, a module can take live data from the program itself with `sou
 | `brightness` | percent | |
 | `media` | title, artist, cover, `playing` or `paused` | `play-pause`, `next`, `previous` |
 | `notifications` | `{count}`, `unread`, `read` or `none`, and a row each | rows open theirs, `clear` |
+| `tray` | how many icons, and a row each | `pick`, `menu`, rows of `icons` |
+| `tray-menu` | the menu last opened, a row each entry | rows pick an entry |
 | `dnd` | `on` or `off` | `toggle` |
 | `wifi` | the network's name, `off`, `on`, `connected` or `wired`, a row each network | `toggle`, `scan`, rows connect |
 | `bluetooth` | names connected, `off`, `on` or `connected`, a row each device | `toggle`, `scan`, rows connect |

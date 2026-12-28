@@ -8,6 +8,8 @@ namespace Island {
         public signal void content_changed ();
         // Emitted when a click should show a page with these modules.
         public signal void open_requested (string[] names);
+        // Emitted when the user is done with the open island, as after picking from a menu.
+        public signal void close_requested ();
 
         // How many cells of the grid the module covers in the open island.
         public int columns = 1;

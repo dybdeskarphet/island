@@ -12,6 +12,8 @@ namespace Island {
         public signal void folded (bool away);
 
         public string id { get; private set; }
+        // Picking it is the last thing to do, so the island closes.
+        public bool closes { get; private set; }
 
         private Card card;
         private string buttons_shown;
@@ -21,6 +23,7 @@ namespace Island {
             var row = list.child ("row");
             var view = View.of_row (item, row);
             id = item.text ("id", view.title);
+            closes = item.boolean ("closes", false);
             buttons_shown = view.buttons_shown;
 
             var parts = list.strings ("parts", View.PARTS);

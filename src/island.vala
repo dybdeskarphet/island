@@ -39,6 +39,8 @@ namespace Island {
             child = pill.widget;
             contents = new Contents (pill, services, output);
             contents.changed.connect (fit);
+            contents.page_requested.connect (show_page);
+            contents.close_requested.connect (collapse);
             connect_activity (services.alerts);
             connect_input ();
             connect_focus ();
@@ -97,12 +99,19 @@ namespace Island {
 
         // Opens the island on a module's page, or closes it if it is open already.
         public void open_page (string name) {
-            bool was_open = pill.state == State.EXPANDED;
-            toggle ();
-            if (!was_open) {
-                contents.open (name);
-                fit ();
+            if (pill.state == State.EXPANDED) {
+                toggle ();
+            } else {
+                show_page ({ name });
             }
+        }
+
+        private void show_page (string[] names) {
+            if (pill.state != State.EXPANDED) {
+                toggle ();
+            }
+            contents.open (names);
+            fit ();
         }
 
         public void popup (Alert alert) {

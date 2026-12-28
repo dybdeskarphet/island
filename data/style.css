@@ -433,6 +433,34 @@ window.is-expanded .pill {
     color: @island_background;
 }
 
+/* A line of small buttons, such as the tray. */
+.strip {
+    border-spacing: 2px;
+}
+
+.pill button.strip-item {
+    min-width: 0;
+    min-height: 0;
+    padding: 2px 4px;
+    background: transparent;
+}
+
+.pill button.strip-item:hover {
+    background: @island_surface_hover;
+}
+
+.strip-item .image {
+    -gtk-icon-size: 16px;
+}
+
+.strip-item.NeedsAttention {
+    background: alpha(@island_urgent, 0.3);
+}
+
+.entry.disabled {
+    opacity: 0.45;
+}
+
 .back {
     min-width: 28px;
     font-size: 18px;

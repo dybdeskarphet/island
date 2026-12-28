@@ -2,11 +2,11 @@
 namespace Island {
     public class Config : Object {
         public int margin_top = 6;
-        public string[] idle = { "workspaces", "clock", "unread", "quiet" };
+        public string[] idle = { "workspaces", "clock", "tray", "unread", "quiet" };
         // Modules of the open island, placed into a grid in this order.
         public string[] expanded = {
             "clock", "date", "media", "volume", "brightness", "microphone", "output",
-            "notifications", "dnd", "title"
+            "notifications", "dnd", "tray", "title"
         };
         // Modules whose changes show briefly in the pill.
         public string[] popups = {

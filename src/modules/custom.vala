@@ -27,6 +27,10 @@ namespace Island {
                     block = new ListModule (settings);
                     block.slim = true;
                     break;
+                case "icons":
+                    block = new IconsModule (settings);
+                    block.slim = true;
+                    break;
                 default:
                     warning ("config: \"%s\" has an unknown type \"%s\"", key, type);
                     return null;

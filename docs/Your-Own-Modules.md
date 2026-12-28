@@ -71,6 +71,17 @@ A list can also have a `title`, `buttons`, an `empty` text, and a `max-height` p
 scrolls. On a page the title and buttons sit beside the back button. A row may carry a `note`,
 `image` and `buttons` of its own, and `"dismissible": true` for an ×.
 
+## Icons
+
+The same rows as a line of small buttons, each showing its `image` or `icon` and its `title` on
+hover.
+
+```json
+"apps": { "type": "icons", "exec": "~/bin/list-apps", "on-click": "~/bin/focus \"$ISLAND_ID\"" }
+```
+
+`on-right-click` is the same for the other button. `row` and `parts` work as in a list.
+
 ## Commands
 
 `exec` runs in `/bin/sh`. Each line it prints updates the module. From a command

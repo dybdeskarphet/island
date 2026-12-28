@@ -2,10 +2,12 @@
 // then also blurs the empty space behind the island in software on every redraw, which made
 // animating it cost four times as much.
 // A .vapi file tells Vala about code written in C, here background-effect.c.
-[CCode (cheader_filename = "background-effect.h", lower_case_cprefix = "island_blur_")]
+// The attributes belong on the class: on the namespace they would rename the C symbols of
+// everything else in it.
 namespace Island {
     [Compact]
-    [CCode (cname = "IslandBlur", free_function = "island_blur_free")]
+    [CCode (cheader_filename = "background-effect.h", cname = "IslandBlur",
+        free_function = "island_blur_free")]
     public class Blur {
         [CCode (cname = "island_blur_new")]
         public static Blur? open (Gdk.Surface surface);

@@ -3,6 +3,7 @@
   "idle": [
     "workspaces",
     "clock",
+    "tray",
     "unread",
     "quiet"
   ],
@@ -25,6 +26,7 @@
     "battery",
     "wifi",
     "bluetooth",
+    "tray",
     "title"
   ],
   "modules": {

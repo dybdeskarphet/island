@@ -245,6 +245,24 @@
     }
   },
   "calendar": {"empty": "Nothing planned"},
+  "tray": {"type": "icons", "source": "tray", "menu": ["tray-menu"]},
+  "tray-menu": {
+    "type": "list",
+    "source": "tray-menu",
+    "subtitle": "{app}",
+    "empty": "No menu",
+    "row": {
+      "kinds": {
+        "back": {"icon": "󰁍"},
+        "check-on": {"icon": "󰄲"},
+        "check-off": {"icon": "󰄱"},
+        "radio-on": {"icon": "󰐾"},
+        "radio-off": {"icon": "󰐽"},
+        "submenu": {"note": "›"}
+      },
+      "states": {"disabled": {"class": "disabled"}}
+    }
+  },
   "mic-use": {
     "source": "mic-use",
     "title": "Mic use",

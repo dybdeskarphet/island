@@ -60,6 +60,16 @@ Any module takes these under `modules.<name>`:
 - `format`: for `clock` and `date`, a time format such as `%H:%M`
 - `max-chars`: for `title`, the longest it may be in the closed pill
 
+## Tray
+
+`tray` holds the icons applications put in the system tray, in the closed pill and in the open
+island. Left click runs the application's action, or opens its menu if that is all it has. Right
+click opens the menu, and middle click and scrolling are passed on. An empty tray takes no room.
+
+The menu is a list page, `tray-menu`, with the same `row` settings as any list. While another bar
+keeps the tray, such as waybar, the island shows the same icons through it, and takes over when it
+quits. `"show-passive": true` also shows icons that ask to be left out.
+
 ## Calendar events
 
 Give `calendar` a command and it marks the days that have events and lists those of the day you

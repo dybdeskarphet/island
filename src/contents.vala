@@ -3,6 +3,9 @@ namespace Island {
     public class Contents : Object {
         // Some module may now need more or less room.
         public signal void changed ();
+        // A module in the closed pill asks for a page, or one in the open island is done with it.
+        public signal void page_requested (string[] names);
+        public signal void close_requested ();
 
         private Module[] idle = {};
         private Panel panel;
@@ -19,12 +22,14 @@ namespace Island {
                     }
                     pill.idle_content.append (module);
                     module.content_changed.connect (forward);
+                    module.open_requested.connect (on_page_requested);
                     idle += module;
                 }
             }
             panel = new Panel (pill.expanded_body, services, output);
             panel.changed.connect (forward);
             panel.turned.connect (on_turned);
+            panel.close_requested.connect (on_close_requested);
         }
 
         // Modules only do work while the view they are in is on screen.
@@ -40,8 +45,8 @@ namespace Island {
             return panel.back ();
         }
 
-        public void open (string name) {
-            panel.open ({ name });
+        public void open (string[] names) {
+            panel.open (names);
         }
 
         // Returns the open island to its first page.
@@ -52,6 +57,14 @@ namespace Island {
 
         private void on_turned () {
             pill.scroll_to_top ();
+        }
+
+        private void on_page_requested (string[] names) {
+            page_requested (names);
+        }
+
+        private void on_close_requested () {
+            close_requested ();
         }
 
         private void forward () {

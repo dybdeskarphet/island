@@ -17,6 +17,7 @@ namespace Island {
         private Niri niri = new Niri ();
         private Services? services = null;
         private Inbox inbox;
+        private Tray tray = new Tray ();
         private Gtk.CssProvider user_style = new Gtk.CssProvider ();
         private List<IslandWindow> windows = new List<IslandWindow> ();
         private FileMonitor? monitor = null;
@@ -263,7 +264,7 @@ namespace Island {
                     inbox.start ();
                 }
             }
-            services = new Services (config, niri, inbox);
+            services = new Services (config, niri, inbox, tray);
 
             var monitors = Gdk.Display.get_default ().get_monitors ();
             for (uint i = 0; i < monitors.get_n_items (); i++) {
