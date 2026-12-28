@@ -83,6 +83,8 @@ The docs are `docs/`, published as the GitHub wiki by `wiki.yml`. Keep them in s
 ## Working here
 
 - Do what was asked; suggest extras rather than building them. Ask when the intent is unclear.
+- The to-do list is the repository's GitHub issues; there is no TODO file. A commit that finishes
+  one says `fixes #<number>`.
 - Commit each working step, following STYLE.md. Don't push, tag or publish unless asked.
 - Don't stop or replace a running bar, notification daemon or other service without asking. Try
   things in the sandbox, not on the screen the developer is working at.
