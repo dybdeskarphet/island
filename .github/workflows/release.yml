@@ -1,55 +1,24 @@
-# Builds the Arch, Debian and Fedora packages. A tag such as v0.1.0 also releases them; run by
-# hand it only builds, and leaves the packages with the run.
+# A tag such as v0.1.0 builds the packages and publishes them as a release.
 name: Release
 
 on:
   push:
     tags: ["v*"]
-  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
   package:
-    name: ${{ matrix.distribution }}
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - distribution: arch
-            image: archlinux:latest
-          - distribution: debian
-            image: debian:trixie
-          - distribution: fedora
-            image: fedora:latest
-    steps:
-      - uses: actions/checkout@v7
-
-      - name: Check that the tag and VERSION agree
-        if: github.ref_type == 'tag'
-        run: |
-          [ "v$(cat VERSION)" = "$GITHUB_REF_NAME" ] \
-            || { echo "tag $GITHUB_REF_NAME, but VERSION says $(cat VERSION)"; exit 1; }
-
-      - name: Build and test the package
-        run: >
-          docker run --rm -v "$PWD:/src:ro" -v "$PWD/dist:/out"
-          ${{ matrix.image }} /src/packaging/build.sh /out
-
-      - uses: actions/upload-artifact@v7
-        with:
-          name: ${{ matrix.distribution }}
-          path: dist/
-          if-no-files-found: error
+    uses: ./.github/workflows/package.yml
 
   release:
     needs: package
-    if: github.ref_type == 'tag'
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      id-token: write
+      attestations: write
     steps:
       - uses: actions/checkout@v7
 
@@ -57,6 +26,11 @@ jobs:
         with:
           path: dist
           merge-multiple: true
+
+      - name: Sign where each package came from
+        uses: actions/attest-build-provenance@v4
+        with:
+          subject-path: dist/*
 
       - name: Publish the release with this version's part of the changelog
         env:

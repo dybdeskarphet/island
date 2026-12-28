@@ -1,0 +1,52 @@
+# Builds the Arch, Debian and Fedora packages, and starts each in a clean system. It runs weekly,
+# as those images change on their own, and as the first half of a release.
+name: Packages
+
+on:
+  schedule:
+    - cron: "23 4 * * 1"
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    name: ${{ matrix.distribution }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - distribution: arch
+            image: archlinux:latest
+          - distribution: debian
+            image: debian:trixie
+          - distribution: fedora
+            image: fedora:latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check that the tag and VERSION agree
+        if: github.ref_type == 'tag'
+        run: |
+          [ "v$(cat VERSION)" = "$GITHUB_REF_NAME" ] \
+            || { echo "tag $GITHUB_REF_NAME, but VERSION says $(cat VERSION)"; exit 1; }
+
+      - name: Build and test the package
+        run: >
+          docker run --rm -v "$PWD:/src:ro" -v "$PWD/dist:/out"
+          ${{ matrix.image }} /src/packaging/build.sh /out
+
+      # sway needs SYS_NICE to start in Arch's and Fedora's images.
+      - name: Install and start it in a clean system
+        run: >
+          docker run --rm --cap-add=SYS_NICE -v "$PWD:/src:ro" -v "$PWD/dist:/pkg:ro"
+          ${{ matrix.image }} /src/packaging/smoke.sh
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.distribution }}
+          path: dist/
+          if-no-files-found: error

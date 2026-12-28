@@ -1,0 +1,44 @@
+# Builds and tests every commit on main and every pull request.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  # Every commit on main finishes, so that the cache holds what `nix run` asks for.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    name: Build and test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: cachix/install-nix-action@v32
+
+      # Skipped until the repository has the variable. A pull request from a fork gets no
+      # secret, so it only reads from the cache.
+      - uses: cachix/cachix-action@v18
+        if: vars.CACHIX_CACHE != ''
+        with:
+          name: ${{ vars.CACHIX_CACHE }}
+          authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
+
+      # The tests and vala-lint are part of the build.
+      - run: nix build --print-build-logs
+
+  checks:
+    name: Lint and links
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: cachix/install-nix-action@v32
+      - run: >
+          nix shell --inputs-from . nixpkgs#nixfmt nixpkgs#actionlint nixpkgs#shellcheck
+          nixpkgs#python3 --command .github/scripts/checks.sh

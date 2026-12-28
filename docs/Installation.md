@@ -16,7 +16,14 @@ Download the package from the [latest release](https://github.com/dybdeskarphet/
 | Debian 13 | `sudo apt install ./island_*.deb` |
 | Fedora | `sudo dnf install ./island-*.rpm` |
 
-The packages are for x86_64. To start the island with your session:
+The packages are for x86_64. From the release after 0.1.0 on, each is signed by the workflow that
+built it, which the [GitHub CLI](https://cli.github.com) can check:
+
+```sh
+gh attestation verify <package file> --repo dybdeskarphet/island
+```
+
+To start the island with your session:
 
 ```sh
 systemctl --user enable --now island
