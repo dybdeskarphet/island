@@ -11,6 +11,8 @@ nix develop .#sandbox -c tests/sandbox/run.sh reload   # leaks across config rel
 nix develop .#sandbox -c tests/sandbox/run.sh regressions
 nix develop .#sandbox -c tests/sandbox/run.sh looks    # every state, for checking the style
 nix develop .#sandbox -c tests/sandbox/run.sh bench    # processor time and memory
+nix develop .#sandbox -c tests/sandbox/run.sh stress   # tray, calendar, alerts and mic, over and over
+nix develop .#sandbox -c tests/sandbox/run.sh idle-trace  # wakeups and CPU with nothing to do
 ```
 
 Each run prints the folder in `/tmp` that holds its pictures and logs, and fails if the island

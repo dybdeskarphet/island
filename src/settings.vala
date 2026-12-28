@@ -146,10 +146,16 @@ namespace Island {
 
         // CSS class names, given as one string or a list.
         public string[] classes (string key = "class") {
-            if (has (key) && is_value (object.get_member (key), typeof (string))) {
-                return text (key).split (" ");
+            var given = has (key) && is_value (object.get_member (key), typeof (string))
+                ? text (key).split (" ") : strings (key, {});
+            // GTK complains about an empty name, which a doubled space would make.
+            string[] names = {};
+            foreach (unowned string name in given) {
+                if (name != "") {
+                    names += name;
+                }
             }
-            return strings (key, {});
+            return names;
         }
 
         public Settings? child (string key) {

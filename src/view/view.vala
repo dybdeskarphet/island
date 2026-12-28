@@ -59,7 +59,8 @@ namespace Island {
             view.buttons = item.objects ("buttons");
             view.buttons_shown = item.boolean ("fold-buttons", false) ? "on-click" : "";
             if (item.has ("value")) {
-                view.value = item.number ("value", 0, 0, 100) / 100;
+                // A reading may well run past the bar, as a temperature does.
+                view.value = item.number ("value", 0, -double.MAX, double.MAX).clamp (0, 100) / 100;
             }
             string[] classes = item.classes ();
             if (item.boolean ("active", false)) {
@@ -213,7 +214,7 @@ namespace Island {
             }
             var own = output.state_of (module);
             // Plain text such as "92°C" is no state unless the module says it is one.
-            if (own != null || output.field ("state") != null) {
+            if ((own != null || output.field ("state") != null) && output.state_name () != "") {
                 classes += output.state_name ();
             }
             if (own != null) {

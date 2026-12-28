@@ -84,7 +84,11 @@ namespace Island {
         private void read_plain (string line) {
             text = line;
             // try_parse accepts an empty string as zero.
-            has_value = line != "" && double.try_parse (line, out value);
+            // And "nan" as a number, which no bar can be drawn from.
+            has_value = line != "" && double.try_parse (line, out value) && value.is_finite ();
+            if (!has_value) {
+                value = 0;
+            }
             active = line == "on" || line == "true" || line == "yes" || line == "1";
         }
 

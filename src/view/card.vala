@@ -70,6 +70,10 @@ namespace Island {
 
             foreach (unowned string part in parts) {
                 var widget = part_named (part);
+                // Named twice, or as both "bar" and "meter": the first place counts.
+                if (widget == null || widget.parent != null) {
+                    continue;
+                }
                 if (part == "meter") {
                     // The bar under the text, across its whole width.
                     bar.add_css_class ("meter");
@@ -77,7 +81,7 @@ namespace Island {
                 } else if (widget == buttons && buttons_below) {
                     buttons.halign = Gtk.Align.START;
                     text.append (buttons);
-                } else if (widget != null && widget.parent == null) {
+                } else {
                     append (widget);
                 }
             }

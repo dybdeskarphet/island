@@ -29,5 +29,12 @@ public int main (string[] args) {
     Test.add_func ("/output/json", test_json);
     Test.add_func ("/output/not-json", test_not_json);
     Test.add_func ("/output/active", test_active);
+    Test.add_func ("/output/not-a-number", () => {
+        foreach (unowned string printed in new string[] { "nan", "inf", "-inf" }) {
+            var output = Island.Output.parse (printed);
+            assert (!output.has_value && output.value == 0);
+        }
+    });
+
     return Test.run ();
 }
