@@ -83,6 +83,8 @@ namespace Island {
                     return new DndProvider (inbox);
                 case "cpu":
                     return new CpuProvider (seconds (settings, 3), level (settings, 80, 95));
+                case "bluetooth":
+                    return new BluetoothProvider ();
                 case "gpu":
                     return new GpuProvider (seconds (settings, 3), level (settings, 90, 98),
                         settings.text ("path"));

@@ -7,6 +7,7 @@ A Dynamic Island style bar for niri on NixOS. Coding style is in @STYLE.md.
 Vala, GTK4, gtk4-layer-shell, niri IPC (workspaces and window titles), Astal libraries from
 phase 3 (from the upstream flake), JSON config with json-glib, Meson, Nix flake with a Home
 Manager module. One C file (`src/background-effect.c`) asks the compositor for blur.
+UPower and BlueZ are spoken to over D-Bus directly, without a library.
 
 Not used: AGS, Quickshell, libadwaita, any scripting runtime. Ask before adding a dependency.
 

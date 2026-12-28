@@ -1,4 +1,39 @@
 {
+  "bluetooth": {
+    "source": "bluetooth",
+    "size": [2, 1],
+    "title": "Bluetooth",
+    "subtitle": "{}",
+    "opens": ["bluetooth-list"],
+    "states": {
+      "off": {"icon": "󰂲"},
+      "on": {"icon": "󰂯"},
+      "connected": {"icon": "󰂱", "class": "active"}
+    },
+    "popup": {"title": "{device}", "subtitle": "{event}"}
+  },
+  "bluetooth-list": {
+    "type": "list",
+    "source": "bluetooth",
+    "title": "Bluetooth",
+    "empty": "No devices",
+    "buttons": [
+      {"title": "Power", "action": "toggle"},
+      {"title": "Scan", "action": "scan"}
+    ],
+    "states": {
+      "audio-headset": {"icon": "󰋎"},
+      "audio-headphones": {"icon": "󰋋"},
+      "audio-card": {"icon": "󰓃"},
+      "input-mouse": {"icon": "󰍽"},
+      "input-keyboard": {"icon": "󰌌"},
+      "input-gaming": {"icon": "󰊴"},
+      "phone": {"icon": "󰄜"},
+      "computer": {"icon": "󰌢"},
+      "off": {"icon": "󰂲"},
+      "default": {"icon": "󰂯"}
+    }
+  },
   "battery": {
     "source": "battery",
     "size": [1, 1],

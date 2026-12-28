@@ -39,9 +39,9 @@ namespace Island {
         }
 
         // A list row. It is data, so nothing in it is treated as a template.
-        public static View of_data (Settings item) {
+        public static View of_data (Settings item, Settings? module = null) {
             var view = new View ();
-            view.icon = item.text ("icon");
+            view.icon = item.text ("icon", row_icon (item, module));
             view.image = item.text ("image");
             view.title = item.text ("title");
             view.subtitle = item.text ("subtitle");
@@ -53,6 +53,17 @@ namespace Island {
             }
             view.classes = classes;
             return view;
+        }
+
+        // A list's "states" give its rows an icon by their "state", and by "default" otherwise.
+        private static string row_icon (Settings item, Settings? module) {
+            var states = module != null ? module.child ("states") : null;
+            if (states == null) {
+                return "";
+            }
+            var state = states.child_if_object (item.text ("state"))
+                ?? states.child_if_object ("default");
+            return state != null ? state.text ("icon") : "";
         }
 
         // Replaces {} with the output's text and {name} with what it printed under that name.

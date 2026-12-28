@@ -93,6 +93,8 @@ executable(
     'src/modules/tile.vala',
     'src/providers/audio.vala',
     'src/providers/battery.vala',
+    'src/providers/bluetooth.vala',
+    'src/providers/bluez.vala',
     'src/providers/cpu.vala',
     'src/providers/disk.vala',
     'src/providers/gpu.vala',
@@ -126,6 +128,7 @@ tests = {
   'alerts': ['alerts', 'view/view', 'providers/provider', 'output', 'settings'],
   'command': ['providers/command', 'providers/provider', 'line-buffer', 'output', 'settings'],
   'config': ['config', 'settings'],
+  'bluetooth': ['providers/bluetooth', 'providers/bluez', 'providers/provider', 'output', 'settings'],
   'icon-files': ['view/icon-files'],
   'stats': [
     'providers/battery', 'providers/cpu', 'providers/level', 'providers/memory',

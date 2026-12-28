@@ -30,7 +30,7 @@ Both reload on save.
 | `idle` | `["workspaces", "clock", "unread", "quiet"]` | Modules in the closed pill |
 | `expanded` | `["clock", "date", "media", "volume", "brightness", "microphone", "output", "notifications", "dnd", "title"]` | Modules of the open island, placed into a grid in this order |
 | `columns`, `cell-size`, `gap` | `4`, `76`, `8` | The grid: how many cells across, their side and the space between |
-| `popups` | `["volume", "brightness", "microphone", "media", "battery"]` | Modules that show briefly in the pill when they change. `[]` turns that off |
+| `popups` | `["volume", "brightness", "microphone", "media", "battery", "bluetooth"]` | Modules that show briefly in the pill when they change. `[]` turns that off |
 | `popup-ms` | `1500` | How long those popups stay |
 | `popup-width` | `420` | How wide a popup may grow before its text ends in `…` |
 | `icon-theme` | `"Adwaita"` | Theme of `-symbolic` icons, or the system's if it isn't installed. `""` takes the system's, which costs about 8 MB with a large one. Application icons always come from the system's |
@@ -67,6 +67,7 @@ Ready-made from the same blocks as your own, in [`data/presets.json`](data/prese
 
 | Module | Default size | |
 |---|---|---|
+| `bluetooth` | 2×1 | What is connected. A click opens the devices: connect, pair, scan, power |
 | `battery` | 1×1 | Popup on plugging in or out, alert when low |
 | `cpu`, `gpu`, `memory` | 1×1 | How busy each is. `gpu` needs a driver that says, such as amdgpu |
 | `temperature` | 1×1 | The processor's, with an alert when hot |
@@ -149,6 +150,7 @@ Instead of `exec`, a module can take live data from the program itself with `sou
 | `media` | title, artist, cover, `playing` or `paused` | `play-pause`, `next`, `previous` |
 | `notifications` | `{count}`, `unread`, `read` or `none`, and a row each | rows open theirs, `clear` |
 | `dnd` | `on` or `off` | `toggle` |
+| `bluetooth` | names connected, `off`, `on` or `connected`, a row each device | `toggle`, `scan`, rows connect |
 | `battery` | percent, `charging`, `discharging` or `plugged`, and `{time}` left | |
 | `cpu`, `gpu` | percent, `normal`, `warning` or `critical` | |
 | `memory`, `disk` | the same, and `{used}`, `{free}`, `{total}` | |
@@ -167,6 +169,12 @@ or set to alert. The others send word of changes. Each takes:
 ```json
 "home": { "source": "disk", "path": "/home", "size": [1, 1], "title": "{value}%" }
 ```
+
+A list's `states` pick the icon of a row by its `state`, with `default` for the rest. That is how
+`bluetooth-list` tells headphones from a mouse.
+
+Pairing from the island works for what needs no code, such as headphones and mice. For a keyboard
+that asks for one, use `bluetoothctl` once.
 
 A slider with a `source` sets it when dragged, unless it has `on-change`.
 

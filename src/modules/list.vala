@@ -115,7 +115,7 @@ namespace Island {
             card.set_fill ();
             card.buttons.set_entries (item.objects ("buttons"));
             card.buttons.picked.connect (on_button);
-            var view = View.of_data (item);
+            var view = View.of_data (item, settings);
             card.update (view);
 
             var row = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 0);
