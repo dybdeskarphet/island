@@ -87,6 +87,12 @@ namespace Island {
             return new Settings (merged);
         }
 
+        // These settings with the other's laid over them object by object, so that one word deep
+        // inside can be changed alone. Lists and plain values are replaced whole.
+        public Settings extended_by (Settings other) {
+            return new Settings (merge (object, other.object));
+        }
+
         // A string, number or true/false as text, such as a field a command printed.
         public string printable (string key) {
             if (!has (key)) {
@@ -175,6 +181,24 @@ namespace Island {
                 warning ("config: \"%s\" must be a list", key);
             }
             return new List<weak Json.Node> ();
+        }
+
+        private static Json.Object merge (Json.Object under, Json.Object over) {
+            var merged = new Json.Object ();
+            foreach (unowned string key in under.get_members ()) {
+                merged.set_member (key, under.get_member (key).copy ());
+            }
+            foreach (unowned string key in over.get_members ()) {
+                var node = over.get_member (key);
+                if (node.get_node_type () == Json.NodeType.OBJECT && merged.has_member (key)
+                    && merged.get_member (key).get_node_type () == Json.NodeType.OBJECT) {
+                    var deeper = merge (merged.get_object_member (key), node.get_object ());
+                    merged.set_object_member (key, deeper);
+                } else {
+                    merged.set_member (key, node.copy ());
+                }
+            }
+            return merged;
         }
 
         private static bool is_value (Json.Node node, Type type) {

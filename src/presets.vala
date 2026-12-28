@@ -2,7 +2,7 @@
 namespace Island {
     public class Presets {
         // A user's module with its own "exec" or "source" is a new one, so the preset is dropped.
-        // Otherwise the user's keys are laid over the preset's.
+        // Otherwise the user's keys are laid over the preset's, however deep.
         public static void apply (HashTable<string, Settings> modules, string json) {
             var parser = new Json.Parser ();
             try {
@@ -18,7 +18,7 @@ namespace Island {
                 if (user == null) {
                     modules.insert (name, preset);
                 } else if (!user.has ("exec") && !user.has ("source")) {
-                    modules.insert (name, preset.overridden_by (user));
+                    modules.insert (name, preset.extended_by (user));
                 }
             }
         }
