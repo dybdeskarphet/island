@@ -3,6 +3,11 @@
 Versions follow [Semantic Versioning](https://semver.org). Until 1.0, a new minor version may
 change what `config.json` or `style.css` take.
 
+## 0.2.0
+
+- `island show` brings a hidden island out without opening it, for as long as the new `show-ms`
+  setting says.
+
 ## 0.1.2
 
 - The time no longer breaks into two lines as the island closes.
