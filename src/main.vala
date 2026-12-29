@@ -46,6 +46,9 @@ namespace Island {
                 case "toggle":
                     toggle_focused ();
                     break;
+                case "show":
+                    show_focused ();
+                    break;
                 case "open":
                     open_focused (word);
                     break;
@@ -106,6 +109,13 @@ namespace Island {
 
             inbox.arrived.connect (on_arrived);
             inbox.gone.connect (on_gone);
+        }
+
+        private void show_focused () {
+            unowned IslandWindow? target = focused_window ();
+            if (target != null) {
+                target.peek ();
+            }
         }
 
         private void open_focused (string page) {

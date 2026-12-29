@@ -87,6 +87,19 @@ done
 : > "$WORK/config/style.css"
 check_log
 
+# "island show" brings a hidden pill out without opening it, for "show-ms", and then it goes.
+move 640 600
+write_config '{"auto-hide": true, "show-when-empty": false, "show-ms": 2500}'
+sleep 3
+covered 512 20 && fail "the island was not hidden to begin with"
+island show; sleep 1.5
+shot shown
+covered 512 20 || fail "show did not bring it out, or not for show-ms"
+covered 512 150 && fail "show opened it"
+sleep 2.5
+covered 512 20 && fail "it stayed out after show-ms"
+check_log
+
 # A config.json that could not be read at startup also lost the built-in modules.
 island quit; sleep 1
 echo '{ broken' > "$WORK/config/config.json"

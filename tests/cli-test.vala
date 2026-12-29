@@ -1,6 +1,8 @@
 // Checks which command lines are accepted and how the history prints.
 private void test_commands () {
     assert (Island.Cli.is_valid ({ "toggle" }));
+    assert (Island.Cli.is_valid ({ "show" }));
+    assert (!Island.Cli.is_valid ({ "show", "clock" }));
     assert (Island.Cli.is_valid ({ "open", "notification-list" }));
     assert (Island.Cli.is_valid ({ "history", "-j" }));
     assert (Island.Cli.is_valid ({ "dnd", "off" }));

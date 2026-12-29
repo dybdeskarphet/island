@@ -5,6 +5,7 @@ namespace Island {
 
   (none)                   start the island
   toggle                   open or close it
+  show                     bring a hidden island out without opening it
   open <module>            open it on a page, such as notification-list
   set <module> <value>     move a value: 50, +5 or -5, as in "set volume +5"
   run <module> <action>    what a click would do, as in "run volume toggle"
@@ -21,6 +22,7 @@ namespace Island {
             var word = args.length > 1 ? args[1] : "";
             switch (args[0]) {
                 case "toggle":
+                case "show":
                 case "quit":
                     return args.length == 1;
                 case "open":

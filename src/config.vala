@@ -13,6 +13,7 @@ namespace Island {
             "volume", "brightness", "microphone", "media", "battery", "bluetooth", "wifi"
         };
         public int popup_ms = 1500;
+        public int show_ms = 2000;
         // How wide a popup may grow before its text is cut off with an ellipsis.
         public int popup_width = 420;
         // The theme symbols come from. A small one saves memory; "" takes the system's.
@@ -88,6 +89,9 @@ namespace Island {
                         break;
                     case "popup-ms":
                         popup_ms = (int) file.number (key, popup_ms, 200, 60000);
+                        break;
+                    case "show-ms":
+                        show_ms = (int) file.number (key, show_ms, 200, 60000);
                         break;
                     case "popup-width":
                         popup_width = (int) file.number (key, popup_width, 100, 4000);

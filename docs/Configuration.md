@@ -39,6 +39,7 @@ the default taken instead; a `config.json` that isn't valid JSON changes nothing
 | `show-when-empty` | `true` | With `auto-hide`, stay out on a screen with no window |
 | `hotspot-width`, `hotspot-height` | `0`, `2` | Size of the strip that brings it back. Width `0` is the pill's width |
 | `hide-delay-ms` | `600` | How long before it hides again |
+| `show-ms` | `2000` | How long [`island show`](Commands) keeps a hidden island out |
 | `close-delay-ms` | `500` | An open island closes this long after the pointer leaves. `0` keeps it open |
 
 ## Looks

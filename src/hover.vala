@@ -85,12 +85,13 @@ namespace Island {
             pinned = empty;
         }
 
-        public void schedule () {
+        // "at_least" holds the island out longer than the usual delay.
+        public void schedule (int at_least = 0) {
             cancel ();
             if (pointer_inside || pinned) {
                 return;
             }
-            int delay = excused ? int.max (delay_ms, CATCH_UP_MS) : delay_ms;
+            int delay = int.max (at_least, excused ? int.max (delay_ms, CATCH_UP_MS) : delay_ms);
             timer = Timeout.add (delay, () => {
                 timer = 0;
                 gone ();

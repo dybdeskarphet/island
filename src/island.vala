@@ -82,6 +82,17 @@ namespace Island {
             }
         }
 
+        // Brings a hidden pill out without opening it, for auto-hide to put away again. An island
+        // that is open, showing a popup or never hidden is left as it is.
+        public void peek () {
+            if (auto_hide == null
+                || (pill.state != State.HIDDEN && pill.state != State.IDLE)) {
+                return;
+            }
+            change_state (State.IDLE);
+            auto_hide.schedule (config.show_ms);
+        }
+
         // Cuts every tie to longer-lived objects, then destroys the window.
         public void teardown () {
             // Before its window goes.
